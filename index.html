@@ -1,0 +1,2432 @@
+<!DOCTYPE html>
+<html lang="en" class="dark h-full bg-[#090A0D] text-white selection:bg-[#C4FF1D] selection:text-black">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RIVALRYTRACK — EA FC 27</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            limeAccent: '#C4FF1D',
+            redAccent: '#FF3B5C',
+            obsidian: '#090A0D',
+            surface: '#111317',
+            surfaceHover: '#161920'
+          },
+          fontFamily: {
+            display: ['Anton', 'Impact', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090A0D;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-display {
+      font-family: 'Anton', sans-serif;
+      letter-spacing: 0.02em;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-glow-home {
+      background:
+        radial-gradient(circle at 86% 28%, rgba(196, 255, 29, 0.09), transparent 52%),
+        #111317;
+    }
+    .hero-glow-h2h {
+      background:
+        radial-gradient(circle at 12% 35%, rgba(196, 255, 29, 0.08), transparent 45%),
+        radial-gradient(circle at 88% 35%, rgba(255, 59, 92, 0.09), transparent 45%),
+        #111317;
+    }
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-full bg-[#090A0D] text-white flex flex-col antialiased overflow-x-hidden">
+
+  <!-- TOP NAVBAR -->
+  <header id="top-nav" class="hidden sticky top-0 z-40 bg-[#090A0D]/90 backdrop-blur-md border-b border-white/[0.06] w-full">
+    <div class="max-w-5xl mx-auto w-full px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Brand -->
+      <button id="btn-nav-home" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-[#C4FF1D] text-black flex items-center justify-center shadow-[0_0_16px_rgba(196,255,29,0.22)] group-hover:scale-105 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/>
+            <line x1="13" y1="19" x2="19" y2="13"/>
+            <line x1="16" y1="16" x2="20" y2="20"/>
+            <line x1="19" y1="21" x2="21" y2="19"/>
+            <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/>
+            <line x1="5" y1="14" x2="9" y2="18"/>
+            <line x1="7" y1="17" x2="4" y2="20"/>
+            <line x1="3" y1="19" x2="5" y2="21"/>
+          </svg>
+        </div>
+        <span class="font-display text-2xl leading-none tracking-wide uppercase">
+          <span class="text-white">RIVALRY</span><span class="text-[#C4FF1D]">TRACK</span>
+        </span>
+      </button>
+
+      <!-- Right User Controls -->
+      <div class="flex items-center gap-2.5">
+        <button id="btn-open-profile" class="flex items-center gap-2.5 py-1 pl-2 pr-1 rounded-full hover:bg-white/[0.04] transition">
+          <span id="nav-user-handle" class="text-xs font-semibold text-zinc-400 hidden sm:inline">@username</span>
+          <img id="nav-user-avatar" src="" class="w-9 h-9 rounded-full object-cover bg-zinc-900 border-2 border-[#C4FF1D]" alt="Avatar">
+        </button>
+
+        <button id="btn-owner-portal" title="Owner Admin Portal" class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-500 hover:text-[#C4FF1D] hover:bg-white/[0.05] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </button>
+
+        <button id="btn-logout" title="Sign Out" class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-500 hover:text-[#FF3B5C] hover:bg-white/[0.05] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- APP CONTAINER -->
+  <main class="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 pb-20">
+
+    <!-- VIEW 1: AUTH SCREEN -->
+    <section id="view-auth" class="min-h-[82vh] flex flex-col justify-center items-center py-6">
+      <div class="w-full max-w-md bg-[#111317] border border-white/[0.07] rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+        <div class="absolute -top-16 -right-16 w-44 h-44 bg-[#C4FF1D]/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-16 -left-16 w-44 h-44 bg-[#FF3B5C]/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Logo Header -->
+        <div class="text-center mb-8">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#C4FF1D] text-black shadow-[0_0_24px_rgba(196,255,29,0.28)] mb-4">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/>
+              <line x1="13" y1="19" x2="19" y2="13"/>
+              <line x1="16" y1="16" x2="20" y2="20"/>
+              <line x1="19" y1="21" x2="21" y2="19"/>
+              <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/>
+              <line x1="5" y1="14" x2="9" y2="18"/>
+              <line x1="7" y1="17" x2="4" y2="20"/>
+              <line x1="3" y1="19" x2="5" y2="21"/>
+            </svg>
+          </div>
+          <h2 class="font-display text-4xl tracking-wide uppercase leading-none">
+            <span class="text-white">RIVALRY</span><span class="text-[#C4FF1D]">TRACK</span>
+          </h2>
+          <p class="text-xs font-medium text-zinc-500 mt-2">Head-to-Head EA FC 27 Tracker</p>
+        </div>
+
+        <!-- Auth Mode Tabs -->
+        <div class="flex rounded-xl bg-[#090A0D] p-1 border border-white/[0.06] mb-6">
+          <button id="tab-auth-login" class="flex-1 py-2 text-xs font-bold rounded-lg transition bg-[#1A1D24] text-white">Sign In</button>
+          <button id="tab-auth-register" class="flex-1 py-2 text-xs font-bold rounded-lg transition text-zinc-400 hover:text-white">Create Account</button>
+        </div>
+
+        <!-- Form Error Alert -->
+        <div id="auth-error-box" class="hidden mb-4 p-3 rounded-xl bg-[#FF3B5C]/10 border border-[#FF3B5C]/30 text-[#FF3B5C] text-xs font-semibold"></div>
+
+        <!-- Auth Form -->
+        <form id="auth-form" class="space-y-4" onsubmit="return false;">
+          <div>
+            <label class="block text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-1.5">Username</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-3 text-zinc-500 font-bold text-sm">@</span>
+              <input type="text" id="auth-username" required placeholder="fc_striker" autocomplete="username"
+                class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2.5 pl-8 pr-4 text-sm font-medium text-white placeholder-zinc-600 outline-none transition">
+            </div>
+
+            <!-- Live Username Check Indicator -->
+            <div id="username-check-status" class="mt-1.5 text-xs font-semibold flex items-center gap-1.5 hidden">
+              <span id="username-check-dot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+              <span id="username-check-text" class="text-zinc-400">Checking availability...</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-1.5">Password</label>
+            <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" autocomplete="current-password"
+              class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2.5 px-4 text-sm font-medium text-white placeholder-zinc-600 outline-none transition">
+            <p id="password-hint" class="text-[11px] text-zinc-500 mt-1 hidden">Minimum 6 characters required</p>
+          </div>
+
+          <button type="submit" id="btn-auth-submit" class="w-full py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] active:scale-[0.99] text-black font-bold text-sm rounded-full transition mt-2">
+            Sign In
+          </button>
+        </form>
+
+        <!-- Legacy Sign-In Link -->
+        <div class="mt-6 pt-4 border-t border-white/[0.06] text-center">
+          <button id="btn-legacy-signin" class="text-xs font-medium text-zinc-500 hover:text-[#C4FF1D] underline transition">
+            Sign in the old way (Legacy Account)
+          </button>
+        </div>
+      </div>
+
+      <!-- Owner Portal Discreet Link -->
+      <div class="mt-6 text-center">
+        <button id="btn-open-owner-portal-auth" class="text-xs font-medium text-zinc-600 hover:text-zinc-300 transition flex items-center gap-1.5 mx-auto">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          App Owner Admin Portal
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PLAYER CARD SETUP (First-time onboarding) -->
+    <section id="view-setup-card" class="hidden min-h-[82vh] flex flex-col justify-center items-center py-6">
+      <div class="w-full max-w-lg bg-[#111317] border border-white/[0.07] rounded-3xl p-6 sm:p-8 shadow-2xl">
+        <div class="text-center mb-6">
+          <span class="inline-block px-3 py-1 bg-[#C4FF1D]/10 text-[#C4FF1D] border border-[#C4FF1D]/25 rounded-full text-[11px] font-mono uppercase tracking-widest mb-2">Welcome Player</span>
+          <h2 class="font-display text-3xl text-white uppercase tracking-wide">BUILD YOUR PLAYER CARD</h2>
+          <p class="text-xs text-zinc-400 mt-1">This card represents you across all your EA FC 27 rivalries.</p>
+        </div>
+
+        <form id="setup-card-form" class="space-y-5" onsubmit="return false;">
+          <!-- Avatar Upload Preview -->
+          <div class="flex flex-col items-center justify-center gap-3">
+            <div class="relative group">
+              <img id="setup-avatar-preview" src="https://placehold.co/200x200/181A20/C4FF1D?text=FC27" class="w-24 h-24 rounded-full object-cover border-2 border-[#C4FF1D] bg-zinc-900">
+              <label for="setup-avatar-file" class="absolute inset-0 bg-black/60 rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-bold cursor-pointer transition">
+                Change
+              </label>
+            </div>
+            <input type="file" id="setup-avatar-file" accept="image/*" class="hidden">
+            <button type="button" onclick="document.getElementById('setup-avatar-file').click()" class="text-xs font-semibold text-[#C4FF1D] hover:underline">
+              Upload Photo from Device
+            </button>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-1">Username Handle</label>
+            <input type="text" id="setup-username" readonly disabled class="w-full bg-[#090A0D] border border-white/[0.06] rounded-xl py-2.5 px-4 text-sm font-semibold text-zinc-500 cursor-not-allowed">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-1">Display Name</label>
+            <input type="text" id="setup-displayname" required placeholder="e.g. FroggyUchiha" class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2.5 px-4 text-sm font-medium text-white placeholder-zinc-600 outline-none transition">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-1">Favourite FC 27 Club</label>
+            <input type="text" id="setup-favteam" placeholder="e.g. Barcelona" class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2.5 px-4 text-sm font-medium text-white placeholder-zinc-600 outline-none transition mb-2.5">
+            
+            <!-- Quick-Pick Club Chips -->
+            <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto scrollbar-none">
+              <button type="button" class="club-chip px-2.5 py-1 bg-[#181B22] hover:bg-[#C4FF1D] hover:text-black text-zinc-300 rounded-full text-xs font-semibold border border-white/[0.06] transition">Real Madrid</button>
+              <button type="button" class="club-chip px-2.5 py-1 bg-[#181B22] hover:bg-[#C4FF1D] hover:text-black text-zinc-300 rounded-full text-xs font-semibold border border-white/[0.06] transition">Barcelona</button>
+              <button type="button" class="club-chip px-2.5 py-1 bg-[#181B22] hover:bg-[#C4FF1D] hover:text-black text-zinc-300 rounded-full text-xs font-semibold border border-white/[0.06] transition">Man City</button>
+              <button type="button" class="club-chip px-2.5 py-1 bg-[#181B22] hover:bg-[#C4FF1D] hover:text-black text-zinc-300 rounded-full text-xs font-semibold border border-white/[0.06] transition">Arsenal</button>
+              <button type="button" class="club-chip px-2.5 py-1 bg-[#181B22] hover:bg-[#C4FF1D] hover:text-black text-zinc-300 rounded-full text-xs font-semibold border border-white/[0.06] transition">Liverpool</button>
+              <button type="button" class="club-chip px-2.5 py-1 bg-[#181B22] hover:bg-[#C4FF1D] hover:text-black text-zinc-300 rounded-full text-xs font-semibold border border-white/[0.06] transition">Bayern Munich</button>
+              <button type="button" class="club-chip px-2.5 py-1 bg-[#181B22] hover:bg-[#C4FF1D] hover:text-black text-zinc-300 rounded-full text-xs font-semibold border border-white/[0.06] transition">PSG</button>
+              <button type="button" class="club-chip px-2.5 py-1 bg-[#181B22] hover:bg-[#C4FF1D] hover:text-black text-zinc-300 rounded-full text-xs font-semibold border border-white/[0.06] transition">Inter Milan</button>
+              <button type="button" class="club-chip px-2.5 py-1 bg-[#181B22] hover:bg-[#C4FF1D] hover:text-black text-zinc-300 rounded-full text-xs font-semibold border border-white/[0.06] transition">AC Milan</button>
+              <button type="button" class="club-chip px-2.5 py-1 bg-[#181B22] hover:bg-[#C4FF1D] hover:text-black text-zinc-300 rounded-full text-xs font-semibold border border-white/[0.06] transition">Al Ahly</button>
+              <button type="button" class="club-chip px-2.5 py-1 bg-[#181B22] hover:bg-[#C4FF1D] hover:text-black text-zinc-300 rounded-full text-xs font-semibold border border-white/[0.06] transition">Zamalek</button>
+              <button type="button" class="club-chip px-2.5 py-1 bg-[#181B22] hover:bg-[#C4FF1D] hover:text-black text-zinc-300 rounded-full text-xs font-semibold border border-white/[0.06] transition">Chelsea</button>
+              <button type="button" class="club-chip px-2.5 py-1 bg-[#181B22] hover:bg-[#C4FF1D] hover:text-black text-zinc-300 rounded-full text-xs font-semibold border border-white/[0.06] transition">Man Utd</button>
+              <button type="button" class="club-chip px-2.5 py-1 bg-[#181B22] hover:bg-[#C4FF1D] hover:text-black text-zinc-300 rounded-full text-xs font-semibold border border-white/[0.06] transition">Juventus</button>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-save-setup" class="w-full py-3.5 bg-[#C4FF1D] hover:bg-[#d2ff4d] active:scale-[0.99] text-black font-bold text-sm rounded-full transition">
+            Enter the Arena
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 3: HOME DASHBOARD -->
+    <section id="view-dashboard" class="hidden space-y-5">
+
+      <!-- PLAYER CARD STRIP -->
+      <div id="btn-dash-edit-profile" class="bg-[#111317] hover:bg-[#15181E] border border-white/[0.07] rounded-2xl px-5 py-3.5 flex items-center justify-between cursor-pointer transition group">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <img id="dash-player-avatar" src="" class="w-11 h-11 rounded-full object-cover bg-zinc-900 border-2 border-[#C4FF1D] shrink-0" alt="Avatar">
+          <div class="min-w-0">
+            <h2 id="dash-player-name" class="text-sm font-bold text-white truncate">Player Name</h2>
+            <div class="flex items-center gap-2 text-xs mt-0.5 flex-wrap">
+              <span id="dash-player-handle" class="text-zinc-500 font-medium">@username</span>
+              <span class="text-[#C4FF1D] font-semibold inline-flex items-center gap-1">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                <span id="dash-player-team">Barcelona</span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <span class="text-zinc-500 group-hover:text-white p-1.5 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        </span>
+      </div>
+
+      <!-- ALL-TIME RECORD HERO CARD -->
+      <div class="hero-glow-home border border-white/[0.07] rounded-2xl p-6 sm:p-7 relative overflow-hidden">
+        <div class="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-zinc-500 mb-4">
+          <svg class="w-3.5 h-3.5 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/>
+            <line x1="13" y1="19" x2="19" y2="13"/>
+            <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/>
+            <line x1="5" y1="14" x2="9" y2="18"/>
+          </svg>
+          <span>ALL-TIME RECORD</span>
+        </div>
+
+        <!-- Big Scoreboard Numbers -->
+        <div class="flex items-end gap-5 sm:gap-6">
+          <div>
+            <p id="overall-wins" class="font-display text-6xl sm:text-7xl leading-none text-[#C4FF1D] tabular-nums">0</p>
+            <p class="text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500 mt-2">WINS</p>
+          </div>
+          <span class="text-zinc-600 text-2xl font-light pb-7">–</span>
+          <div>
+            <p id="overall-losses" class="font-display text-6xl sm:text-7xl leading-none text-[#FF3B5C] tabular-nums">0</p>
+            <p class="text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500 mt-2">LOSSES</p>
+          </div>
+        </div>
+
+        <!-- Bottom Metadata Line -->
+        <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-zinc-500">
+          <span><strong id="overall-lime-goals" class="text-white font-bold tabular-nums">0</strong> goals scored</span>
+          <span><strong id="overall-red-goals" class="text-white font-bold tabular-nums">0</strong> conceded</span>
+          <span><span id="overall-matches" class="tabular-nums">0</span> matches logged</span>
+          <span id="overall-draws-wrap" class="hidden"><span id="overall-draws" class="tabular-nums">0</span> draws</span>
+        </div>
+      </div>
+
+      <!-- INCOMING INVITES BANNER CONTAINER -->
+      <div id="incoming-invites-container" class="space-y-3"></div>
+
+      <!-- RIVALS SECTION HEADER -->
+      <div class="flex items-center justify-between gap-4 pt-4">
+        <div>
+          <h3 class="font-display text-3xl text-white uppercase tracking-wide leading-none">RIVALS</h3>
+          <p id="rivals-subtitle" class="text-xs text-zinc-500 mt-1.5">Nobody yet — start the rivalry</p>
+        </div>
+
+        <button id="btn-open-add-rival" class="px-5 py-2.5 bg-[#C4FF1D] hover:bg-[#d2ff4d] active:scale-95 text-black font-bold text-xs rounded-full transition flex items-center gap-1.5 shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+          Add rival
+        </button>
+      </div>
+
+      <!-- RIVALS LIST GRID -->
+      <div id="rivals-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <p class="text-center text-[11px] text-zinc-600 pt-4">
+        Counters update the moment either of you logs a match.
+      </p>
+    </section>
+
+    <!-- VIEW 4: RIVAL DEDICATED PAGE -->
+    <section id="view-rival-page" class="hidden space-y-5">
+
+      <!-- Top Back & Actions Row -->
+      <div class="flex items-center justify-between">
+        <button id="btn-rival-back" class="flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-7l-7 7 7 7"/></svg>
+          All rivals
+        </button>
+        
+        <div class="flex items-center gap-2">
+          <button id="btn-sync-rival-account" class="hidden text-xs font-semibold px-3.5 py-1.5 bg-[#C4FF1D]/10 hover:bg-[#C4FF1D]/20 text-[#C4FF1D] border border-[#C4FF1D]/25 rounded-full transition flex items-center gap-1.5">
+            <span>⚡</span> Sync with account
+          </button>
+          <button id="btn-remove-rival" class="text-xs font-medium px-3 py-1.5 text-zinc-500 hover:text-[#FF3B5C] hover:bg-[#FF3B5C]/10 rounded-full transition">
+            Remove
+          </button>
+        </div>
+      </div>
+
+      <!-- H2H HERO SCOREBOARD CARD -->
+      <div class="hero-glow-h2h border border-white/[0.07] rounded-2xl p-5 sm:p-7 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <!-- Left: YOU -->
+          <div class="text-left">
+            <p class="text-[11px] font-mono uppercase tracking-[0.16em] text-zinc-400 mb-1.5">YOU</p>
+            <p id="h2h-my-wins" class="font-display text-6xl sm:text-7xl leading-none text-[#C4FF1D] tabular-nums">0</p>
+          </div>
+
+          <!-- Center: Matches Count -->
+          <div class="text-center flex flex-col items-center gap-1.5">
+            <svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/>
+              <line x1="13" y1="19" x2="19" y2="13"/>
+              <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/>
+              <line x1="5" y1="14" x2="9" y2="18"/>
+            </svg>
+            <span id="h2h-total-matches" class="text-[11px] font-mono uppercase tracking-[0.14em] text-zinc-500 tabular-nums">0 MATCHES</span>
+          </div>
+
+          <!-- Right: RIVAL -->
+          <div class="text-right">
+            <div class="flex items-center justify-end gap-1.5 mb-1.5">
+              <img id="h2h-rival-avatar" src="" class="w-4 h-4 rounded-full object-cover bg-zinc-800" alt="">
+              <p id="h2h-rival-name" class="text-[11px] font-mono uppercase tracking-[0.16em] text-zinc-400 truncate max-w-[120px] sm:max-w-[200px]">RIVAL</p>
+            </div>
+            <p id="h2h-their-wins" class="font-display text-6xl sm:text-7xl leading-none text-[#FF3B5C] tabular-nums">0</p>
+          </div>
+        </div>
+
+        <!-- Slim Proportional Win Bar -->
+        <div class="space-y-2">
+          <div class="w-full h-1.5 bg-zinc-800/80 rounded-full overflow-hidden flex">
+            <div id="h2h-bar-me" class="h-full bg-[#C4FF1D] transition-all duration-500" style="width: 50%;"></div>
+            <div id="h2h-bar-them" class="h-full bg-[#FF3B5C] transition-all duration-500" style="width: 50%;"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.15em]">
+            <span class="text-zinc-500">WINS</span>
+            <span id="h2h-status-text" class="text-zinc-400 font-bold">LEVEL</span>
+            <span class="text-zinc-500">WINS</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 LIVE DERIVED COUNTERS -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 sm:p-5">
+          <p class="text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-500 truncate">MATCHES I WON</p>
+          <p id="cnt-my-wins" class="font-display text-4xl sm:text-5xl text-[#C4FF1D] tabular-nums mt-2 leading-none">0</p>
+        </div>
+        <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 sm:p-5">
+          <p id="cnt-their-wins-label" class="text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-500 truncate">RIVAL WON</p>
+          <p id="cnt-their-wins" class="font-display text-4xl sm:text-5xl text-[#FF3B5C] tabular-nums mt-2 leading-none">0</p>
+        </div>
+        <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 sm:p-5">
+          <p class="text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-500 truncate">MY GOALS</p>
+          <p id="cnt-my-goals" class="font-display text-4xl sm:text-5xl text-white tabular-nums mt-2 leading-none">0</p>
+        </div>
+        <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 sm:p-5">
+          <p id="cnt-their-goals-label" class="text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-500 truncate">RIVAL'S GOALS</p>
+          <p id="cnt-their-goals" class="font-display text-4xl sm:text-5xl text-white tabular-nums mt-2 leading-none">0</p>
+        </div>
+      </div>
+
+      <!-- PENALTIES NOTE LINE -->
+      <p id="h2h-pk-note" class="text-center text-xs text-zinc-500">
+        0 matches settled on penalties (P.K) — the shootout decides the win, never the goal counters.
+      </p>
+
+      <!-- RIVAL PROFILE STRIP -->
+      <div id="rival-profile-trigger" class="bg-[#111317] hover:bg-[#15181E] border border-white/[0.07] rounded-2xl px-4 py-3.5 flex items-center justify-between cursor-pointer transition group">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <img id="rival-page-avatar" src="" class="w-10 h-10 rounded-full object-cover bg-zinc-900 border border-white/10 shrink-0" alt="Avatar">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 id="rival-page-name" class="text-sm font-bold text-white truncate">Rival Name</h2>
+              <span id="rival-page-badge" class="px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider border">Sync</span>
+            </div>
+            <p id="rival-page-meta" class="text-xs text-zinc-500 truncate mt-0.5">@handle · Club</p>
+          </div>
+        </div>
+        <svg class="w-4 h-4 text-zinc-600 group-hover:text-zinc-300 transition shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </div>
+
+      <!-- MATCH HISTORY SECTION -->
+      <div class="pt-3 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-3xl text-white uppercase tracking-wide leading-none">MATCH HISTORY</h3>
+            <p id="match-history-subtitle" class="text-xs text-zinc-500 mt-1.5">You — Rival</p>
+          </div>
+
+          <button id="btn-log-match-trigger" class="px-5 py-2.5 bg-[#C4FF1D] hover:bg-[#d2ff4d] active:scale-95 text-black font-bold text-xs rounded-full transition flex items-center gap-1.5 shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+            Add match
+          </button>
+        </div>
+
+        <div id="rival-matches-list" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL 1: ADD RIVAL MODAL -->
+  <div id="modal-add-rival" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-add-rival-title" class="font-display text-2xl text-white uppercase tracking-wide">ADD NEW RIVAL</h3>
+        <button onclick="closeModal('modal-add-rival')" class="text-zinc-500 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Mode Toggle Switch -->
+      <div id="add-rival-tabs" class="grid grid-cols-2 gap-1 p-1 bg-[#090A0D] border border-white/[0.06] rounded-xl mb-5">
+        <button id="tab-add-local" class="py-2 text-xs font-bold rounded-lg transition bg-[#1A1D24] text-white">Just a name</button>
+        <button id="tab-add-synced" class="py-2 text-xs font-bold rounded-lg transition text-zinc-400 hover:text-white">Synced rival (@handle)</button>
+      </div>
+
+      <!-- FORM LOCAL RIVAL -->
+      <form id="form-add-local" class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-1.5">Rival's Name</label>
+          <input type="text" id="add-local-name" required placeholder="e.g. Chrollo" class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2.5 px-4 text-sm font-medium text-white outline-none">
+        </div>
+        <div>
+          <label class="block text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-1.5">Favourite Club (Optional)</label>
+          <input type="text" id="add-local-team" placeholder="e.g. Real Madrid" class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2.5 px-4 text-sm font-medium text-white outline-none">
+        </div>
+        <button type="submit" class="w-full py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-sm rounded-full transition">
+          Save Rival
+        </button>
+      </form>
+
+      <!-- FORM SYNCED RIVAL -->
+      <div id="form-add-synced" class="hidden space-y-4">
+        <p id="sync-convert-notice" class="hidden text-xs bg-[#C4FF1D]/10 border border-[#C4FF1D]/25 text-[#C4FF1D] p-3 rounded-xl font-medium">
+          All matches already logged with this rival will move with the synced rivalry once accepted.
+        </p>
+
+        <div>
+          <label class="block text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-1.5">Search Exact @username</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-3 text-zinc-500 font-bold text-sm">@</span>
+            <input type="text" id="add-synced-handle" placeholder="friend_handle" class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2.5 pl-8 pr-4 text-sm font-medium text-white outline-none">
+          </div>
+        </div>
+
+        <!-- Matched Search Result Preview Card -->
+        <div id="synced-search-result" class="hidden bg-[#090A0D] border border-white/[0.08] rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <img id="search-result-avatar" src="" class="w-10 h-10 rounded-full object-cover bg-zinc-900 border border-[#C4FF1D] shrink-0">
+            <div class="min-w-0">
+              <h4 id="search-result-name" class="text-sm font-bold text-white truncate">Name</h4>
+              <p id="search-result-handle" class="text-xs text-[#C4FF1D] font-semibold truncate">@handle</p>
+              <p id="search-result-team" class="text-[11px] text-zinc-500 truncate">Club</p>
+            </div>
+          </div>
+          <button id="btn-send-invite" class="px-4 py-2 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full transition shrink-0">
+            Send Invite
+          </button>
+        </div>
+
+        <div id="synced-search-empty" class="text-xs font-medium text-zinc-500 text-center py-2 hidden">
+          No player found matching that handle.
+        </div>
+
+        <!-- Share App Link Button -->
+        <div class="pt-3 border-t border-white/[0.06] text-center">
+          <button type="button" id="btn-share-app-link" class="text-xs font-semibold text-[#C4FF1D] hover:underline flex items-center justify-center gap-1.5 mx-auto">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share App Link with Friend
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: LOG MATCH MODAL -->
+  <div id="modal-log-match" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-2xl text-white uppercase tracking-wide">ADD MATCH</h3>
+        <button onclick="closeModal('modal-log-match')" class="text-zinc-500 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="form-log-match" class="space-y-5" onsubmit="return false;">
+        <!-- Date Picker -->
+        <div>
+          <label class="block text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-1.5">Match Date</label>
+          <input type="date" id="match-date" required class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2.5 px-3 text-sm font-medium text-white outline-none">
+        </div>
+
+        <!-- Score Steppers face-off -->
+        <div class="grid grid-cols-2 gap-4 bg-[#090A0D] border border-white/[0.07] rounded-2xl p-4">
+          <!-- My Goals -->
+          <div class="text-center space-y-2.5">
+            <span class="text-[11px] font-mono uppercase tracking-widest text-[#C4FF1D]">My Goals</span>
+            <div class="flex items-center justify-center gap-3">
+              <button type="button" onclick="adjustGoal('my', -1)" class="w-9 h-9 rounded-full bg-[#181B22] hover:bg-[#222630] text-white font-bold text-lg border border-white/[0.07] active:scale-95 transition">−</button>
+              <span id="stepper-my-goals" class="font-display text-4xl text-[#C4FF1D] tabular-nums min-w-[32px]">0</span>
+              <button type="button" onclick="adjustGoal('my', 1)" class="w-9 h-9 rounded-full bg-[#181B22] hover:bg-[#222630] text-white font-bold text-lg border border-white/[0.07] active:scale-95 transition">+</button>
+            </div>
+          </div>
+
+          <!-- Rival Goals -->
+          <div class="text-center space-y-2.5 border-l border-white/[0.07]">
+            <span id="stepper-rival-name-label" class="text-[11px] font-mono uppercase tracking-widest text-[#FF3B5C] block truncate px-1">Rival Goals</span>
+            <div class="flex items-center justify-center gap-3">
+              <button type="button" onclick="adjustGoal('their', -1)" class="w-9 h-9 rounded-full bg-[#181B22] hover:bg-[#222630] text-white font-bold text-lg border border-white/[0.07] active:scale-95 transition">−</button>
+              <span id="stepper-their-goals" class="font-display text-4xl text-[#FF3B5C] tabular-nums min-w-[32px]">0</span>
+              <button type="button" onclick="adjustGoal('their', 1)" class="w-9 h-9 rounded-full bg-[#181B22] hover:bg-[#222630] text-white font-bold text-lg border border-white/[0.07] active:scale-95 transition">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PENALTY SHOOTOUT SWITCH & STEPPERS -->
+        <div class="bg-[#090A0D] border border-white/[0.07] rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-white block">Decided on penalties — P.K</span>
+              <span id="pk-lock-hint" class="text-[11px] text-zinc-500 block mt-0.5">Unlocked only when goals are level</span>
+            </div>
+
+            <!-- Toggle switch -->
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input type="checkbox" id="toggle-pk" disabled class="sr-only peer">
+              <div class="w-11 h-6 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#C4FF1D] peer-checked:after:bg-black peer-disabled:opacity-35 peer-disabled:cursor-not-allowed"></div>
+            </label>
+          </div>
+
+          <!-- PK Steppers -->
+          <div id="pk-steppers-box" class="hidden pt-3 border-t border-white/[0.07] grid grid-cols-2 gap-4">
+            <div class="text-center space-y-1.5">
+              <span class="text-[10px] font-mono uppercase tracking-widest text-[#C4FF1D]">My P.K</span>
+              <div class="flex items-center justify-center gap-2.5">
+                <button type="button" onclick="adjustPk('my', -1)" class="w-7 h-7 rounded-full bg-[#181B22] text-white font-bold border border-white/[0.07]">−</button>
+                <span id="stepper-my-pk" class="font-display text-2xl text-[#C4FF1D] tabular-nums">4</span>
+                <button type="button" onclick="adjustPk('my', 1)" class="w-7 h-7 rounded-full bg-[#181B22] text-white font-bold border border-white/[0.07]">+</button>
+              </div>
+            </div>
+
+            <div class="text-center space-y-1.5 border-l border-white/[0.07]">
+              <span class="text-[10px] font-mono uppercase tracking-widest text-[#FF3B5C]">Their P.K</span>
+              <div class="flex items-center justify-center gap-2.5">
+                <button type="button" onclick="adjustPk('their', -1)" class="w-7 h-7 rounded-full bg-[#181B22] text-white font-bold border border-white/[0.07]">−</button>
+                <span id="stepper-their-pk" class="font-display text-2xl text-[#FF3B5C] tabular-nums">3</span>
+                <button type="button" onclick="adjustPk('their', 1)" class="w-7 h-7 rounded-full bg-[#181B22] text-white font-bold border border-white/[0.07]">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-save-match" class="w-full py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-sm rounded-full transition">
+          Save Match Result
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: USER PROFILE & SETTINGS / ACCOUNT DELETION -->
+  <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-md w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-2xl text-white uppercase tracking-wide">PLAYER PROFILE</h3>
+        <button onclick="closeModal('modal-profile')" class="text-zinc-500 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="form-edit-profile" class="space-y-4" onsubmit="return false;">
+        <div class="flex flex-col items-center gap-2">
+          <img id="profile-edit-avatar-img" src="" class="w-20 h-20 rounded-full object-cover border-2 border-[#C4FF1D] bg-zinc-900">
+          <input type="file" id="profile-avatar-file" accept="image/*" class="hidden">
+          <button type="button" onclick="document.getElementById('profile-avatar-file').click()" class="text-xs font-semibold text-[#C4FF1D] hover:underline">
+            Change Profile Picture
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-1">Username Handle</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-2.5 text-zinc-500 font-bold text-sm">@</span>
+            <input type="text" id="profile-edit-username" required class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2 pl-8 pr-4 text-sm font-medium text-white outline-none">
+          </div>
+          <div id="profile-username-check" class="text-xs font-semibold mt-1 hidden"></div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-1">Display Name</label>
+          <input type="text" id="profile-edit-displayname" required class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2 px-3.5 text-sm font-medium text-white outline-none">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-1">Favourite Club</label>
+          <input type="text" id="profile-edit-team" class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2 px-3.5 text-sm font-medium text-white outline-none">
+        </div>
+
+        <button type="submit" id="btn-save-profile" class="w-full py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full transition">
+          Save Changes
+        </button>
+      </form>
+
+      <!-- ACCOUNT DELETION DANGER ZONE -->
+      <div class="mt-8 pt-6 border-t border-[#FF3B5C]/20">
+        <h4 class="text-[11px] font-mono uppercase tracking-widest text-[#FF3B5C] mb-1">Danger Zone</h4>
+        <p class="text-xs text-zinc-500 mb-3">Delete account, revoke credentials, and free up @username handle immediately.</p>
+
+        <button id="btn-trigger-delete-account" class="w-full py-2.5 bg-[#FF3B5C]/10 hover:bg-[#FF3B5C]/20 border border-[#FF3B5C]/30 text-[#FF3B5C] font-bold text-xs rounded-full transition">
+          Delete My Account Permanently
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: OTHER PLAYER PROFILE VIEW -->
+  <div id="modal-view-player" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[11px] font-mono text-zinc-500 uppercase tracking-[0.16em]">PLAYER CARD</h3>
+        <button onclick="closeModal('modal-view-player')" class="text-zinc-500 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-4 bg-[#090A0D] p-4 rounded-2xl border border-white/[0.06]">
+        <img id="view-player-avatar" src="" class="w-16 h-16 rounded-full object-cover bg-zinc-900 border-2 border-[#C4FF1D]">
+        <div>
+          <h3 id="view-player-name" class="text-lg font-bold text-white">Player</h3>
+          <p id="view-player-handle" class="text-xs font-semibold text-[#C4FF1D]">@handle</p>
+          <p id="view-player-team" class="text-xs text-zinc-500 mt-0.5">Club</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center bg-[#090A0D] p-3.5 rounded-2xl border border-white/[0.06]">
+        <div>
+          <span class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">Wins</span>
+          <span id="view-player-wins" class="font-display text-3xl text-[#C4FF1D] tabular-nums">0</span>
+        </div>
+        <div>
+          <span class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">Draws</span>
+          <span id="view-player-draws" class="font-display text-3xl text-zinc-300 tabular-nums">0</span>
+        </div>
+        <div>
+          <span class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">Losses</span>
+          <span id="view-player-losses" class="font-display text-3xl text-[#FF3B5C] tabular-nums">0</span>
+        </div>
+      </div>
+
+      <div class="bg-[#090A0D] p-4 rounded-2xl border border-white/[0.06] text-xs space-y-2">
+        <p class="text-zinc-500 flex justify-between">
+          <span>Best Rival</span>
+          <strong id="view-player-bestrival" class="text-white">None</strong>
+        </p>
+        <p class="text-zinc-500 flex justify-between">
+          <span>Active Rivalries</span>
+          <strong id="view-player-rivalries-count" class="text-white">0</strong>
+        </p>
+        <div id="view-player-rivalries-list" class="pt-2 border-t border-white/[0.06] space-y-1.5 max-h-28 overflow-y-auto scrollbar-none"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: OWNER ADMIN PORTAL -->
+  <div id="modal-owner-portal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#111317] border border-[#C4FF1D]/30 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#C4FF1D] animate-pulse"></span>
+          <h3 class="font-display text-2xl text-white uppercase tracking-wide">OWNER ADMIN PORTAL</h3>
+        </div>
+        <button onclick="closeModal('modal-owner-portal')" class="text-zinc-500 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Passcode Auth Screen -->
+      <div id="owner-auth-box" class="space-y-4">
+        <p id="owner-passcode-desc" class="text-xs text-zinc-400">Enter the app owner passcode to unlock administrative tools. (First entry sets your passcode.)</p>
+        <input type="password" id="owner-passcode-input" placeholder="Passcode" class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2.5 px-4 text-sm font-medium text-white outline-none">
+        <button id="btn-unlock-owner" class="w-full py-2.5 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full transition">
+          Unlock Owner Admin Tools
+        </button>
+      </div>
+
+      <!-- Owner Admin Dashboard -->
+      <div id="owner-tools-box" class="hidden space-y-5">
+        <!-- Tool 1: Release Stuck Username -->
+        <div class="bg-[#090A0D] border border-white/[0.07] p-4 rounded-2xl space-y-3">
+          <h4 class="text-[11px] font-mono uppercase tracking-widest text-[#C4FF1D]">🔓 Release Stuck Username</h4>
+          <p class="text-xs text-zinc-500">Release a username locked on an inaccessible account immediately.</p>
+          <div class="flex gap-2">
+            <input type="text" id="owner-release-username" placeholder="@stuck_handle" class="flex-1 bg-[#111317] border border-white/[0.08] rounded-xl py-2 px-3 text-xs font-semibold text-white outline-none">
+            <button id="btn-owner-release-handle" class="px-4 py-2 bg-[#C4FF1D] text-black font-bold text-xs rounded-full hover:bg-[#d2ff4d] transition">
+              Release
+            </button>
+          </div>
+        </div>
+
+        <!-- Tool 2: Leftover Accounts Inspector -->
+        <div class="bg-[#090A0D] border border-white/[0.07] p-4 rounded-2xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-[11px] font-mono uppercase tracking-widest text-amber-400">🧹 Leftover Cards</h4>
+            <button id="btn-scan-leftovers" class="text-[11px] font-semibold px-3 py-1 bg-[#181B22] text-zinc-300 rounded-full hover:text-white border border-white/[0.07]">
+              Scan Now
+            </button>
+          </div>
+          <p class="text-xs text-zinc-500">Detects player cards without matching sign-in credentials.</p>
+          <div id="leftover-list" class="space-y-1.5 max-h-36 overflow-y-auto scrollbar-none text-xs">
+            <p class="text-zinc-600 italic text-[11px]">Tap Scan to inspect leftover accounts.</p>
+          </div>
+        </div>
+
+        <!-- Tool 3: All Accounts & Full Deletion -->
+        <div class="bg-[#090A0D] border border-white/[0.07] p-4 rounded-2xl space-y-3">
+          <h4 class="text-[11px] font-mono uppercase tracking-widest text-[#FF3B5C]">⚡ All Registered Accounts</h4>
+          <div id="owner-accounts-directory" class="space-y-2 max-h-48 overflow-y-auto scrollbar-none text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERAL CONFIRMATION DIALOG MODAL -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <h3 id="confirm-title" class="font-display text-xl text-white uppercase tracking-wide">Are you sure?</h3>
+      <p id="confirm-message" class="text-xs text-zinc-400 leading-relaxed">This action cannot be undone.</p>
+
+      <div id="confirm-status-checklist" class="hidden space-y-1.5 text-xs bg-[#090A0D] p-3.5 rounded-2xl border border-white/[0.07]"></div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btn-confirm-cancel" class="px-4 py-2 bg-[#181B22] text-zinc-300 hover:text-white rounded-full text-xs font-semibold transition">Cancel</button>
+        <button id="btn-confirm-ok" class="px-5 py-2 bg-[#FF3B5C] hover:bg-[#ff5470] text-white rounded-full text-xs font-bold transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGACY SIGN-IN MODAL -->
+  <div id="modal-legacy-signin" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <h3 class="font-display text-2xl text-white uppercase tracking-wide">SIGN IN OLD WAY</h3>
+      <p class="text-xs text-zinc-400">If you have an older account handle or device card, enter your handle to restore access.</p>
+      <input type="text" id="legacy-username-input" placeholder="@legacy_username" class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2.5 px-3.5 text-sm font-medium text-white outline-none">
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-legacy-signin')" class="px-4 py-2 bg-[#181B22] text-zinc-300 text-xs font-semibold rounded-full">Cancel</button>
+        <button id="btn-legacy-submit" class="px-5 py-2 bg-[#C4FF1D] text-black text-xs font-bold rounded-full hover:bg-[#d2ff4d]">Restore Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE ENGINE & APPLICATION LOGIC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { 
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, 
+      collection, onSnapshot, getDocs 
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // 1. FIREBASE INITIALIZATION
+    const firebaseConfig = {
+      apiKey: "AIzaSyBbTozWe_UsIzEjcRC3IZHMeeqj2J4hcRY",
+      authDomain: "rivarly-tracker.firebaseapp.com",
+      projectId: "rivarly-tracker",
+      storageBucket: "rivarly-tracker.firebasestorage.app",
+      messagingSenderId: "1076318234447",
+      appId: "1:1076318234447:web:b012b6d38a4b374fb4473a"
+    };
+
+    const appId = 'rivalry-track-fc27';
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const getCol = (colName) => collection(db, 'artifacts', appId, 'public', 'data', colName);
+    const getDocRef = (colName, docId) => doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
+
+    // 2. CRYPTO SHA-256 HASHING
+    async function hashString(str, salt = 'fc27_rivalry_salt_2026') {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(str + salt);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // 3. APPLICATION STATE
+    let currentAccount = null;
+    let currentPlayer = null;
+    let activeRivalry = null;
+    let activeMatches = [];
+    let myRivalries = [];
+    let allMatchesCache = [];
+    let incomingInvites = [];
+    let pendingSyncRivalryId = null;
+
+    let unsubRivalries = null;
+    let unsubInvites = null;
+    let unsubAllMatches = null;
+    let unsubMatches = null;
+
+    // Helpers
+    const normalizeHandle = (h) => (h || '').toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_]/g, '');
+
+    function formatMatchDate(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr.toUpperCase();
+      const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      const y = parts[0];
+      const m = months[parseInt(parts[1], 10) - 1] || '';
+      const d = parts[2];
+      return `${d} ${m} ${y}`;
+    }
+
+    function getOpponentInfo(r) {
+      if (!r) return { name: 'Rival', handle: 'Local Rival', team: 'FC 27 Club', avatar: '', accountId: null };
+      if (r.mode === 'synced' || r.mode === 'detached') {
+        const amPlayerA = currentAccount && r.playerAId === currentAccount.accountId;
+        const snap = amPlayerA
+          ? (r.playerBSnapshot || r.opponentSnapshot)
+          : (r.playerASnapshot || r.opponentSnapshot);
+        const oppId = amPlayerA ? r.playerBId : r.playerAId;
+        const name = snap?.displayName || snap?.username || r.localName || 'Rival';
+        const handle = snap?.username ? '@' + snap.username : (r.mode === 'detached' ? 'Account Removed' : 'Synced Rival');
+        const team = snap?.favoriteTeam || r.localTeam || 'FC 27 Club';
+        const avatar = snap?.avatarDataUrl || `https://placehold.co/150x150/181A20/FF3B5C?text=${encodeURIComponent(name[0].toUpperCase())}`;
+        return { name, handle, team, avatar, accountId: oppId };
+      }
+      const name = r.localName || 'Rival';
+      return {
+        name,
+        handle: 'Local Rival',
+        team: r.localTeam || 'FC 27 Club',
+        avatar: `https://placehold.co/150x150/181A20/FF3B5C?text=${encodeURIComponent(name[0].toUpperCase())}`,
+        accountId: null
+      };
+    }
+
+    function resizeImageToDataUrl(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 200;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minDim = Math.min(img.width, img.height);
+          const sx = (img.width - minDim) / 2;
+          const sy = (img.height - minDim) / 2;
+          ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+          callback(canvas.toDataURL('image/jpeg', 0.85));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    window.openModal = (id) => document.getElementById(id)?.classList.remove('hidden');
+    window.closeModal = (id) => document.getElementById(id)?.classList.add('hidden');
+
+    function showAlert(msg, isError = true) {
+      const errBox = document.getElementById('auth-error-box');
+      if (errBox) {
+        errBox.textContent = msg;
+        errBox.classList.remove('hidden');
+        if (!isError) {
+          errBox.classList.remove('bg-[#FF3B5C]/10', 'border-[#FF3B5C]/30', 'text-[#FF3B5C]');
+          errBox.classList.add('bg-[#C4FF1D]/10', 'border-[#C4FF1D]/30', 'text-[#C4FF1D]');
+        } else {
+          errBox.classList.remove('bg-[#C4FF1D]/10', 'border-[#C4FF1D]/30', 'text-[#C4FF1D]');
+          errBox.classList.add('bg-[#FF3B5C]/10', 'border-[#FF3B5C]/30', 'text-[#FF3B5C]');
+        }
+      }
+    }
+
+    // 4. FIREBASE AUTH BOOTSTRAP
+    async function ensureAuth() {
+      if (!auth.currentUser) {
+        await signInAnonymously(auth);
+      }
+    }
+
+    async function initAuth() {
+      try {
+        await ensureAuth();
+        const savedAccountId = localStorage.getItem('rivalry_account_id');
+        if (savedAccountId) {
+          await restoreSession(savedAccountId);
+        } else {
+          showView('view-auth');
+        }
+      } catch (err) {
+        console.error("Auth init error:", err);
+        showAlert("Connection error: make sure Anonymous Auth & Firestore Rules are enabled in Firebase.");
+        showView('view-auth');
+      }
+    }
+
+    function showView(viewId) {
+      ['view-auth', 'view-setup-card', 'view-dashboard', 'view-rival-page'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== viewId);
+      });
+
+      const topNav = document.getElementById('top-nav');
+      if (topNav) {
+        const hideNav = (viewId === 'view-auth' || viewId === 'view-setup-card');
+        topNav.classList.toggle('hidden', hideNav);
+      }
+    }
+
+    document.getElementById('btn-nav-home')?.addEventListener('click', () => {
+      if (!currentPlayer) return;
+      if (unsubMatches) unsubMatches();
+      activeRivalry = null;
+      showView('view-dashboard');
+    });
+
+    // 5. USERNAME LIVE CHECK
+    let usernameCheckTimer = null;
+    const authUsernameInput = document.getElementById('auth-username');
+    const usernameCheckStatus = document.getElementById('username-check-status');
+    const usernameCheckText = document.getElementById('username-check-text');
+    const usernameCheckDot = document.getElementById('username-check-dot');
+
+    authUsernameInput?.addEventListener('input', (e) => {
+      const normalized = normalizeHandle(e.target.value);
+      if (!normalized || authMode !== 'register') {
+        usernameCheckStatus.classList.add('hidden');
+        return;
+      }
+
+      usernameCheckStatus.classList.remove('hidden');
+      usernameCheckText.textContent = "Checking handle...";
+      usernameCheckText.className = "text-zinc-400";
+      usernameCheckDot.className = "w-2 h-2 rounded-full bg-zinc-500 animate-ping";
+
+      clearTimeout(usernameCheckTimer);
+      usernameCheckTimer = setTimeout(async () => {
+        try {
+          await ensureAuth();
+          const uDoc = await getDoc(getDocRef('usernames', normalized));
+          if (uDoc.exists()) {
+            usernameCheckText.textContent = "Taken — try another handle";
+            usernameCheckText.className = "text-[#FF3B5C] font-bold";
+            usernameCheckDot.className = "w-2 h-2 rounded-full bg-[#FF3B5C]";
+          } else {
+            usernameCheckText.textContent = "Available!";
+            usernameCheckText.className = "text-[#C4FF1D] font-bold";
+            usernameCheckDot.className = "w-2 h-2 rounded-full bg-[#C4FF1D]";
+          }
+        } catch (err) {
+          console.error("Username check failed", err);
+          usernameCheckText.textContent = "Could not verify right now";
+          usernameCheckText.className = "text-amber-400 font-bold";
+          usernameCheckDot.className = "w-2 h-2 rounded-full bg-amber-400";
+        }
+      }, 250);
+    });
+
+    // 6. AUTH TAB & FORM HANDLERS
+    let authMode = 'login';
+    document.getElementById('tab-auth-login')?.addEventListener('click', () => setAuthMode('login'));
+    document.getElementById('tab-auth-register')?.addEventListener('click', () => setAuthMode('register'));
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const btnLogin = document.getElementById('tab-auth-login');
+      const btnReg = document.getElementById('tab-auth-register');
+      const submitBtn = document.getElementById('btn-auth-submit');
+      const hint = document.getElementById('password-hint');
+
+      if (mode === 'login') {
+        btnLogin.className = "flex-1 py-2 text-xs font-bold rounded-lg transition bg-[#1A1D24] text-white";
+        btnReg.className = "flex-1 py-2 text-xs font-bold rounded-lg transition text-zinc-400 hover:text-white";
+        submitBtn.textContent = "Sign In";
+        hint.classList.add('hidden');
+        usernameCheckStatus.classList.add('hidden');
+      } else {
+        btnReg.className = "flex-1 py-2 text-xs font-bold rounded-lg transition bg-[#1A1D24] text-white";
+        btnLogin.className = "flex-1 py-2 text-xs font-bold rounded-lg transition text-zinc-400 hover:text-white";
+        submitBtn.textContent = "Create Account";
+        hint.classList.remove('hidden');
+        if (authUsernameInput.value.trim()) {
+          authUsernameInput.dispatchEvent(new Event('input'));
+        }
+      }
+      document.getElementById('auth-error-box')?.classList.add('hidden');
+    }
+
+    document.getElementById('auth-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawUser = document.getElementById('auth-username').value;
+      const password = document.getElementById('auth-password').value;
+      const normalized = normalizeHandle(rawUser);
+
+      if (!normalized || password.length < 6) {
+        showAlert("Username required, password must be at least 6 characters.");
+        return;
+      }
+
+      try {
+        await ensureAuth();
+        const passHash = await hashString(password);
+
+        if (authMode === 'register') {
+          const uDocRef = getDocRef('usernames', normalized);
+          const uDoc = await getDoc(uDocRef);
+          if (uDoc.exists()) {
+            showAlert("That username is already taken. Choose another.");
+            return;
+          }
+
+          const accountId = 'acc_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+
+          await setDoc(uDocRef, {
+            username: normalized,
+            accountId: accountId,
+            createdAt: new Date().toISOString()
+          });
+
+          await setDoc(getDocRef('accounts', accountId), {
+            accountId,
+            username: normalized,
+            passwordHash: passHash,
+            createdAt: new Date().toISOString()
+          });
+
+          localStorage.setItem('rivalry_account_id', accountId);
+          currentAccount = { accountId, username: normalized };
+
+          document.getElementById('setup-username').value = '@' + normalized;
+          document.getElementById('setup-displayname').value = normalized;
+          showView('view-setup-card');
+
+        } else {
+          const uDoc = await getDoc(getDocRef('usernames', normalized));
+          if (!uDoc.exists()) {
+            showAlert("No account found with that username.");
+            return;
+          }
+
+          const accountId = uDoc.data().accountId;
+          const accDoc = await getDoc(getDocRef('accounts', accountId));
+
+          if (!accDoc.exists() || accDoc.data().passwordHash !== passHash) {
+            showAlert("Invalid password. Please try again.");
+            return;
+          }
+
+          localStorage.setItem('rivalry_account_id', accountId);
+          currentAccount = accDoc.data();
+          await loadPlayerAndEnter(accountId);
+        }
+      } catch (err) {
+        console.error("Auth error:", err);
+        showAlert("Authentication failed: " + err.message);
+      }
+    });
+
+    async function restoreSession(accountId) {
+      try {
+        const accDoc = await getDoc(getDocRef('accounts', accountId));
+        if (!accDoc.exists()) {
+          localStorage.removeItem('rivalry_account_id');
+          showView('view-auth');
+          return;
+        }
+        currentAccount = accDoc.data();
+        await loadPlayerAndEnter(accountId);
+      } catch (err) {
+        console.error("Restore session failed", err);
+        showView('view-auth');
+      }
+    }
+
+    async function loadPlayerAndEnter(accountId) {
+      const pDoc = await getDoc(getDocRef('players', accountId));
+      if (!pDoc.exists()) {
+        document.getElementById('setup-username').value = '@' + currentAccount.username;
+        document.getElementById('setup-displayname').value = currentAccount.username;
+        showView('view-setup-card');
+      } else {
+        currentPlayer = pDoc.data();
+        updateProfileUI();
+        startGlobalListeners();
+        showView('view-dashboard');
+      }
+    }
+
+    function updateProfileUI() {
+      if (!currentPlayer) return;
+      const avatar = currentPlayer.avatarDataUrl || `https://placehold.co/200x200/181A20/C4FF1D?text=${encodeURIComponent(currentPlayer.username[0].toUpperCase())}`;
+      document.getElementById('nav-user-handle').textContent = '@' + currentPlayer.username;
+      document.getElementById('nav-user-avatar').src = avatar;
+      document.getElementById('dash-player-avatar').src = avatar;
+      document.getElementById('dash-player-name').textContent = currentPlayer.displayName || currentPlayer.username;
+      document.getElementById('dash-player-handle').textContent = '@' + currentPlayer.username;
+      document.getElementById('dash-player-team').textContent = currentPlayer.favoriteTeam || 'FC 27';
+    }
+
+    // 7. SETUP PLAYER CARD & CLUB CHIPS
+    let setupAvatarDataUrl = `https://placehold.co/200x200/181A20/C4FF1D?text=FC27`;
+    
+    document.getElementById('setup-avatar-file')?.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        resizeImageToDataUrl(file, (dataUrl) => {
+          setupAvatarDataUrl = dataUrl;
+          document.getElementById('setup-avatar-preview').src = dataUrl;
+        });
+      }
+    });
+
+    document.querySelectorAll('.club-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById('setup-favteam');
+        if (input) input.value = btn.textContent;
+      });
+    });
+
+    document.getElementById('setup-card-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentAccount) return;
+
+      const displayName = document.getElementById('setup-displayname').value.trim();
+      const favoriteTeam = document.getElementById('setup-favteam').value.trim() || 'Real Madrid';
+
+      const playerCard = {
+        accountId: currentAccount.accountId,
+        username: currentAccount.username,
+        displayName: displayName || currentAccount.username,
+        avatarDataUrl: setupAvatarDataUrl,
+        favoriteTeam,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        publicSummary: {
+          wins: 0, losses: 0, draws: 0, goalsFor: 0, goalsAgainst: 0,
+          totalMatches: 0, pkMatches: 0, bestRival: 'None', rivalries: []
+        }
+      };
+
+      try {
+        await setDoc(getDocRef('players', currentAccount.accountId), playerCard);
+        currentPlayer = playerCard;
+        updateProfileUI();
+        startGlobalListeners();
+        showView('view-dashboard');
+      } catch (err) {
+        console.error("Save card failed:", err);
+        alert("Failed to save player card: " + err.message);
+      }
+    });
+
+    // 8. REAL-TIME LISTENERS
+    function startGlobalListeners() {
+      if (!currentAccount) return;
+      if (unsubRivalries) unsubRivalries();
+      if (unsubInvites) unsubInvites();
+      if (unsubAllMatches) unsubAllMatches();
+
+      unsubRivalries = onSnapshot(getCol('rivalries'), (snapshot) => {
+        const list = [];
+        snapshot.forEach(d => {
+          const data = d.data();
+          if (data.ownerId === currentAccount.accountId || data.playerAId === currentAccount.accountId || data.playerBId === currentAccount.accountId) {
+            list.push(data);
+          }
+        });
+        myRivalries = list;
+        if (activeRivalry) {
+          const updated = list.find(r => r.id === activeRivalry.id);
+          if (updated) activeRivalry = updated;
+        }
+        computeAndPublishSummary();
+        renderRivalriesList();
+      }, (err) => console.error("Rivalries snapshot err", err));
+
+      unsubAllMatches = onSnapshot(getCol('rivalry_matches'), (snapshot) => {
+        const allM = [];
+        snapshot.forEach(d => allM.push(d.data()));
+        allMatchesCache = allM;
+        computeAndPublishSummary();
+        renderRivalriesList();
+      }, (err) => console.error("All matches snapshot err", err));
+
+      unsubInvites = onSnapshot(getCol('invites'), (snapshot) => {
+        const list = [];
+        snapshot.forEach(d => {
+          const data = d.data();
+          if (data.toId === currentAccount.accountId && data.status === 'pending') {
+            list.push(data);
+          }
+        });
+        incomingInvites = list;
+        renderIncomingInvites();
+      }, (err) => console.error("Invites snapshot err", err));
+    }
+
+    function getRivalryQuickStats(r) {
+      const isPlayerA = r.playerAId === currentAccount.accountId || r.mode === 'local';
+      let played = 0, myWins = 0, theirWins = 0, draws = 0;
+      allMatchesCache.forEach(m => {
+        if (m.rivalryId !== r.id) return;
+        played++;
+        const gMe = isPlayerA ? m.goalsA : m.goalsB;
+        const gThem = isPlayerA ? m.goalsB : m.goalsA;
+        const pkMe = isPlayerA ? m.pkA : m.pkB;
+        const pkThem = isPlayerA ? m.pkB : m.pkA;
+        if (m.isPenalties) {
+          if (pkMe > pkThem) myWins++; else theirWins++;
+        } else {
+          if (gMe > gThem) myWins++;
+          else if (gMe < gThem) theirWins++;
+          else draws++;
+        }
+      });
+      return { played, myWins, theirWins, draws };
+    }
+
+    // 9. RENDER RIVALRIES & INCOMING INVITES
+    function renderRivalriesList() {
+      const container = document.getElementById('rivals-list');
+      const subtitle = document.getElementById('rivals-subtitle');
+      if (!container || !currentAccount) return;
+
+      if (myRivalries.length === 0) {
+        subtitle.textContent = "Nobody yet — start the rivalry";
+        container.innerHTML = `
+          <button onclick="document.getElementById('btn-open-add-rival').click()" class="h-32 bg-[#111317] hover:bg-[#15181E] border border-white/[0.06] hover:border-white/[0.14] rounded-2xl transition flex flex-col items-center justify-center gap-1.5 text-zinc-500 hover:text-zinc-300">
+            <span class="text-xs font-semibold">+ Add your first rival</span>
+          </button>
+          <div class="hidden sm:block h-32 bg-[#111317]/60 border border-white/[0.04] rounded-2xl"></div>
+        `;
+        return;
+      }
+
+      subtitle.textContent = `${myRivalries.length} ${myRivalries.length === 1 ? 'rivalry' : 'rivalries'} tracked`;
+      container.innerHTML = '';
+
+      myRivalries.forEach(r => {
+        const opp = getOpponentInfo(r);
+        const stats = getRivalryQuickStats(r);
+
+        const card = document.createElement('div');
+        card.className = "bg-[#111317] hover:bg-[#161920] border border-white/[0.07] hover:border-white/[0.15] rounded-2xl p-4 sm:p-5 transition cursor-pointer flex items-center justify-between gap-4 group";
+
+        let badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider bg-white/[0.04] text-zinc-500 border border-white/[0.06]">Local</span>`;
+        if (r.mode === 'synced') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider bg-[#C4FF1D]/10 text-[#C4FF1D] border border-[#C4FF1D]/25">Live</span>`;
+        } else if (r.mode === 'detached') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/25">Detached</span>`;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center gap-3.5 min-w-0">
+            <img src="${opp.avatar}" class="w-11 h-11 rounded-full object-cover bg-zinc-900 border border-white/10 group-hover:border-[#C4FF1D] transition shrink-0">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h4 class="text-sm font-bold text-white group-hover:text-[#C4FF1D] transition truncate">${opp.name}</h4>
+                ${badgeHtml}
+              </div>
+              <p class="text-xs text-zinc-500 truncate mt-0.5">${opp.handle} · ${stats.played} ${stats.played === 1 ? 'match' : 'matches'}</p>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-1.5 shrink-0">
+            <span class="font-display text-3xl leading-none text-[#C4FF1D] tabular-nums">${stats.myWins}</span>
+            <span class="text-zinc-600 text-sm">–</span>
+            <span class="font-display text-3xl leading-none text-[#FF3B5C] tabular-nums">${stats.theirWins}</span>
+          </div>
+        `;
+
+        card.addEventListener('click', () => openRivalPage(r));
+        container.appendChild(card);
+      });
+    }
+
+    function renderIncomingInvites() {
+      const box = document.getElementById('incoming-invites-container');
+      if (!box) return;
+      box.innerHTML = '';
+
+      incomingInvites.forEach(inv => {
+        const card = document.createElement('div');
+        card.className = "bg-[#111317] border border-[#C4FF1D]/35 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4";
+        
+        const sender = inv.fromSnapshot || {};
+        const avatar = sender.avatarDataUrl || `https://placehold.co/100x100/181A20/C4FF1D?text=${encodeURIComponent(sender.username ? sender.username[0].toUpperCase() : 'U')}`;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <img src="${avatar}" class="w-11 h-11 rounded-full object-cover border-2 border-[#C4FF1D]">
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-widest text-[#C4FF1D]">INCOMING RIVALRY INVITE</span>
+              <h4 class="text-sm font-bold text-white">${sender.displayName || sender.username}</h4>
+              <p class="text-xs text-zinc-400">@${sender.username} · ${sender.favoriteTeam || 'FC 27'}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <button id="btn-accept-${inv.id}" class="flex-1 sm:flex-none px-4 py-2 bg-[#C4FF1D] text-black font-bold text-xs rounded-full hover:bg-[#d2ff4d] transition">
+              Accept
+            </button>
+            <button id="btn-decline-${inv.id}" class="flex-1 sm:flex-none px-4 py-2 bg-[#181B22] text-zinc-300 hover:text-[#FF3B5C] text-xs font-semibold rounded-full border border-white/[0.07] transition">
+              Decline
+            </button>
+          </div>
+        `;
+
+        box.appendChild(card);
+        document.getElementById(`btn-accept-${inv.id}`)?.addEventListener('click', () => acceptInvite(inv));
+        document.getElementById(`btn-decline-${inv.id}`)?.addEventListener('click', () => declineInvite(inv));
+      });
+    }
+
+    // 10. INVITE ACTIONS
+    async function acceptInvite(inv) {
+      try {
+        const mySnapshot = {
+          username: currentPlayer.username,
+          displayName: currentPlayer.displayName,
+          avatarDataUrl: currentPlayer.avatarDataUrl,
+          favoriteTeam: currentPlayer.favoriteTeam
+        };
+
+        if (inv.existingRivalryId) {
+          await updateDoc(getDocRef('rivalries', inv.existingRivalryId), {
+            mode: 'synced',
+            playerAId: inv.fromId,
+            playerBId: currentAccount.accountId,
+            playerASnapshot: inv.fromSnapshot,
+            playerBSnapshot: mySnapshot,
+            opponentSnapshot: inv.fromSnapshot,
+            updatedAt: new Date().toISOString()
+          });
+        } else {
+          const newRivalryId = 'riv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+          await setDoc(getDocRef('rivalries', newRivalryId), {
+            id: newRivalryId,
+            mode: 'synced',
+            ownerId: inv.fromId,
+            playerAId: inv.fromId,
+            playerBId: currentAccount.accountId,
+            playerASnapshot: inv.fromSnapshot,
+            playerBSnapshot: mySnapshot,
+            opponentSnapshot: inv.fromSnapshot,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          });
+        }
+
+        await updateDoc(getDocRef('invites', inv.id), { status: 'accepted' });
+      } catch (err) {
+        console.error("Accept invite error:", err);
+        alert("Failed to accept invite: " + err.message);
+      }
+    }
+
+    async function declineInvite(inv) {
+      try {
+        await updateDoc(getDocRef('invites', inv.id), { status: 'declined' });
+      } catch (err) {
+        console.error("Decline invite error:", err);
+      }
+    }
+
+    // 11. ADD RIVAL FLOW
+    document.getElementById('btn-open-add-rival')?.addEventListener('click', () => {
+      pendingSyncRivalryId = null;
+      document.getElementById('modal-add-rival-title').textContent = 'ADD NEW RIVAL';
+      document.getElementById('add-rival-tabs').classList.remove('hidden');
+      document.getElementById('sync-convert-notice').classList.add('hidden');
+      document.getElementById('add-synced-handle').value = '';
+      document.getElementById('synced-search-result').classList.add('hidden');
+      document.getElementById('synced-search-empty').classList.add('hidden');
+      document.getElementById('tab-add-local').click();
+      openModal('modal-add-rival');
+    });
+
+    document.getElementById('tab-add-local')?.addEventListener('click', () => {
+      document.getElementById('tab-add-local').className = "py-2 text-xs font-bold rounded-lg transition bg-[#1A1D24] text-white";
+      document.getElementById('tab-add-synced').className = "py-2 text-xs font-bold rounded-lg transition text-zinc-400 hover:text-white";
+      document.getElementById('form-add-local').classList.remove('hidden');
+      document.getElementById('form-add-synced').classList.add('hidden');
+    });
+
+    document.getElementById('tab-add-synced')?.addEventListener('click', () => {
+      document.getElementById('tab-add-synced').className = "py-2 text-xs font-bold rounded-lg transition bg-[#1A1D24] text-white";
+      document.getElementById('tab-add-local').className = "py-2 text-xs font-bold rounded-lg transition text-zinc-400 hover:text-white";
+      document.getElementById('form-add-synced').classList.remove('hidden');
+      document.getElementById('form-add-local').classList.add('hidden');
+    });
+
+    document.getElementById('form-add-local')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('add-local-name').value.trim();
+      const team = document.getElementById('add-local-team').value.trim();
+      if (!name || !currentAccount) return;
+
+      const rivId = 'riv_local_' + Date.now();
+      const newRivalry = {
+        id: rivId,
+        mode: 'local',
+        ownerId: currentAccount.accountId,
+        playerAId: currentAccount.accountId,
+        localName: name,
+        localTeam: team || 'FC 27 Club',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      try {
+        await setDoc(getDocRef('rivalries', rivId), newRivalry);
+        closeModal('modal-add-rival');
+        document.getElementById('add-local-name').value = '';
+        document.getElementById('add-local-team').value = '';
+      } catch (err) {
+        console.error("Add local rival failed", err);
+      }
+    });
+
+    let matchedSearchResult = null;
+    let handleSearchTimer = null;
+    document.getElementById('add-synced-handle')?.addEventListener('input', (e) => {
+      const normalized = normalizeHandle(e.target.value);
+      const resBox = document.getElementById('synced-search-result');
+      const emptyBox = document.getElementById('synced-search-empty');
+
+      if (!normalized) {
+        resBox.classList.add('hidden');
+        emptyBox.classList.add('hidden');
+        return;
+      }
+
+      clearTimeout(handleSearchTimer);
+      handleSearchTimer = setTimeout(async () => {
+        try {
+          const uDoc = await getDoc(getDocRef('usernames', normalized));
+          if (!uDoc.exists()) {
+            resBox.classList.add('hidden');
+            emptyBox.textContent = "No player found matching that handle.";
+            emptyBox.classList.remove('hidden');
+            matchedSearchResult = null;
+            return;
+          }
+
+          const targetAccountId = uDoc.data().accountId;
+          if (targetAccountId === currentAccount.accountId) {
+            emptyBox.textContent = "That is your own username handle!";
+            emptyBox.classList.remove('hidden');
+            resBox.classList.add('hidden');
+            matchedSearchResult = null;
+            return;
+          }
+
+          const pDoc = await getDoc(getDocRef('players', targetAccountId));
+          if (pDoc.exists()) {
+            matchedSearchResult = pDoc.data();
+            document.getElementById('search-result-name').textContent = matchedSearchResult.displayName || matchedSearchResult.username;
+            document.getElementById('search-result-handle').textContent = '@' + matchedSearchResult.username;
+            document.getElementById('search-result-team').textContent = matchedSearchResult.favoriteTeam || 'FC 27';
+            document.getElementById('search-result-avatar').src = matchedSearchResult.avatarDataUrl || `https://placehold.co/100x100/181A20/C4FF1D?text=${encodeURIComponent(matchedSearchResult.username[0].toUpperCase())}`;
+
+            emptyBox.classList.add('hidden');
+            resBox.classList.remove('hidden');
+          }
+        } catch (err) {
+          console.error("Handle search failed", err);
+        }
+      }, 250);
+    });
+
+    document.getElementById('btn-send-invite')?.addEventListener('click', async () => {
+      if (!matchedSearchResult || !currentAccount || !currentPlayer) return;
+
+      const inviteId = 'inv_' + Date.now();
+      const inviteData = {
+        id: inviteId,
+        fromId: currentAccount.accountId,
+        toId: matchedSearchResult.accountId,
+        existingRivalryId: pendingSyncRivalryId || null,
+        fromSnapshot: {
+          username: currentPlayer.username,
+          displayName: currentPlayer.displayName,
+          avatarDataUrl: currentPlayer.avatarDataUrl,
+          favoriteTeam: currentPlayer.favoriteTeam
+        },
+        toSnapshot: {
+          username: matchedSearchResult.username,
+          displayName: matchedSearchResult.displayName,
+          avatarDataUrl: matchedSearchResult.avatarDataUrl,
+          favoriteTeam: matchedSearchResult.favoriteTeam
+        },
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        await setDoc(getDocRef('invites', inviteId), inviteData);
+        alert(`Synced rivalry invite sent to @${matchedSearchResult.username}!`);
+        pendingSyncRivalryId = null;
+        closeModal('modal-add-rival');
+      } catch (err) {
+        console.error("Send invite error", err);
+        alert("Failed to send invite: " + err.message);
+      }
+    });
+
+    document.getElementById('btn-share-app-link')?.addEventListener('click', async () => {
+      const url = window.location.href;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'RIVALRYTRACK — EA FC 27', text: 'Track our EA FC 27 matches live!', url });
+          return;
+        } catch (_) {}
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        alert('App link copied to clipboard!');
+      } else {
+        const tmp = document.createElement('input');
+        tmp.value = url;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        tmp.remove();
+        alert('App link copied to clipboard!');
+      }
+    });
+
+    // 12. RIVAL DEDICATED PAGE
+    function openRivalPage(rivalry) {
+      activeRivalry = rivalry;
+      showView('view-rival-page');
+
+      const opp = getOpponentInfo(rivalry);
+
+      document.getElementById('h2h-rival-avatar').src = opp.avatar;
+      document.getElementById('h2h-rival-name').textContent = opp.name.toUpperCase();
+      document.getElementById('cnt-their-wins-label').textContent = `${opp.name.toUpperCase()} WON`;
+      document.getElementById('cnt-their-goals-label').textContent = `${opp.name.toUpperCase()}'S GOALS`;
+
+      document.getElementById('rival-page-avatar').src = opp.avatar;
+      document.getElementById('rival-page-name').textContent = opp.name;
+      document.getElementById('rival-page-meta').textContent = `${opp.handle} · ${opp.team}`;
+      document.getElementById('match-history-subtitle').textContent = `You — ${opp.name}`;
+      document.getElementById('stepper-rival-name-label').textContent = `${opp.name} Goals`;
+
+      const badge = document.getElementById('rival-page-badge');
+      if (rivalry.mode === 'synced') {
+        badge.textContent = "Live";
+        badge.className = "px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider bg-[#C4FF1D]/10 text-[#C4FF1D] border border-[#C4FF1D]/25";
+      } else if (rivalry.mode === 'detached') {
+        badge.textContent = "Detached";
+        badge.className = "px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/25";
+      } else {
+        badge.textContent = "Local";
+        badge.className = "px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider bg-white/[0.04] text-zinc-500 border border-white/[0.07]";
+      }
+
+      const syncBtn = document.getElementById('btn-sync-rival-account');
+      if (rivalry.mode === 'local' || rivalry.mode === 'detached') {
+        syncBtn.classList.remove('hidden');
+      } else {
+        syncBtn.classList.add('hidden');
+      }
+
+      if (unsubMatches) unsubMatches();
+
+      unsubMatches = onSnapshot(getCol('rivalry_matches'), (snapshot) => {
+        const matches = [];
+        snapshot.forEach(d => {
+          const data = d.data();
+          if (data.rivalryId === rivalry.id) {
+            matches.push(data);
+          }
+        });
+
+        matches.sort((a, b) => {
+          const dA = new Date(a.date || a.createdAt || 0).getTime();
+          const dB = new Date(b.date || b.createdAt || 0).getTime();
+          if (dB !== dA) return dB - dA;
+          return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+        });
+
+        activeMatches = matches;
+        renderMatchesAndDeriveStats();
+      }, (err) => console.error("Matches snapshot error", err));
+    }
+
+    document.getElementById('rival-profile-trigger')?.addEventListener('click', async () => {
+      if (!activeRivalry || activeRivalry.mode !== 'synced') return;
+      const opp = getOpponentInfo(activeRivalry);
+      if (!opp.accountId) return;
+
+      try {
+        const pDoc = await getDoc(getDocRef('players', opp.accountId));
+        if (!pDoc.exists()) return;
+        const p = pDoc.data();
+        const sum = p.publicSummary || {};
+
+        document.getElementById('view-player-avatar').src = p.avatarDataUrl || opp.avatar;
+        document.getElementById('view-player-name').textContent = p.displayName || p.username;
+        document.getElementById('view-player-handle').textContent = '@' + p.username;
+        document.getElementById('view-player-team').textContent = p.favoriteTeam || 'FC 27';
+        document.getElementById('view-player-wins').textContent = sum.wins || 0;
+        document.getElementById('view-player-draws').textContent = sum.draws || 0;
+        document.getElementById('view-player-losses').textContent = sum.losses || 0;
+        document.getElementById('view-player-bestrival').textContent = sum.bestRival || 'None';
+        const rivList = Array.isArray(sum.rivalries) ? sum.rivalries : [];
+        document.getElementById('view-player-rivalries-count').textContent = rivList.length;
+
+        const listBox = document.getElementById('view-player-rivalries-list');
+        if (rivList.length === 0) {
+          listBox.innerHTML = '<p class="text-[11px] text-zinc-500 italic">No rivalries published yet.</p>';
+        } else {
+          listBox.innerHTML = rivList.map(item => `
+            <div class="flex justify-between text-[11px]">
+              <span class="text-zinc-300 font-semibold">${item.name}</span>
+              <span class="text-zinc-500 tabular-nums font-mono">${item.wins}W-${item.draws}D-${item.losses}L</span>
+            </div>
+          `).join('');
+        }
+
+        openModal('modal-view-player');
+      } catch (err) {
+        console.error("Failed to open player card", err);
+      }
+    });
+
+    document.getElementById('btn-rival-back')?.addEventListener('click', () => {
+      if (unsubMatches) unsubMatches();
+      activeRivalry = null;
+      showView('view-dashboard');
+    });
+
+    // 13. MATCH STATS DERIVATION & RENDERING
+    function renderMatchesAndDeriveStats() {
+      if (!activeRivalry) return;
+
+      const isPlayerA = activeRivalry.playerAId === currentAccount.accountId || activeRivalry.mode === 'local';
+
+      let myWins = 0, theirWins = 0, draws = 0;
+      let myGoals = 0, theirGoals = 0;
+      let pkCount = 0;
+
+      const listContainer = document.getElementById('rival-matches-list');
+      listContainer.innerHTML = '';
+
+      if (activeMatches.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-[#111317] border border-white/[0.06] rounded-2xl p-8 text-center">
+            <p class="text-xs text-zinc-500">No matches logged yet — tap <strong class="text-white">+ Add match</strong> to kick off.</p>
+          </div>
+        `;
+      }
+
+      activeMatches.forEach(m => {
+        const mGoalsMe = isPlayerA ? m.goalsA : m.goalsB;
+        const mGoalsThem = isPlayerA ? m.goalsB : m.goalsA;
+        const mPkMe = isPlayerA ? m.pkA : m.pkB;
+        const mPkThem = isPlayerA ? m.pkB : m.pkA;
+
+        myGoals += mGoalsMe;
+        theirGoals += mGoalsThem;
+
+        let resultCode = 'D';
+        if (m.isPenalties) {
+          pkCount++;
+          if (mPkMe > mPkThem) {
+            resultCode = 'W';
+            myWins++;
+          } else {
+            resultCode = 'L';
+            theirWins++;
+          }
+        } else {
+          if (mGoalsMe > mGoalsThem) {
+            resultCode = 'W';
+            myWins++;
+          } else if (mGoalsMe < mGoalsThem) {
+            resultCode = 'L';
+            theirWins++;
+          } else {
+            resultCode = 'D';
+            draws++;
+          }
+        }
+
+        const row = document.createElement('div');
+        row.className = "bg-[#111317] hover:bg-[#15181E] border border-white/[0.06] rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 transition";
+
+        let badgeStyle = "bg-zinc-800 text-zinc-300 border-zinc-700";
+        if (resultCode === 'W') badgeStyle = "bg-[#C4FF1D]/15 text-[#C4FF1D] border-[#C4FF1D]/25";
+        if (resultCode === 'L') badgeStyle = "bg-[#FF3B5C]/15 text-[#FF3B5C] border-[#FF3B5C]/25";
+
+        let pkBadgeHtml = '';
+        if (m.isPenalties) {
+          pkBadgeHtml = `<span class="ml-1.5 px-2 py-0.5 rounded-md bg-[#C4FF1D]/15 text-[#C4FF1D] border border-[#C4FF1D]/30 font-mono text-[10px] font-bold tracking-wide tabular-nums">P.K ${mPkMe}-${mPkThem}</span>`;
+        }
+
+        const myScoreClass = resultCode === 'L' ? 'text-zinc-300' : 'text-white';
+        const theirScoreClass = resultCode === 'W' ? 'text-zinc-400' : 'text-white';
+
+        row.innerHTML = `
+          <div class="flex items-center gap-3.5">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center font-mono text-xs font-bold border ${badgeStyle}">${resultCode}</span>
+            <div class="flex items-center gap-2">
+              <span class="font-display text-2xl leading-none tabular-nums ${myScoreClass}">${mGoalsMe}</span>
+              <span class="text-zinc-600 text-sm">–</span>
+              <span class="font-display text-2xl leading-none tabular-nums ${theirScoreClass}">${mGoalsThem}</span>
+              ${pkBadgeHtml}
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">${formatMatchDate(m.date)}</span>
+            <button id="btn-del-match-${m.id}" title="Delete match" class="text-zinc-600 hover:text-[#FF3B5C] p-1.5 transition rounded-lg hover:bg-white/[0.04]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        `;
+
+        listContainer.appendChild(row);
+
+        document.getElementById(`btn-del-match-${m.id}`)?.addEventListener('click', () => {
+          confirmAction(
+            "Delete Match Result?",
+            `Delete score entry (${mGoalsMe}–${mGoalsThem}) from match history? Both records will update live.`,
+            async () => {
+              await deleteDoc(getDocRef('rivalry_matches', m.id));
+              closeModal('modal-confirm');
+            }
+          );
+        });
+      });
+
+      const totalMatches = activeMatches.length;
+      document.getElementById('h2h-total-matches').textContent = `${totalMatches} ${totalMatches === 1 ? 'MATCH' : 'MATCHES'}`;
+      document.getElementById('h2h-my-wins').textContent = myWins;
+      document.getElementById('h2h-their-wins').textContent = theirWins;
+
+      document.getElementById('cnt-my-wins').textContent = myWins;
+      document.getElementById('cnt-their-wins').textContent = theirWins;
+      document.getElementById('cnt-my-goals').textContent = myGoals;
+      document.getElementById('cnt-their-goals').textContent = theirGoals;
+
+      const pkWord = pkCount === 1 ? '1 match was' : `${pkCount} matches were`;
+      document.getElementById('h2h-pk-note').textContent =
+        `${pkWord} settled on penalties (P.K) — the shootout decides the win, never the goal counters.`;
+
+      const statusText = document.getElementById('h2h-status-text');
+      const diff = Math.abs(myWins - theirWins);
+      if (myWins > theirWins) {
+        statusText.textContent = `YOU LEAD BY ${diff}`;
+        statusText.className = "text-[#C4FF1D] font-bold";
+      } else if (myWins < theirWins) {
+        statusText.textContent = `YOU TRAIL BY ${diff}`;
+        statusText.className = "text-[#FF3B5C] font-bold";
+      } else {
+        statusText.textContent = totalMatches > 0 ? "ALL SQUARE" : "LEVEL";
+        statusText.className = "text-zinc-400 font-bold";
+      }
+
+      const decisiveTotal = myWins + theirWins;
+      const mePercent = decisiveTotal > 0 ? (myWins / decisiveTotal) * 100 : 50;
+      const themPercent = decisiveTotal > 0 ? (theirWins / decisiveTotal) * 100 : 50;
+      document.getElementById('h2h-bar-me').style.width = mePercent + '%';
+      document.getElementById('h2h-bar-them').style.width = themPercent + '%';
+    }
+
+    // 14. LOG MATCH MODAL & PENALTY SHOOTOUT LOGIC
+    let logMyGoals = 0;
+    let logTheirGoals = 0;
+    let logMyPk = 4;
+    let logTheirPk = 3;
+
+    document.getElementById('btn-log-match-trigger')?.addEventListener('click', () => {
+      logMyGoals = 0;
+      logTheirGoals = 0;
+      logMyPk = 4;
+      logTheirPk = 3;
+      document.getElementById('stepper-my-goals').textContent = 0;
+      document.getElementById('stepper-their-goals').textContent = 0;
+      document.getElementById('stepper-my-pk').textContent = 4;
+      document.getElementById('stepper-their-pk').textContent = 3;
+      
+      const dateInput = document.getElementById('match-date');
+      if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+
+      updatePkSwitchState();
+      openModal('modal-log-match');
+    });
+
+    window.adjustGoal = (side, delta) => {
+      if (side === 'my') {
+        logMyGoals = Math.max(0, logMyGoals + delta);
+        document.getElementById('stepper-my-goals').textContent = logMyGoals;
+      } else {
+        logTheirGoals = Math.max(0, logTheirGoals + delta);
+        document.getElementById('stepper-their-goals').textContent = logTheirGoals;
+      }
+      updatePkSwitchState();
+    };
+
+    window.adjustPk = (side, delta) => {
+      if (side === 'my') {
+        logMyPk = Math.max(0, logMyPk + delta);
+        document.getElementById('stepper-my-pk').textContent = logMyPk;
+      } else {
+        logTheirPk = Math.max(0, logTheirPk + delta);
+        document.getElementById('stepper-their-pk').textContent = logTheirPk;
+      }
+    };
+
+    function updatePkSwitchState() {
+      const toggle = document.getElementById('toggle-pk');
+      const lockHint = document.getElementById('pk-lock-hint');
+      const pkSteppersBox = document.getElementById('pk-steppers-box');
+
+      const isTied = logMyGoals === logTheirGoals;
+      toggle.disabled = !isTied;
+
+      if (!isTied) {
+        toggle.checked = false;
+        pkSteppersBox.classList.add('hidden');
+        lockHint.textContent = "Unlocked only when goals are level";
+        lockHint.className = "text-[11px] text-zinc-500 block mt-0.5";
+      } else {
+        lockHint.textContent = "Score level — Shootout available";
+        lockHint.className = "text-[11px] text-[#C4FF1D] font-medium block mt-0.5";
+      }
+    }
+
+    document.getElementById('toggle-pk')?.addEventListener('change', (e) => {
+      const pkSteppersBox = document.getElementById('pk-steppers-box');
+      pkSteppersBox.classList.toggle('hidden', !e.target.checked);
+    });
+
+    document.getElementById('form-log-match')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeRivalry || !currentAccount) return;
+
+      const isPk = document.getElementById('toggle-pk').checked;
+      if (isPk && logMyPk === logTheirPk) {
+        alert("Penalty shootout cannot end in a draw! Adjust P.K scores.");
+        return;
+      }
+
+      const matchDate = document.getElementById('match-date').value;
+      const isPlayerA = activeRivalry.playerAId === currentAccount.accountId || activeRivalry.mode === 'local';
+
+      const matchId = 'm_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+      const matchDoc = {
+        id: matchId,
+        rivalryId: activeRivalry.id,
+        goalsA: isPlayerA ? logMyGoals : logTheirGoals,
+        goalsB: isPlayerA ? logTheirGoals : logMyGoals,
+        isPenalties: isPk,
+        pkA: isPk ? (isPlayerA ? logMyPk : logTheirPk) : 0,
+        pkB: isPk ? (isPlayerA ? logTheirPk : logMyPk) : 0,
+        date: matchDate || new Date().toISOString().split('T')[0],
+        loggedBy: currentAccount.accountId,
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        await setDoc(getDocRef('rivalry_matches', matchId), matchDoc);
+        closeModal('modal-log-match');
+      } catch (err) {
+        console.error("Save match error", err);
+        alert("Failed to save match: " + err.message);
+      }
+    });
+
+    // 15. REMOVE RIVAL & SYNC CONVERT
+    document.getElementById('btn-remove-rival')?.addEventListener('click', () => {
+      if (!activeRivalry) return;
+
+      const opp = getOpponentInfo(activeRivalry);
+      let msg = `Remove rival ${opp.name} and clear all logged matches with them?`;
+      if (activeRivalry.mode === 'synced') {
+        msg = `WARNING: Removing a synced rivalry removes it for BOTH people and deletes all shared matches!`;
+      }
+
+      confirmAction("Remove Rivalry?", msg, async () => {
+        try {
+          const targetId = activeRivalry.id;
+          await deleteDoc(getDocRef('rivalries', targetId));
+          const toDelete = allMatchesCache.filter(m => m.rivalryId === targetId);
+          for (const m of toDelete) {
+            await deleteDoc(getDocRef('rivalry_matches', m.id));
+          }
+          if (unsubMatches) unsubMatches();
+          activeRivalry = null;
+          closeModal('modal-confirm');
+          showView('view-dashboard');
+        } catch (err) {
+          console.error("Remove rivalry error", err);
+          alert("Failed to remove rivalry: " + err.message);
+        }
+      });
+    });
+
+    document.getElementById('btn-sync-rival-account')?.addEventListener('click', () => {
+      if (!activeRivalry) return;
+      pendingSyncRivalryId = activeRivalry.id;
+      document.getElementById('modal-add-rival-title').textContent = 'SYNC WITH ACCOUNT';
+      document.getElementById('add-rival-tabs').classList.add('hidden');
+      document.getElementById('sync-convert-notice').classList.remove('hidden');
+      document.getElementById('add-synced-handle').value = '';
+      document.getElementById('synced-search-result').classList.add('hidden');
+      document.getElementById('synced-search-empty').classList.add('hidden');
+      document.getElementById('tab-add-synced').click();
+      openModal('modal-add-rival');
+    });
+
+    // 16. PUBLISH PLAYER SUMMARY & OVERALL STATS
+    async function computeAndPublishSummary() {
+      if (!currentAccount || !currentPlayer) return;
+
+      try {
+        let totMatches = 0, totWins = 0, totLosses = 0, totDraws = 0;
+        let totGoalsFor = 0, totGoalsAgainst = 0, totPk = 0;
+        const perRivalSummary = [];
+        let bestRivalName = 'None';
+        let maxRivalMatches = 0;
+
+        myRivalries.forEach(r => {
+          const isPlayerA = r.playerAId === currentAccount.accountId || r.mode === 'local';
+          let rMatches = 0, rWins = 0, rLosses = 0, rDraws = 0;
+
+          allMatchesCache.forEach(m => {
+            if (m.rivalryId !== r.id) return;
+            rMatches++;
+            totMatches++;
+            const gMe = isPlayerA ? m.goalsA : m.goalsB;
+            const gThem = isPlayerA ? m.goalsB : m.goalsA;
+            const pkMe = isPlayerA ? m.pkA : m.pkB;
+            const pkThem = isPlayerA ? m.pkB : m.pkA;
+
+            totGoalsFor += gMe;
+            totGoalsAgainst += gThem;
+
+            if (m.isPenalties) {
+              totPk++;
+              if (pkMe > pkThem) { totWins++; rWins++; } else { totLosses++; rLosses++; }
+            } else {
+              if (gMe > gThem) { totWins++; rWins++; }
+              else if (gMe < gThem) { totLosses++; rLosses++; }
+              else { totDraws++; rDraws++; }
+            }
+          });
+
+          const opp = getOpponentInfo(r);
+          perRivalSummary.push({ name: opp.name, matches: rMatches, wins: rWins, draws: rDraws, losses: rLosses });
+          if (rMatches > maxRivalMatches) {
+            maxRivalMatches = rMatches;
+            bestRivalName = opp.name;
+          }
+        });
+
+        document.getElementById('overall-matches').textContent = totMatches;
+        document.getElementById('overall-wins').textContent = totWins;
+        document.getElementById('overall-losses').textContent = totLosses;
+        document.getElementById('overall-lime-goals').textContent = totGoalsFor;
+        document.getElementById('overall-red-goals').textContent = totGoalsAgainst;
+
+        const drawsWrap = document.getElementById('overall-draws-wrap');
+        document.getElementById('overall-draws').textContent = totDraws;
+        drawsWrap.classList.toggle('hidden', totDraws === 0);
+
+        await updateDoc(getDocRef('players', currentAccount.accountId), {
+          publicSummary: {
+            wins: totWins,
+            losses: totLosses,
+            draws: totDraws,
+            goalsFor: totGoalsFor,
+            goalsAgainst: totGoalsAgainst,
+            totalMatches: totMatches,
+            pkMatches: totPk,
+            bestRival: bestRivalName,
+            rivalries: perRivalSummary
+          },
+          updatedAt: new Date().toISOString()
+        });
+      } catch (err) {
+        console.error("Compute summary error:", err);
+      }
+    }
+
+    // 17. PROFILE EDITING & ACCOUNT DELETION
+    let editAvatarDataUrl = null;
+
+    function openEditProfileModal() {
+      if (!currentPlayer) return;
+      editAvatarDataUrl = currentPlayer.avatarDataUrl || '';
+      document.getElementById('profile-edit-username').value = currentPlayer.username;
+      document.getElementById('profile-edit-displayname').value = currentPlayer.displayName;
+      document.getElementById('profile-edit-team').value = currentPlayer.favoriteTeam || '';
+      document.getElementById('profile-edit-avatar-img').src = currentPlayer.avatarDataUrl || `https://placehold.co/200x200/181A20/C4FF1D?text=${encodeURIComponent(currentPlayer.username[0].toUpperCase())}`;
+      document.getElementById('profile-username-check').classList.add('hidden');
+      openModal('modal-profile');
+    }
+
+    document.getElementById('btn-open-profile')?.addEventListener('click', openEditProfileModal);
+    document.getElementById('btn-dash-edit-profile')?.addEventListener('click', openEditProfileModal);
+
+    document.getElementById('profile-avatar-file')?.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        resizeImageToDataUrl(file, (dataUrl) => {
+          editAvatarDataUrl = dataUrl;
+          document.getElementById('profile-edit-avatar-img').src = dataUrl;
+        });
+      }
+    });
+
+    document.getElementById('form-edit-profile')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentAccount || !currentPlayer) return;
+
+      const newHandle = normalizeHandle(document.getElementById('profile-edit-username').value);
+      const newDisplay = document.getElementById('profile-edit-displayname').value.trim();
+      const newTeam = document.getElementById('profile-edit-team').value.trim() || 'FC 27';
+      const oldHandle = normalizeHandle(currentPlayer.username);
+      const checkEl = document.getElementById('profile-username-check');
+
+      if (!newHandle) {
+        checkEl.textContent = "Username cannot be empty.";
+        checkEl.className = "text-xs font-semibold mt-1 text-[#FF3B5C]";
+        checkEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        if (newHandle !== oldHandle) {
+          const existing = await getDoc(getDocRef('usernames', newHandle));
+          if (existing.exists()) {
+            checkEl.textContent = "That username is already taken.";
+            checkEl.className = "text-xs font-semibold mt-1 text-[#FF3B5C]";
+            checkEl.classList.remove('hidden');
+            return;
+          }
+          await setDoc(getDocRef('usernames', newHandle), {
+            username: newHandle,
+            accountId: currentAccount.accountId,
+            createdAt: new Date().toISOString()
+          });
+          await deleteDoc(getDocRef('usernames', oldHandle));
+          await updateDoc(getDocRef('accounts', currentAccount.accountId), {
+            username: newHandle
+          });
+          currentAccount.username = newHandle;
+        }
+
+        const updatedFields = {
+          username: newHandle,
+          displayName: newDisplay || newHandle,
+          favoriteTeam: newTeam,
+          avatarDataUrl: editAvatarDataUrl || currentPlayer.avatarDataUrl,
+          updatedAt: new Date().toISOString()
+        };
+
+        await updateDoc(getDocRef('players', currentAccount.accountId), updatedFields);
+        currentPlayer = { ...currentPlayer, ...updatedFields };
+        updateProfileUI();
+        closeModal('modal-profile');
+      } catch (err) {
+        console.error("Profile update failed", err);
+        alert("Failed to update profile: " + err.message);
+      }
+    });
+
+    document.getElementById('btn-trigger-delete-account')?.addEventListener('click', () => {
+      confirmAction(
+        "DELETE ACCOUNT PERMANENTLY?",
+        `This executes 3 steps: 1. Revoke sign-in credentials, 2. Delete your player card, 3. Immediately free @${currentAccount.username} for new accounts. Your existing matches remain preserved for your rivals.`,
+        async () => {
+          await executeAccountDeletion(currentAccount.accountId, currentAccount.username);
+        }
+      );
+    });
+
+    async function executeAccountDeletion(accountId, usernameHandle) {
+      const checklist = document.getElementById('confirm-status-checklist');
+      checklist.classList.remove('hidden');
+      checklist.innerHTML = `
+        <div id="step-1" class="text-zinc-400">⏳ 1. Revoking sign-in credentials...</div>
+        <div id="step-2" class="text-zinc-400">⏳ 2. Deleting player card...</div>
+        <div id="step-3" class="text-zinc-400">⏳ 3. Releasing @${usernameHandle} handle lock...</div>
+      `;
+
+      let failedSteps = [];
+
+      try {
+        await deleteDoc(getDocRef('accounts', accountId));
+        document.getElementById('step-1').className = "text-[#C4FF1D] font-bold";
+        document.getElementById('step-1').innerHTML = "✓ 1. Revoked sign-in credentials";
+      } catch (e) {
+        failedSteps.push("Step 1 (credentials): " + e.message);
+        document.getElementById('step-1').className = "text-[#FF3B5C] font-bold";
+        document.getElementById('step-1').innerHTML = "✗ 1. Failed to revoke credentials";
+      }
+
+      try {
+        await deleteDoc(getDocRef('players', accountId));
+        document.getElementById('step-2').className = "text-[#C4FF1D] font-bold";
+        document.getElementById('step-2').innerHTML = "✓ 2. Deleted player card";
+      } catch (e) {
+        failedSteps.push("Step 2 (player card): " + e.message);
+        document.getElementById('step-2').className = "text-[#FF3B5C] font-bold";
+        document.getElementById('step-2').innerHTML = "✗ 2. Failed to delete player card";
+      }
+
+      try {
+        await deleteDoc(getDocRef('usernames', normalizeHandle(usernameHandle)));
+        document.getElementById('step-3').className = "text-[#C4FF1D] font-bold";
+        document.getElementById('step-3').innerHTML = `✓ 3. Released @${usernameHandle} username handle`;
+      } catch (e) {
+        failedSteps.push("Step 3 (username lock): " + e.message);
+        document.getElementById('step-3').className = "text-[#FF3B5C] font-bold";
+        document.getElementById('step-3').innerHTML = `✗ 3. Failed to release @${usernameHandle}`;
+      }
+
+      try {
+        const rivsSnap = await getDocs(getCol('rivalries'));
+        for (const d of rivsSnap.docs) {
+          const r = d.data();
+          if (r.playerAId === accountId || r.playerBId === accountId) {
+            await updateDoc(getDocRef('rivalries', r.id), {
+              mode: 'detached',
+              detachedReason: 'account_deleted'
+            });
+          }
+        }
+      } catch (e) {
+        console.error("Detach rivalries warning", e);
+      }
+
+      if (failedSteps.length > 0) {
+        alert("Deletion completed with errors:\n" + failedSteps.join("\n"));
+        return;
+      }
+
+      const isSelf = currentAccount && currentAccount.accountId === accountId;
+      setTimeout(() => {
+        closeModal('modal-confirm');
+        if (isSelf) {
+          localStorage.removeItem('rivalry_account_id');
+          currentAccount = null;
+          currentPlayer = null;
+          if (unsubRivalries) unsubRivalries();
+          if (unsubInvites) unsubInvites();
+          if (unsubAllMatches) unsubAllMatches();
+          if (unsubMatches) unsubMatches();
+          closeModal('modal-profile');
+          showView('view-auth');
+        }
+      }, 1200);
+    }
+
+    // 18. OWNER ADMIN PORTAL TOOLS
+    document.getElementById('btn-owner-portal')?.addEventListener('click', () => openModal('modal-owner-portal'));
+    document.getElementById('btn-open-owner-portal-auth')?.addEventListener('click', () => openModal('modal-owner-portal'));
+
+    document.getElementById('btn-unlock-owner')?.addEventListener('click', async () => {
+      const pass = document.getElementById('owner-passcode-input').value;
+      if (!pass) return;
+
+      try {
+        await ensureAuth();
+        const ownerDocRef = getDocRef('owner_config', 'main');
+        const ownerDoc = await getDoc(ownerDocRef);
+        const passHash = await hashString(pass, 'owner_fc27_salt');
+
+        if (!ownerDoc.exists()) {
+          await setDoc(ownerDocRef, {
+            passcodeHash: passHash,
+            createdAt: new Date().toISOString()
+          });
+          alert("Owner Passcode set! Unlocking Owner Admin Tools...");
+          unlockOwnerTools();
+        } else if (ownerDoc.data().passcodeHash === passHash) {
+          unlockOwnerTools();
+        } else {
+          alert("Incorrect Owner Passcode.");
+        }
+      } catch (err) {
+        console.error("Owner unlock error", err);
+        alert("Could not unlock portal: " + err.message);
+      }
+    });
+
+    function unlockOwnerTools() {
+      document.getElementById('owner-auth-box').classList.add('hidden');
+      document.getElementById('owner-tools-box').classList.remove('hidden');
+      loadOwnerAccountsDirectory();
+    }
+
+    document.getElementById('btn-owner-release-handle')?.addEventListener('click', async () => {
+      const raw = document.getElementById('owner-release-username').value;
+      const normalized = normalizeHandle(raw);
+      if (!normalized) return;
+
+      try {
+        await deleteDoc(getDocRef('usernames', normalized));
+        alert(`Successfully released @${normalized}! New accounts can claim it now.`);
+        document.getElementById('owner-release-username').value = '';
+      } catch (err) {
+        alert("Failed to release handle: " + err.message);
+      }
+    });
+
+    document.getElementById('btn-scan-leftovers')?.addEventListener('click', async () => {
+      const container = document.getElementById('leftover-list');
+      container.innerHTML = '<p class="text-zinc-400">Scanning...</p>';
+
+      try {
+        const playersSnap = await getDocs(getCol('players'));
+        const accountsSnap = await getDocs(getCol('accounts'));
+
+        const validAccountIds = new Set();
+        accountsSnap.forEach(d => validAccountIds.add(d.id));
+
+        const leftovers = [];
+        playersSnap.forEach(d => {
+          if (!validAccountIds.has(d.id)) {
+            leftovers.push(d.data());
+          }
+        });
+
+        if (leftovers.length === 0) {
+          container.innerHTML = '<p class="text-[#C4FF1D] font-bold">No leftover accounts detected! Everything clean.</p>';
+          return;
+        }
+
+        container.innerHTML = '';
+        leftovers.forEach(p => {
+          const item = document.createElement('div');
+          item.className = "bg-[#111317] border border-amber-500/30 p-2.5 rounded-xl flex items-center justify-between";
+          item.innerHTML = `
+            <div>
+              <span class="font-bold text-white">${p.displayName || p.username}</span>
+              <span class="text-amber-400 font-bold block text-[10px]">@${p.username} [LEFTOVER]</span>
+            </div>
+            <button id="btn-del-leftover-${p.accountId}" class="px-3 py-1 bg-[#FF3B5C] text-white font-bold text-[10px] rounded-full">Remove</button>
+          `;
+          container.appendChild(item);
+
+          document.getElementById(`btn-del-leftover-${p.accountId}`)?.addEventListener('click', async () => {
+            await deleteDoc(getDocRef('players', p.accountId));
+            await deleteDoc(getDocRef('usernames', normalizeHandle(p.username)));
+            item.remove();
+          });
+        });
+      } catch (err) {
+        console.error("Scan error", err);
+      }
+    });
+
+    async function loadOwnerAccountsDirectory() {
+      const container = document.getElementById('owner-accounts-directory');
+      if (!container) return;
+      container.innerHTML = '<p class="text-zinc-400">Loading directory...</p>';
+
+      try {
+        const accsSnap = await getDocs(getCol('accounts'));
+        if (accsSnap.empty) {
+          container.innerHTML = '<p class="text-zinc-500">No active accounts.</p>';
+          return;
+        }
+
+        container.innerHTML = '';
+        accsSnap.forEach(d => {
+          const acc = d.data();
+          const row = document.createElement('div');
+          row.className = "bg-[#111317] p-2.5 rounded-xl border border-white/[0.06] flex items-center justify-between";
+          row.innerHTML = `
+            <div>
+              <span class="font-bold text-white">@${acc.username}</span>
+              <span class="text-[10px] text-zinc-500 block font-mono">${acc.accountId}</span>
+            </div>
+            <button id="btn-admin-del-${acc.accountId}" class="px-3 py-1 bg-[#FF3B5C]/15 text-[#FF3B5C] hover:bg-[#FF3B5C] hover:text-white border border-[#FF3B5C]/30 text-[10px] font-bold rounded-full transition">
+              Full Delete
+            </button>
+          `;
+          container.appendChild(row);
+
+          document.getElementById(`btn-admin-del-${acc.accountId}`)?.addEventListener('click', () => {
+            confirmAction(
+              `Admin Delete @${acc.username}?`,
+              `Executes full 3-step deletion and releases username.`,
+              async () => {
+                await executeAccountDeletion(acc.accountId, acc.username);
+                row.remove();
+              }
+            );
+          });
+        });
+      } catch (err) {
+        console.error("Directory error", err);
+      }
+    }
+
+    // 19. LEGACY SIGN IN RESTORATION
+    document.getElementById('btn-legacy-signin')?.addEventListener('click', () => openModal('modal-legacy-signin'));
+    document.getElementById('btn-legacy-submit')?.addEventListener('click', async () => {
+      const handle = normalizeHandle(document.getElementById('legacy-username-input').value);
+      if (!handle) return;
+
+      try {
+        await ensureAuth();
+        const uDoc = await getDoc(getDocRef('usernames', handle));
+        if (uDoc.exists()) {
+          const accountId = uDoc.data().accountId;
+          localStorage.setItem('rivalry_account_id', accountId);
+          closeModal('modal-legacy-signin');
+          await restoreSession(accountId);
+        } else {
+          alert("No legacy account found for that handle.");
+        }
+      } catch (err) {
+        console.error("Legacy signin error", err);
+      }
+    });
+
+    // 20. CONFIRMATION DIALOG HELPER
+    let pendingConfirmAction = null;
+    function confirmAction(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      document.getElementById('confirm-status-checklist').classList.add('hidden');
+      pendingConfirmAction = onConfirm;
+      openModal('modal-confirm');
+    }
+
+    document.getElementById('btn-confirm-cancel')?.addEventListener('click', () => closeModal('modal-confirm'));
+    document.getElementById('btn-confirm-ok')?.addEventListener('click', async () => {
+      if (pendingConfirmAction) {
+        const action = pendingConfirmAction;
+        pendingConfirmAction = null;
+        await action();
+      }
+    });
+
+    // Logout Action
+    document.getElementById('btn-logout')?.addEventListener('click', () => {
+      localStorage.removeItem('rivalry_account_id');
+      currentAccount = null;
+      currentPlayer = null;
+      if (unsubRivalries) unsubRivalries();
+      if (unsubInvites) unsubInvites();
+      if (unsubAllMatches) unsubAllMatches();
+      if (unsubMatches) unsubMatches();
+      showView('view-auth');
+    });
+
+    window.onload = () => {
+      initAuth();
+    };
+  </script>
+</body>
+</html>
