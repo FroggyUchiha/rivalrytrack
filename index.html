@@ -1543,9 +1543,9 @@
       const frame = progressionShopItems.find(item => item.type === 'Frame' && equipped.Frame === item.id);
       image.style.borderStyle = 'solid';
       image.style.borderColor = frame?.frameColor || '#C4FF1D';
-      image.style.borderWidth = frame ? '4px' : '2px';
+      image.style.borderWidth = frame ? '0px' : '2px';
       image.style.boxShadow = frame
-        ? '0 0 0 2px ' + (frame.frameGlow || 'rgba(196,255,29,.22)') + ', 0 0 14px ' + (frame.frameGlow || 'rgba(196,255,29,.22)')
+        ? '0 0 0 2px #111317, 0 0 0 4px ' + frame.frameColor + ', 0 0 0 5px rgba(255,255,255,.52), 0 0 0 7px #20242B, 0 5px 16px rgba(0,0,0,.22), 0 0 13px ' + (frame.frameGlow || 'rgba(196,255,29,.18)')
         : 'none';
     }
 
@@ -1649,7 +1649,7 @@
     ];
     const progressionShopItems = [
       { id: 'frame_bronze', name: 'Bronze Frame', type: 'Frame', price: 250, icon: '🟤', effect: 'A warm bronze ring around your profile picture', frameColor: '#CD7F32', frameGlow: 'rgba(205,127,50,.32)' },
-      { id: 'frame_silver', name: 'Silver Frame', type: 'Frame', price: 500, icon: '⚪', effect: 'A polished silver profile ring', frameColor: '#C0C7D1', frameGlow: 'rgba(192,199,209,.35)' },
+      { id: 'frame_silver', name: 'Carbon Frame', type: 'Frame', price: 500, icon: '⬛', effect: 'A clean graphite bezel with a subtle lime accent', frameColor: '#343A43', frameGlow: 'rgba(196,255,29,.22)' },
       { id: 'frame_gold', name: 'Gold Frame', type: 'Frame', price: 900, icon: '🟡', effect: 'A premium gold profile ring', frameColor: '#F5C542', frameGlow: 'rgba(245,197,66,.38)', requires: 'frame_silver' },
       { id: 'frame_platinum', name: 'Platinum Frame', type: 'Frame', price: 1500, icon: '💠', effect: 'A bright platinum profile ring', frameColor: '#B9D7E8', frameGlow: 'rgba(185,215,232,.4)', requires: 'frame_gold' },
       { id: 'frame_diamond', name: 'Diamond Frame', type: 'Frame', price: 2500, icon: '💎', effect: 'An icy diamond profile ring', frameColor: '#70DDF5', frameGlow: 'rgba(112,221,245,.45)', requires: 'frame_platinum' },
