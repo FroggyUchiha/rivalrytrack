@@ -879,8 +879,7 @@
       <div class="grid grid-cols-4 gap-1.5 mb-3">
         <button type="button" data-showcase-tab="badges" class="showcase-tab rounded-xl py-2.5 px-1 text-[9px] sm:text-[10px] font-bold border border-[#C4FF1D]/40 bg-[#C4FF1D]/10 text-[#C4FF1D]">🏅 BADGES</button>
         <button type="button" data-showcase-tab="cosmetics" class="showcase-tab rounded-xl py-2.5 px-1 text-[9px] sm:text-[10px] font-bold border border-white/[0.07] bg-[#090A0D] text-zinc-400">✨ COSMETICS</button>
-        <button type="button" data-showcase-tab="player" class="showcase-tab rounded-xl py-2.5 px-1 text-[9px] sm:text-[10px] font-bold border border-white/[0.07] bg-[#090A0D] text-zinc-400">👤 PLAYER</button>
-        <button type="button" data-showcase-tab="team" class="showcase-tab rounded-xl py-2.5 px-1 text-[9px] sm:text-[10px] font-bold border border-white/[0.07] bg-[#090A0D] text-zinc-400">⚽ TEAM</button>
+        <button type="button" data-showcase-tab="player-team" class="showcase-tab rounded-xl py-2.5 px-1 text-[9px] sm:text-[10px] font-bold border border-white/[0.07] bg-[#090A0D] text-zinc-400">👤 PLAYER & TEAM</button>
       </div>
       <div class="space-y-3">
         <section data-showcase-panel="badges" class="showcase-panel rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
@@ -895,18 +894,20 @@
           <div class="flex items-center justify-between"><div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">COSMETICS & UPGRADES</h4><p class="text-[10px] text-zinc-500 mt-1">Equip owned items and manage your profile look.</p></div><span id="inventory-count" class="text-[9px] text-zinc-500">0 ITEMS</span></div>
           <div id="progress-inventory" class="grid grid-cols-2 gap-2 mt-3"></div>
         </section>
-        <section data-showcase-panel="player" class="showcase-panel hidden rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
-          <h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300 mb-1">PLAYER DATA</h4>
-          <p class="text-[10px] text-zinc-500 mb-3">Choose the favourite player shown on your public Player Card.</p>
-          <div id="favourite-player-display" class="flex items-center gap-3"><div class="w-12 h-12 rounded-full bg-white/[0.06] flex items-center justify-center text-xl">⚽</div><span class="font-display text-lg text-white">Not selected</span></div>
-          <div class="mt-4 space-y-2"><input id="favourite-player-input" autocomplete="off" maxlength="60" placeholder="Search a football player..." class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]"><div id="favourite-player-results" class="hidden max-h-48 overflow-y-auto space-y-1"></div><button id="btn-save-favourite-player" type="button" disabled class="w-full px-3 py-2.5 bg-[#C4FF1D] text-black text-[10px] font-bold rounded-full disabled:opacity-40 disabled:cursor-not-allowed">SAVE FAVOURITE PLAYER</button></div>
-        </section>
-        <section data-showcase-panel="team" class="showcase-panel hidden rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
-          <h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300 mb-1">TEAM DATA</h4>
-          <p class="text-[10px] text-zinc-500 mb-3">Set the club you represent on your Player Card.</p>
-          <label class="block text-[10px] font-mono uppercase tracking-widest text-zinc-400 mb-1">Favourite Club</label>
-          <input type="text" id="showcase-favorite-team" maxlength="40" placeholder="e.g. Real Madrid" class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]">
-          <button type="button" id="btn-save-showcase" class="w-full mt-3 py-2.5 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full">SAVE TEAM & BADGES</button>
+        <section data-showcase-panel="player-team" class="showcase-panel hidden rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4 space-y-5">
+          <div>
+            <h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300 mb-1">PLAYER DATA</h4>
+            <p class="text-[10px] text-zinc-500 mb-3">Choose the favourite player shown on your public Player Card.</p>
+            <div id="favourite-player-display" class="flex items-center gap-3"><div class="w-12 h-12 rounded-full bg-white/[0.06] flex items-center justify-center text-xl">⚽</div><span class="font-display text-lg text-white">Not selected</span></div>
+            <div class="mt-4 space-y-2"><input id="favourite-player-input" autocomplete="off" maxlength="60" placeholder="Search a football player..." class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]"><div id="favourite-player-results" class="hidden max-h-48 overflow-y-auto space-y-1"></div><button id="btn-save-favourite-player" type="button" disabled class="w-full px-3 py-2.5 bg-[#C4FF1D] text-black text-[10px] font-bold rounded-full disabled:opacity-40 disabled:cursor-not-allowed">SAVE FAVOURITE PLAYER</button></div>
+          </div>
+          <div class="border-t border-white/[0.07] pt-4">
+            <h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300 mb-1">TEAM DATA</h4>
+            <p class="text-[10px] text-zinc-500 mb-3">Set the club you represent on your Player Card.</p>
+            <label class="block text-[10px] font-mono uppercase tracking-widest text-zinc-400 mb-1">Favourite Club</label>
+            <input type="text" id="showcase-favorite-team" maxlength="40" placeholder="e.g. Real Madrid" class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]">
+            <button type="button" id="btn-save-showcase" class="w-full mt-3 py-2.5 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full">SAVE TEAM & BADGES</button>
+          </div>
         </section>
       </div>
     </div>
