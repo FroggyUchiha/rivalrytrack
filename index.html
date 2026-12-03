@@ -224,6 +224,28 @@
       opacity: 1;
       transform: none;
     }
+  
+    /* Animated neon upgrade: a pulsing glow rather than a static green tint. */
+    @keyframes rivalryNeonPulse {
+      0%, 100% {
+        border-color: rgba(196,255,29,.42);
+        box-shadow: 0 0 5px rgba(196,255,29,.20), 0 0 13px rgba(196,255,29,.13), inset 0 0 8px rgba(196,255,29,.04);
+        filter: drop-shadow(0 0 1px rgba(196,255,29,.18));
+      }
+      50% {
+        border-color: rgba(210,255,90,.95);
+        box-shadow: 0 0 11px rgba(196,255,29,.62), 0 0 27px rgba(196,255,29,.38), 0 0 42px rgba(196,255,29,.18), inset 0 0 17px rgba(196,255,29,.12);
+        filter: drop-shadow(0 0 5px rgba(196,255,29,.42));
+      }
+    }
+    .neon-equipped {
+      animation: rivalryNeonPulse 2.1s ease-in-out infinite;
+      will-change: box-shadow, filter, border-color;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .neon-equipped { animation: none; }
+    }
+
   </style>
 </head>
 <body class="min-h-full bg-[#090A0D] text-white flex flex-col antialiased overflow-x-hidden">
@@ -1023,7 +1045,7 @@
         <img id="view-player-avatar" src="" class="w-16 h-16 rounded-full object-cover bg-zinc-900 border-2 border-[#C4FF1D] transition-all duration-300">
         <div class="min-w-0">
           <p id="view-player-cosmetic-title" class="hidden text-[9px] font-mono font-bold tracking-[0.2em] text-[#C4FF1D] mb-0.5">ELITE</p>
-          <div class="flex items-center gap-2 flex-wrap"><h3 id="view-player-name" class="text-lg font-bold text-white">Player</h3><span id="view-player-cosmetic-badge" class="hidden text-sm font-bold text-violet-300" title="Winner Aura" style="text-shadow:0 0 5px rgba(167,139,250,.65),0 0 11px rgba(139,92,246,.45);filter:drop-shadow(0 0 4px rgba(167,139,250,.45))">✦</span></div>
+          <div class="flex items-center gap-2 flex-wrap"><h3 id="view-player-name" class="text-lg font-bold text-white">Player</h3><span id="view-player-cosmetic-badge" class="hidden text-sm font-bold text-violet-300" title="Winner Aura" style="text-shadow:0 0 5px rgba(167,139,250,.65),0 0 11px rgba(139,92,246,.45);filter:drop-shadow(0 0 4px rgba(167,139,250,.45))">🏆</span></div>
           <p id="view-player-handle" class="text-xs font-semibold text-[#C4FF1D]">@handle</p>
           <div class="flex items-center gap-1.5 mt-0.5 min-w-0"><img id="view-player-team-logo" src="" alt="" class="hidden w-5 h-5 object-contain shrink-0"><p id="view-player-team" class="text-xs text-zinc-500 truncate">Club</p></div>
         </div>
@@ -1607,7 +1629,7 @@
       if (!container || !currentPlayer) return;
       const earned = Array.isArray(currentPlayer.achievements) ? currentPlayer.achievements : [];
       const owned = Array.isArray(currentPlayer.ownedCosmetics) ? currentPlayer.ownedCosmetics : [];
-      const visible = Array.isArray(currentPlayer.publicBadgeIds) ? currentPlayer.publicBadgeIds.slice(0, 6) : [];
+      const visible = Array.isArray(currentPlayer.publicBadgeIds) ? currentPlayer.publicBadgeIds.filter(id => earned.includes(id) || (owned.includes(id) && progressionShopItems.some(item => item.id === id && item.type === 'Badge' && item.id !== 'badge_winner'))).slice(0, 6) : [];
       const earnedBadges = lifetimeAchievements.filter(item => earned.includes(item.id)).map(item => ({...item, displayName:item.title}));
       const purchasedBadges = progressionShopItems.filter(item => item.type === 'Badge' && item.id !== 'badge_winner' && owned.includes(item.id)).map(item => ({...item, displayName:item.name}));
       const available = [...earnedBadges, ...purchasedBadges];
@@ -1767,7 +1789,7 @@
       { id: 'frame_ruby', name: 'Ruby Frame', type: 'Frame', price: 4000, icon: '♦️', effect: 'A vivid ruby-red profile ring', frameColor: '#E0115F', frameGlow: 'rgba(224,17,95,.45)', requires: 'frame_diamond' },
       { id: 'frame_obsidian', name: 'Obsidian Frame', type: 'Frame', price: 6500, icon: '⬛', effect: 'A rare obsidian ring with a deep crimson glow', frameColor: '#6D263F', frameGlow: 'rgba(109,38,63,.55)', requires: 'frame_ruby' },
       { id: 'title_elite', name: 'ELITE Title', type: 'Title', price: 150, icon: '✦', effect: 'Displays ELITE above your player name' },
-      { id: 'badge_winner', name: 'Winner Aura', type: 'Badge', price: 300, icon: '✦', effect: 'Adds a soft purple neon winner mark beside your name' },
+      { id: 'badge_winner', name: 'Winner Aura', type: 'Badge', price: 300, icon: '🏆', effect: 'Adds a soft purple neon winner cup beside your name' },
       { id: 'theme_pitch', name: 'Pitch Theme', type: 'Theme', price: 500, icon: '🌿', effect: 'Applies a pitch-inspired profile theme' },
       { id: 'match_card', name: 'Match Card', type: 'Card', price: 400, icon: '🃏', effect: 'Gives your match record its own player-card design' },
       { id: 'neon_effect', name: 'Neon Effect', type: 'Effect', price: 750, icon: '✨', effect: 'Adds a neon glow to your player profile' }
