@@ -34,11 +34,10 @@ module.exports = async function handler(req, res) {
 
     const payload = await response.json();
     const source = Array.isArray(payload) ? payload : (payload.data || payload.results || []);
-    const results = source.slice(0, 30).map((p, index) => {
+    const results = source.map((p, index) => {
       const id = pick(p.id, p.playerId, p.eaId, p.eaid, p.itemId, p.definitionId, index);
-      const image = imageUrl(p.cardImageUrl || p.cardImage || p.playerItemImage || p.playerItemImageUrl ||
-        p.imageUrl || p.image || p.imagePath || p.playerImageUrl || p.playerImage || p.itemImageUrl ||
-        p.card_image || p.picture || p.artwork);
+      const image = imageUrl(p.playerImageUrl || p.playerImage || p.headshotUrl || p.headshot ||
+        p.imageUrl || p.image || p.imagePath || p.itemImageUrl || p.picture || p.artwork);
       return {
         id: String(id),
         name: pick(p.commonName, p.name, p.playerName, 'Unknown player'),
@@ -53,9 +52,14 @@ module.exports = async function handler(req, res) {
         isObjective: !!p.isObjective,
         url: pick(p.url, p.playerUrl, p.href)
       };
-    }).filter(p => p.name !== 'Unknown player' || p.id !== '0');
+    }).filter(p => {
+      const quality = String(p.quality || '').trim().toLowerCase();
+      const rarity = String(p.rarity || '').trim().toLowerCase();
+      return (p.name !== 'Unknown player' || p.id !== '0') &&
+        quality === 'gold' && (rarity === 'rare' || rarity === 'common');
+    }).slice(0, 30);
 
-    return res.status(200).json({ results, source: 'FUT.GG' });
+    return res.status(200).json({ results, source: 'FUT.GG', filter: 'Gold base cards only' });
   } catch (error) {
     console.error('FUT.GG player search failed:', error);
     return res.status(502).json({ error: 'Could not reach FUT.GG right now. Please try again.' });
