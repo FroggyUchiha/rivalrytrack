@@ -1017,6 +1017,12 @@
     async function initAuth() {
       const savedAccountId = localStorage.getItem('rivalry_account_id') || sessionStorage.getItem('rivalry_account_id');
       try {
+        // Firebase restores its persisted anonymous user asynchronously. Wait for that
+        // restoration before querying cached Firestore documents, otherwise the first
+        // offline read can race auth initialization and incorrectly send the user to login.
+        if (typeof auth.authStateReady === 'function') {
+          await auth.authStateReady();
+        }
         if (navigator.onLine && !auth.currentUser) await ensureAuth();
         if (savedAccountId) await restoreSession(savedAccountId);
         else showView('view-auth');
