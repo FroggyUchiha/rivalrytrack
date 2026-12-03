@@ -412,26 +412,28 @@
         </span>
       </div>
 
-      <!-- DASHBOARD PROGRESSION CAROUSEL -->
-      <section id="dashboard-progression-strip" class="space-y-2">
+      <!-- COMPACT FEATURE CAROUSEL -->
+      <section id="dashboard-feature-strip" class="space-y-2">
         <div class="flex items-center justify-between px-1">
-          <h3 class="font-display text-xl uppercase tracking-wide text-white">YOUR PROGRESS</h3>
-          <span class="text-[9px] font-mono text-zinc-500">SWIPE TO EXPLORE</span>
+          <h3 class="font-display text-sm uppercase tracking-wider text-zinc-400">FEATURES</h3>
+          <span class="text-[9px] font-mono text-zinc-600">SWIPE</span>
         </div>
-        <div class="flex gap-2 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1" style="scrollbar-width:thin;">
-          <div class="min-w-[82%] sm:min-w-[48%] snap-start bg-[#111317] border border-white/[0.07] rounded-2xl p-4">
-            <p class="text-[10px] text-zinc-500 font-mono uppercase">PLAYER LEVEL</p>
-            <p id="dashboard-progress-level" class="font-display text-4xl text-[#C4FF1D] mt-1">1</p>
-            <p class="text-[10px] text-zinc-500 mt-2"><span id="dashboard-progress-badges">0</span> badges unlocked</p>
-          </div>
-          <div class="min-w-[82%] sm:min-w-[48%] snap-start bg-[#111317] border border-white/[0.07] rounded-2xl p-4">
-            <div class="flex items-center justify-between"><h4 class="font-display text-lg text-white">CHALLENGES</h4><span class="text-[9px] text-zinc-500">DAILY + WEEKLY</span></div>
-            <div id="dashboard-progress-challenges" class="space-y-2 mt-3"><p class="text-xs text-zinc-500">Loading challenges…</p></div>
-          </div>
-          <div class="min-w-[82%] sm:min-w-[48%] snap-start bg-[#111317] border border-white/[0.07] rounded-2xl p-4">
-            <div class="flex items-center justify-between"><h4 class="font-display text-lg text-white">ACHIEVEMENTS</h4><span id="dashboard-achievements-count" class="text-[9px] text-zinc-500">0 / 8</span></div>
-            <div id="dashboard-progress-achievements" class="grid grid-cols-2 gap-2 mt-3"></div>
-          </div>
+        <div class="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1 -mx-1 px-1" style="scrollbar-width:none;">
+          <button id="feature-card-progression" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition">
+            <span class="w-10 h-10 rounded-lg bg-[#C4FF1D]/10 flex items-center justify-center text-2xl mb-2">📈</span>
+            <strong class="block text-xs text-white font-display uppercase">Progression</strong>
+            <span class="block text-[9px] leading-4 text-zinc-500 mt-1">Level up, earn XP and unlock badges</span>
+          </button>
+          <button id="feature-card-winstreak" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition">
+            <span class="w-10 h-10 rounded-lg bg-orange-400/10 flex items-center justify-center text-2xl mb-2">🔥</span>
+            <strong class="block text-xs text-white font-display uppercase">Win Streak</strong>
+            <span class="block text-[9px] leading-4 text-zinc-500 mt-1">Track your current and best streak</span>
+          </button>
+          <button id="feature-card-halloffame" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition">
+            <span class="w-10 h-10 rounded-lg bg-amber-300/10 flex items-center justify-center text-2xl mb-2">🏆</span>
+            <strong class="block text-xs text-white font-display uppercase">Hall of Fame</strong>
+            <span class="block text-[9px] leading-4 text-zinc-500 mt-1">Your records, milestones and honours</span>
+          </button>
         </div>
       </section>
 
@@ -832,6 +834,34 @@
         </div>
       </div>
       <p class="text-[9px] text-zinc-600 text-center mt-1">Swipe sideways to explore all progression features</p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD FEATURE DETAILS -->
+  <div id="modal-feature-progression" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-5 shadow-2xl relative max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4"><div><h3 class="font-display text-2xl text-white uppercase">PROGRESSION</h3><p class="text-[10px] text-zinc-500 mt-1">Your journey, rewards and achievements</p></div><button onclick="closeModal('modal-feature-progression')" class="text-zinc-500 hover:text-white p-1">✕</button></div>
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <div class="rounded-xl bg-[#090A0D] border border-white/[0.06] p-3"><p class="text-[9px] text-zinc-500">LEVEL</p><p id="feature-prog-level" class="font-display text-3xl text-[#C4FF1D]">1</p></div>
+        <div class="rounded-xl bg-[#090A0D] border border-white/[0.06] p-3"><p class="text-[9px] text-zinc-500">TOTAL XP</p><p id="feature-prog-xp" class="font-display text-2xl text-white">0</p></div>
+        <div class="rounded-xl bg-[#090A0D] border border-white/[0.06] p-3"><p class="text-[9px] text-zinc-500">BADGES</p><p id="feature-prog-badges" class="font-display text-2xl text-white">0</p></div>
+      </div>
+      <div class="rounded-xl bg-[#090A0D] border border-white/[0.06] p-3 mb-3"><div class="flex items-center justify-between mb-2"><h4 class="font-display text-lg text-white">CHALLENGES</h4><span class="text-[9px] text-zinc-500">DAILY + WEEKLY</span></div><div id="feature-prog-challenges" class="space-y-2"></div></div>
+      <div class="rounded-xl bg-[#090A0D] border border-white/[0.06] p-3"><div class="flex items-center justify-between mb-2"><h4 class="font-display text-lg text-white">ACHIEVEMENTS</h4><span id="feature-prog-achievement-count" class="text-[9px] text-zinc-500">0 / 8</span></div><div id="feature-prog-achievements" class="grid grid-cols-2 gap-2"></div></div>
+    </div>
+  </div>
+  <div id="modal-feature-winstreak" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-5 shadow-2xl relative max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4"><div><h3 class="font-display text-2xl text-white uppercase">WIN STREAK</h3><p class="text-[10px] text-zinc-500 mt-1">Consecutive wins across your rivalries</p></div><button onclick="closeModal('modal-feature-winstreak')" class="text-zinc-500 hover:text-white p-1">✕</button></div>
+      <div class="grid grid-cols-2 gap-3"><div class="rounded-2xl bg-[#090A0D] border border-white/[0.06] p-4"><p class="text-[9px] text-zinc-500 uppercase">Current streak</p><p id="feature-current-streak" class="font-display text-5xl text-[#C4FF1D] mt-1">0</p><p class="text-[9px] text-zinc-500 mt-1">WINS IN A ROW</p></div><div class="rounded-2xl bg-[#090A0D] border border-white/[0.06] p-4"><p class="text-[9px] text-zinc-500 uppercase">Best streak</p><p id="feature-best-streak" class="font-display text-5xl text-white mt-1">0</p><p class="text-[9px] text-zinc-500 mt-1">WINS IN A ROW</p></div></div>
+      <div class="mt-4 rounded-xl bg-[#090A0D] border border-white/[0.06] p-3"><h4 class="font-display text-lg text-white mb-2">RECENT RESULTS</h4><div id="feature-streak-results" class="flex flex-wrap gap-2"></div></div>
+    </div>
+  </div>
+  <div id="modal-feature-halloffame" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-5 shadow-2xl relative max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4"><div><h3 class="font-display text-2xl text-white uppercase">HALL OF FAME</h3><p class="text-[10px] text-zinc-500 mt-1">Your all-time rivalry records</p></div><button onclick="closeModal('modal-feature-halloffame')" class="text-zinc-500 hover:text-white p-1">✕</button></div>
+      <div class="grid grid-cols-2 gap-2" id="feature-hof-stats"></div>
+      <div class="mt-4 rounded-xl bg-[#090A0D] border border-white/[0.06] p-3"><h4 class="font-display text-lg text-white mb-2">HONOURS</h4><div id="feature-hof-honours" class="space-y-2"></div></div>
     </div>
   </div>
 
@@ -1612,28 +1642,77 @@
         : '<span class="text-[10px] text-zinc-600">No cosmetics equipped</span>';
     }
 
+    function getMyFeatureMatchResults() {
+      const rivalMap=new Map(myRivalries.map(r=>[r.id,r]));
+      return allMatchesCache.filter(m=>rivalMap.has(m.rivalryId)).map(m=>{
+        const r=rivalMap.get(m.rivalryId);
+        const isA=r.mode==='local'||r.playerAId===currentAccount?.accountId;
+        const mine=Number(isA?m.goalsA:m.goalsB)||0;
+        const theirs=Number(isA?m.goalsB:m.goalsA)||0;
+        const myPk=Number(isA?m.pkA:m.pkB)||0;
+        const theirPk=Number(isA?m.pkB:m.pkA)||0;
+        let result='draw';
+        if(mine>theirs) result='win';
+        else if(mine<theirs) result='loss';
+        else if(m.isPenalties) result=myPk>theirPk?'win':myPk<theirPk?'loss':'draw';
+        return {match:m,result,sortAt:new Date(m.createdAt||m.date||0).getTime()};
+      }).sort((a,b)=>a.sortAt-b.sortAt);
+    }
+    function getWinStreakStats() {
+      const results=getMyFeatureMatchResults();
+      let current=0,best=0,run=0;
+      results.forEach(item=>{if(item.result==='win'){run++;best=Math.max(best,run);}else run=0;});
+      for(let i=results.length-1;i>=0&&results[i].result==='win';i--) current++;
+      return {current,best,recent:results.slice(-8).reverse()};
+    }
+    function renderFeatureWinStreak() {
+      const stats=getWinStreakStats();
+      document.getElementById('feature-current-streak').textContent=stats.current;
+      document.getElementById('feature-best-streak').textContent=stats.best;
+      const container=document.getElementById('feature-streak-results');
+      container.replaceChildren();
+      if(!stats.recent.length){const empty=document.createElement('p');empty.className='text-xs text-zinc-500';empty.textContent='No matches recorded yet.';container.appendChild(empty);return;}
+      stats.recent.forEach(item=>{
+        const pill=document.createElement('span');
+        pill.className='rounded-lg px-3 py-2 text-[10px] font-bold '+(item.result==='win'?'bg-[#C4FF1D]/10 text-[#C4FF1D]':item.result==='loss'?'bg-rose-500/10 text-rose-400':'bg-white/[0.07] text-zinc-300');
+        pill.textContent=item.result==='win'?'WIN':item.result==='loss'?'LOSS':'DRAW';
+        container.appendChild(pill);
+      });
+    }
+    function renderFeatureHallOfFame() {
+      const stats=getProgressionStats();
+      const losses=Math.max(0,stats.matches-stats.wins-stats.draws);
+      const cards=[['MATCHES',stats.matches],['WINS',stats.wins],['GOALS',stats.goals],['DRAWS',stats.draws],['LOSSES',losses],['BEST WIN STREAK',getWinStreakStats().best]];
+      document.getElementById('feature-hof-stats').innerHTML=cards.map(([label,value])=>'<div class="rounded-xl bg-[#090A0D] border border-white/[0.06] p-3"><p class="text-[9px] text-zinc-500">'+label+'</p><p class="font-display text-2xl text-white mt-1">'+Number(value).toLocaleString()+'</p></div>').join('');
+      const unlocked=Array.isArray(currentPlayer?.achievements)?currentPlayer.achievements:[];
+      const honours=lifetimeAchievements.map(a=>{
+        const done=unlocked.includes(a.id);
+        return '<div class="flex items-center gap-2 rounded-lg border '+(done?'border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.05]':'border-white/[0.06]')+' p-2"><span class="text-lg">'+a.icon+'</span><span class="min-w-0 flex-1"><strong class="block text-[11px] '+(done?'text-[#C4FF1D]':'text-white')+'">'+a.title+'</strong><small class="block text-[9px] text-zinc-500">'+a.detail+'</small></span><span class="text-[9px] '+(done?'text-[#C4FF1D]':'text-zinc-600')+'">'+(done?'UNLOCKED':'LOCKED')+'</span></div>';
+      }).join('');
+      document.getElementById('feature-hof-honours').innerHTML=honours;
+    }
     function renderProgression() {
       if (!currentPlayer) return;
       const coins=Number(currentPlayer.coins||0), xp=Number(currentPlayer.xp||0), level=progressionLevel(xp);
       const unlocked=Array.isArray(currentPlayer.achievements)?currentPlayer.achievements:[];
       document.getElementById('progress-coins').textContent=coins.toLocaleString();
       document.getElementById('shop-coins').textContent=coins.toLocaleString();
-      const dashLevel=document.getElementById('dashboard-progress-level');
-      const dashBadges=document.getElementById('dashboard-progress-badges');
-      if(dashLevel) dashLevel.textContent=level;
-      if(dashBadges) dashBadges.textContent=unlocked.length;
+      const featureLevel=document.getElementById('feature-prog-level');
+      const featureXp=document.getElementById('feature-prog-xp');
+      const featureBadges=document.getElementById('feature-prog-badges');
+      if(featureLevel) featureLevel.textContent=level;
+      if(featureXp) featureXp.textContent=xp.toLocaleString();
+      if(featureBadges) featureBadges.textContent=unlocked.length;
       const favouriteDisplay=document.getElementById('favourite-player-display');
       const savedFavourite=currentPlayer.favouritePlayer||'';
-      const savedFavouriteImage=currentPlayer.favouritePlayerImage||'';
       favouriteDisplay.replaceChildren();
-      const favouriteAvatar=document.createElement('img');
-      favouriteAvatar.className='w-12 h-12 rounded-full object-cover bg-white/[0.06] border border-white/[0.08]';
-      favouriteAvatar.alt=savedFavourite ? savedFavourite+' photo' : 'Favourite player';
-      favouriteAvatar.src=savedFavouriteImage || 'https://placehold.co/96x96/181A20/C4FF1D?text=⚽';
+      const favouriteIcon=document.createElement('span');
+      favouriteIcon.className='w-10 h-10 rounded-full bg-white/[0.06] flex items-center justify-center text-xl';
+      favouriteIcon.textContent='⚽';
       const favouriteName=document.createElement('span');
       favouriteName.className='font-display text-lg text-white';
       favouriteName.textContent=savedFavourite||'Not selected';
-      favouriteDisplay.append(favouriteAvatar,favouriteName);
+      favouriteDisplay.append(favouriteIcon,favouriteName);
       document.getElementById('favourite-player-input').value=savedFavourite;
       document.getElementById('favourite-player-results').classList.add('hidden');
       document.getElementById('btn-save-favourite-player').disabled=true;
@@ -1647,16 +1726,16 @@
         const done=unlocked.includes(a.id), value=getProgressionStats()[a.metric]||0;
         return '<div class="rounded-xl border '+(done?'border-[#C4FF1D]/35 bg-[#C4FF1D]/[0.06]':'border-white/[0.07] bg-[#090A0D]')+' p-2.5"><div class="text-xl">'+a.icon+'</div><p class="text-[11px] font-bold mt-1 '+(done?'text-[#C4FF1D]':'text-white')+'">'+a.title+'</p><p class="text-[9px] text-zinc-500 mt-0.5">'+a.detail+'</p><p class="text-[9px] font-mono mt-2 '+(done?'text-[#C4FF1D]':'text-zinc-500')+'">'+(done?'UNLOCKED':Math.min(value,a.target)+' / '+a.target)+'</p></div>';
       }).join('');
-      const achievementContainer=document.getElementById('dashboard-progress-achievements');
+      const achievementContainer=document.getElementById('feature-prog-achievements');
       if(achievementContainer) achievementContainer.innerHTML=achievementHtml;
-      const achievementsCount=document.getElementById('dashboard-achievements-count');
+      const achievementsCount=document.getElementById('feature-prog-achievement-count');
       if(achievementsCount) achievementsCount.textContent=unlocked.length+' / '+lifetimeAchievements.length;
       const claims=currentPlayer.challengeClaims||{};
       const challengeHtml=getChallengeDefinitions(getProgressionStats()).map(c=>{
         const key=c.id+'_'+c.period, done=!!claims[key], pct=Math.min(100,Math.round(c.progress/c.target*100));
         return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3"><div class="flex justify-between gap-2"><p class="text-xs font-bold">'+c.label+'</p><span class="text-[9px] font-mono text-[#C4FF1D] whitespace-nowrap">+'+c.reward+' COINS</span></div><div class="h-1.5 rounded-full bg-white/10 mt-3 overflow-hidden"><div class="h-full bg-[#C4FF1D] rounded-full" style="width:'+pct+'%"></div></div><div class="flex justify-between mt-1.5 text-[9px] font-mono text-zinc-500"><span>'+Math.min(c.progress,c.target)+' / '+c.target+'</span><span>'+(done?'CLAIMED':c.progress>=c.target?'COMPLETED':'IN PROGRESS')+'</span></div></div>';
       }).join('');
-      const challengeContainer=document.getElementById('dashboard-progress-challenges');
+      const challengeContainer=document.getElementById('feature-prog-challenges');
       if(challengeContainer) challengeContainer.innerHTML=challengeHtml;
       const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
       document.getElementById('progress-shop').innerHTML=progressionShopItems.map(item=>{
@@ -1721,16 +1800,12 @@
           const option=document.createElement('button');
           option.type='button';
           option.className='w-full flex items-center gap-3 p-2 rounded-xl text-left bg-[#111317] hover:bg-white/[0.06] border border-white/[0.05]';
-          const image=document.createElement('img');
-          image.className='w-10 h-10 rounded-full object-cover bg-white/[0.06]';
-          image.alt='';
-          image.src=player.image||'https://placehold.co/80x80/181A20/C4FF1D?text=⚽';
           const info=document.createElement('span'); info.className='min-w-0 flex-1';
           const name=document.createElement('strong'); name.className='block text-xs text-white'; name.textContent=player.name||'Unknown player';
           const meta=document.createElement('small'); meta.className='block text-[9px] text-zinc-500'; meta.textContent=[player.team,player.position,player.age].filter(Boolean).join(' · ');
-          info.append(name,meta); option.append(image,info);
+          info.append(name,meta); option.append(info);
           option.addEventListener('click',()=>{
-            selectedFavouritePlayer={id:'tm-'+player.id,name:player.name||query.trim(),image:player.image||'',team:player.team||'',url:player.url||''};
+            selectedFavouritePlayer={id:'tm-'+player.id,name:player.name||query.trim(),image:'',team:player.team||'',url:player.url||''};
             document.getElementById('favourite-player-input').value=selectedFavouritePlayer.name;
             results.replaceChildren();
             results.classList.add('hidden');
@@ -1761,7 +1836,7 @@
       await persistProgression({
         favouritePlayer:selectedFavouritePlayer.name,
         favouritePlayerId:selectedFavouritePlayer.id,
-        favouritePlayerImage:selectedFavouritePlayer.image,
+        favouritePlayerImage:'',
         favouritePlayerTeam:selectedFavouritePlayer.team,
         favouritePlayerUrl:selectedFavouritePlayer.url||''
       });
@@ -2753,6 +2828,15 @@
       closeModal('modal-profile-menu');
       renderProgression();
       openModal('modal-progression');
+    });
+    document.getElementById('feature-card-progression')?.addEventListener('click', () => {
+      renderProgression(); openModal('modal-feature-progression');
+    });
+    document.getElementById('feature-card-winstreak')?.addEventListener('click', () => {
+      renderFeatureWinStreak(); openModal('modal-feature-winstreak');
+    });
+    document.getElementById('feature-card-halloffame')?.addEventListener('click', () => {
+      renderFeatureHallOfFame(); openModal('modal-feature-halloffame');
     });
 
     document.getElementById('profile-avatar-file')?.addEventListener('change', (e) => {
