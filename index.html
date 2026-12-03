@@ -826,8 +826,8 @@
         <span class="flex-1"><strong class="block text-sm text-white">Shop</strong><small class="text-[10px] text-zinc-500">Browse and purchase cosmetics</small></span><span class="text-zinc-500">›</span>
       </button>
       <button id="btn-profile-open-inventory" class="w-full flex items-center gap-3 p-4 mt-2 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
-        <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-xl">🎒</span>
-        <span class="flex-1"><strong class="block text-sm text-white">Inventory</strong><small class="text-[10px] text-zinc-500">View and equip everything you own</small></span><span class="text-zinc-500">›</span>
+        <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-xl">🖼️</span>
+        <span class="flex-1"><strong class="block text-sm text-white">Showcase</strong><small class="text-[10px] text-zinc-500">Choose what appears on your Player Card</small></span><span class="text-zinc-500">›</span>
       </button>
       <button id="btn-profile-open-progress" class="w-full flex items-center gap-3 p-4 mt-2 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
         <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-xl">🏆</span>
@@ -840,7 +840,7 @@
   <div id="modal-progression" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <div><h3 class="font-display text-2xl text-white uppercase tracking-wide">MY PROGRESS</h3><p class="text-[10px] text-zinc-500 mt-1">Level, XP, coins and favourite player</p></div>
+        <div><h3 class="font-display text-2xl text-white uppercase tracking-wide">MY PROGRESS</h3><p class="text-[10px] text-zinc-500 mt-1">Level, XP and coins</p></div>
         <button onclick="closeModal('modal-progression')" class="text-zinc-500 hover:text-white p-1" aria-label="Close progression">✕</button>
       </div>
       <div class="grid grid-cols-2 gap-2 pb-2">
@@ -856,11 +856,7 @@
           <p class="text-[10px] text-zinc-500 font-mono uppercase">COINS BALANCE</p><p id="progress-coins" class="font-display text-5xl text-[#C4FF1D] tabular-nums mt-1">0</p>
           <p class="text-[9px] text-zinc-500 mt-3">Earn coins by completing challenges and achievements.</p>
         </div>
-        <div class="w-full bg-[#090A0D] border border-white/[0.07] rounded-2xl p-4">
-          <p class="text-[10px] text-zinc-500 font-mono uppercase">FAVOURITE PLAYER</p>
-          <div id="favourite-player-display" class="flex items-center gap-3 mt-2"><div class="w-12 h-12 rounded-full bg-white/[0.06] flex items-center justify-center text-xl">⚽</div><span class="font-display text-lg text-white">Not selected</span></div>
-          <div class="mt-4 space-y-2"><input id="favourite-player-input" autocomplete="off" maxlength="60" placeholder="Search a football player..." class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]"><div id="favourite-player-results" class="hidden max-h-48 overflow-y-auto space-y-1"></div><button id="btn-save-favourite-player" type="button" disabled class="w-full px-3 py-2.5 bg-[#C4FF1D] text-black text-[10px] font-bold rounded-full disabled:opacity-40 disabled:cursor-not-allowed">SAVE SELECTED PLAYER</button><p class="text-[9px] text-zinc-600">Search by name, choose the correct player and save their photo to your profile.</p></div>
-        </div>
+
       </div>
     </div>
   </div>
@@ -879,10 +875,33 @@
   <!-- PROFILE INVENTORY -->
   <div id="modal-profile-inventory" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4"><div><h3 class="font-display text-2xl text-white uppercase">INVENTORY</h3><p class="text-[10px] text-zinc-500 mt-1">Everything you own. Equip or switch anytime.</p></div><button onclick="closeModal('modal-profile-inventory')" class="text-zinc-500 hover:text-white p-1">✕</button></div>
-      <div class="rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
-        <div class="flex items-center justify-between"><span class="text-[10px] text-zinc-500 font-mono">OWNED ITEMS</span><span id="inventory-count" class="text-[9px] text-zinc-500">0 ITEMS</span></div>
-        <div id="progress-inventory" class="grid grid-cols-2 gap-2 mt-3"></div>
+      <div class="flex items-center justify-between mb-4"><div><h3 class="font-display text-2xl text-white uppercase">SHOWCASE</h3><p class="text-[10px] text-zinc-500 mt-1">Customize what appears on your Player Card and manage your cosmetics.</p></div><button onclick="closeModal('modal-profile-inventory')" class="text-zinc-500 hover:text-white p-1">✕</button></div>
+      <div class="space-y-3">
+        <div class="rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4 space-y-3">
+          <div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">PROFILE DISPLAY</h4><p class="text-[10px] text-zinc-500 mt-1">Choose what other players see on your Player Card</p></div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-widest text-zinc-400 mb-1">Favourite Club</label>
+            <input type="text" id="showcase-favorite-team" maxlength="40" placeholder="e.g. Real Madrid" class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]">
+          </div>
+          <div class="rounded-xl border border-white/[0.07] p-3">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">Featured Badges</h4><p class="text-[10px] text-zinc-500 mt-1">Select up to 6 badges to display. All earned badges remain yours.</p></div>
+              <div class="text-right shrink-0"><p id="profile-public-badges-count" class="text-[9px] font-bold text-[#C4FF1D]">0 / 6 selected</p><button type="button" id="btn-select-all-public-badges" class="text-[9px] text-zinc-500 mt-1">CLEAR ALL</button></div>
+            </div>
+            <div id="profile-public-badges" class="grid grid-cols-2 gap-2"></div>
+            <p id="profile-public-badges-empty" class="hidden text-[10px] text-zinc-500">Unlock badges to choose what appears here.</p>
+          </div>
+          <button type="button" id="btn-save-showcase" class="w-full py-2.5 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full">SAVE PROFILE DISPLAY</button>
+        </div>
+        <div class="rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
+          <h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300 mb-2">FAVOURITE PLAYER</h4>
+          <div id="favourite-player-display" class="flex items-center gap-3 mt-2"><div class="w-12 h-12 rounded-full bg-white/[0.06] flex items-center justify-center text-xl">⚽</div><span class="font-display text-lg text-white">Not selected</span></div>
+          <div class="mt-4 space-y-2"><input id="favourite-player-input" autocomplete="off" maxlength="60" placeholder="Search a football player..." class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]"><div id="favourite-player-results" class="hidden max-h-48 overflow-y-auto space-y-1"></div><button id="btn-save-favourite-player" type="button" disabled class="w-full px-3 py-2.5 bg-[#C4FF1D] text-black text-[10px] font-bold rounded-full disabled:opacity-40 disabled:cursor-not-allowed">SAVE SELECTED PLAYER</button><p class="text-[9px] text-zinc-600">Search by name, choose the correct player and save their photo to your profile.</p></div>
+        </div>
+        <div class="rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
+          <div class="flex items-center justify-between"><span class="text-[10px] text-zinc-500 font-mono">OWNED COSMETICS</span><span id="inventory-count" class="text-[9px] text-zinc-500">0 ITEMS</span></div>
+          <div id="progress-inventory" class="grid grid-cols-2 gap-2 mt-3"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -956,20 +975,7 @@
         </div>
 
         <div>
-          <label class="block text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-1">Favourite Club</label>
-          <input type="text" id="profile-edit-team" class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2 px-3.5 text-sm font-medium text-white outline-none">
-        </div>
-
-        <div class="rounded-xl bg-[#090A0D] border border-white/[0.07] p-3">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">Badges</h4><p class="text-[10px] text-zinc-500 mt-1">Choose up to 6 earned badges for your public player card</p></div>
-            <div class="text-right shrink-0"><p id="profile-public-badges-count" class="text-[9px] font-bold text-[#C4FF1D]">0 / 6 selected</p><button type="button" id="btn-select-all-public-badges" class="text-[9px] text-zinc-500 mt-1">CLEAR ALL</button></div>
-          </div>
-          <div id="profile-public-badges" class="grid grid-cols-2 gap-2"></div>
-          <p id="profile-public-badges-empty" class="hidden text-[10px] text-zinc-500">Unlock badges to choose what appears here.</p>
-        </div>
-
-        <button type="submit" id="btn-save-profile" class="w-full py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full transition">
+remove showcase settings from Account modal        <button type="submit" id="btn-save-profile" class="w-full py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full transition">
           Save Changes
         </button>
       </form>
@@ -3213,10 +3219,8 @@
       editAvatarDataUrl = currentPlayer.avatarDataUrl || '';
       document.getElementById('profile-edit-username').value = currentPlayer.username;
       document.getElementById('profile-edit-displayname').value = currentPlayer.displayName;
-      document.getElementById('profile-edit-team').value = currentPlayer.favoriteTeam || '';
       document.getElementById('profile-edit-avatar-img').src = currentPlayer.avatarDataUrl || `https://placehold.co/200x200/181A20/C4FF1D?text=${encodeURIComponent(currentPlayer.username[0].toUpperCase())}`;
       applyProfileFrame(document.getElementById('profile-edit-avatar-img'), currentPlayer);
-      renderProfileBadgeChoices();
       document.getElementById('profile-username-check').classList.add('hidden');
       openModal('modal-profile');
     }
@@ -3243,7 +3247,22 @@
     document.getElementById('btn-profile-open-inventory')?.addEventListener('click', () => {
       closeModal('modal-profile-menu');
       renderProgression();
+      document.getElementById('showcase-favorite-team').value = currentPlayer?.favoriteTeam || '';
+      renderProfileBadgeChoices();
       openModal('modal-profile-inventory');
+    });
+    document.getElementById('btn-save-showcase')?.addEventListener('click', async () => {
+      if (!currentPlayer || !currentAccount) return;
+      const publicBadgeIds = Array.from(document.querySelectorAll('.public-badge-choice:checked')).map(input => input.value);
+      if (publicBadgeIds.length > 6) {
+        alert('You can display up to 6 badges only.');
+        return;
+      }
+      const favoriteTeam = document.getElementById('showcase-favorite-team').value.trim() || 'FC 27';
+      await persistProgression({ favoriteTeam, publicBadgeIds });
+      updateProfileUI();
+      const button = document.getElementById('btn-save-showcase');
+      if (button) button.textContent = 'SAVED ✓';
     });
     document.getElementById('feature-card-progression')?.addEventListener('click', () => {
       renderProgression(); openModal('modal-feature-progression');
@@ -3279,7 +3298,6 @@
 
       const newHandle = normalizeHandle(document.getElementById('profile-edit-username').value);
       const newDisplay = document.getElementById('profile-edit-displayname').value.trim();
-      const newTeam = document.getElementById('profile-edit-team').value.trim() || 'FC 27';
       const oldHandle = normalizeHandle(currentPlayer.username);
       const checkEl = document.getElementById('profile-username-check');
 
@@ -3311,17 +3329,10 @@
           currentAccount.username = newHandle;
         }
 
-        const publicBadgeIds = Array.from(document.querySelectorAll('.public-badge-choice:checked')).map(input => input.value);
-        if (publicBadgeIds.length > 6) {
-          alert('You can display up to 6 badges only.');
-          return;
-        }
         const updatedFields = {
           username: newHandle,
           displayName: newDisplay || newHandle,
-          favoriteTeam: newTeam,
           avatarDataUrl: editAvatarDataUrl || currentPlayer.avatarDataUrl,
-          publicBadgeIds,
           updatedAt: new Date().toISOString()
         };
 
