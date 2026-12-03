@@ -932,7 +932,7 @@
 
   <!-- MODAL 4: OTHER PLAYER PROFILE VIEW -->
   <div id="modal-view-player" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
+    <div id="view-player-card" class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 transition-all duration-300">
       <div class="flex items-center justify-between">
         <h3 class="text-[11px] font-mono text-zinc-500 uppercase tracking-[0.16em]">PLAYER CARD</h3>
         <button onclick="closeModal('modal-view-player')" class="text-zinc-500 hover:text-white p-1">
@@ -940,16 +940,17 @@
         </button>
       </div>
 
-      <div class="flex items-center gap-4 bg-[#090A0D] p-4 rounded-2xl border border-white/[0.06]">
-        <img id="view-player-avatar" src="" class="w-16 h-16 rounded-full object-cover bg-zinc-900 border-2 border-[#C4FF1D]">
-        <div>
-          <h3 id="view-player-name" class="text-lg font-bold text-white">Player</h3>
+      <div id="view-player-header" class="flex items-center gap-4 bg-[#090A0D] p-4 rounded-2xl border border-white/[0.06] transition-all duration-300">
+        <img id="view-player-avatar" src="" class="w-16 h-16 rounded-full object-cover bg-zinc-900 border-2 border-[#C4FF1D] transition-all duration-300">
+        <div class="min-w-0">
+          <p id="view-player-cosmetic-title" class="hidden text-[9px] font-mono font-bold tracking-[0.2em] text-[#C4FF1D] mb-0.5">ELITE</p>
+          <div class="flex items-center gap-2 flex-wrap"><h3 id="view-player-name" class="text-lg font-bold text-white">Player</h3><span id="view-player-cosmetic-badge" class="hidden text-base" title="Winner Badge">🏅</span></div>
           <p id="view-player-handle" class="text-xs font-semibold text-[#C4FF1D]">@handle</p>
           <p id="view-player-team" class="text-xs text-zinc-500 mt-0.5">Club</p>
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-2 text-center bg-[#090A0D] p-3.5 rounded-2xl border border-white/[0.06]">
+      <div id="view-player-match-card" class="grid grid-cols-3 gap-2 text-center bg-[#090A0D] p-3.5 rounded-2xl border border-white/[0.06] transition-all duration-300">
         <div>
           <span class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">Wins</span>
           <span id="view-player-wins" class="font-display text-3xl text-[#C4FF1D] tabular-nums">0</span>
@@ -1580,12 +1581,12 @@
       { id: 'hundred_goals', title: 'Century Club', detail: 'Score 100 goals', metric: 'goals', target: 100, coins: 300, xp: 150, icon: '💯' }
     ];
     const progressionShopItems = [
-      { id: 'frame_bronze', name: 'Bronze Frame', type: 'Frame', price: 250, icon: '🟤' },
-      { id: 'title_elite', name: 'ELITE Title', type: 'Title', price: 150, icon: '✦' },
-      { id: 'badge_winner', name: 'Winner Badge', type: 'Badge', price: 300, icon: '🏅' },
-      { id: 'theme_pitch', name: 'Pitch Theme', type: 'Theme', price: 500, icon: '🌿' },
-      { id: 'match_card', name: 'Match Card', type: 'Card', price: 400, icon: '🃏' },
-      { id: 'neon_effect', name: 'Neon Effect', type: 'Effect', price: 750, icon: '✨' }
+      { id: 'frame_bronze', name: 'Bronze Frame', type: 'Frame', price: 250, icon: '🟤', effect: 'Adds a bronze ring around your profile picture' },
+      { id: 'title_elite', name: 'ELITE Title', type: 'Title', price: 150, icon: '✦', effect: 'Displays ELITE above your player name' },
+      { id: 'badge_winner', name: 'Winner Badge', type: 'Badge', price: 300, icon: '🏅', effect: 'Shows a winner badge beside your name' },
+      { id: 'theme_pitch', name: 'Pitch Theme', type: 'Theme', price: 500, icon: '🌿', effect: 'Applies a pitch-inspired profile theme' },
+      { id: 'match_card', name: 'Match Card', type: 'Card', price: 400, icon: '🃏', effect: 'Gives your match record its own player-card design' },
+      { id: 'neon_effect', name: 'Neon Effect', type: 'Effect', price: 750, icon: '✨', effect: 'Adds a neon glow to your player profile' }
     ];
     let progressionWritePending = false;
     let selectedFavouritePlayer = null;
@@ -1651,6 +1652,36 @@
       document.getElementById('view-player-cosmetics').innerHTML=cosmetics.length
         ? cosmetics.map(item=>'<span class="rounded-full bg-white/[0.05] border border-white/[0.07] px-2 py-1 text-[9px] text-zinc-300">'+item.icon+' '+item.name+'</span>').join('')
         : '<span class="text-[10px] text-zinc-600">No cosmetics equipped</span>';
+      const card=document.getElementById('view-player-card');
+      const header=document.getElementById('view-player-header');
+      const avatar=document.getElementById('view-player-avatar');
+      const matchCard=document.getElementById('view-player-match-card');
+      const progression=document.getElementById('view-player-progression');
+      const title=document.getElementById('view-player-cosmetic-title');
+      const badge=document.getElementById('view-player-cosmetic-badge');
+      const has=(id)=>cosmetics.some(item=>item.id===id);
+      if(title){title.textContent=has('title_elite')?'ELITE':'';title.classList.toggle('hidden',!has('title_elite'));}
+      if(badge){badge.classList.toggle('hidden',!has('badge_winner'));}
+      if(avatar){
+        avatar.style.borderColor=has('frame_bronze')?'#CD7F32':'#C4FF1D';
+        avatar.style.borderWidth=has('frame_bronze')?'4px':'2px';
+        avatar.style.boxShadow=has('frame_bronze')?'0 0 0 2px rgba(205,127,50,.22)':'none';
+      }
+      if(progression){
+        progression.style.background=has('theme_pitch')?'linear-gradient(145deg,rgba(22,101,52,.28),#090A0D 72%)':'#090A0D';
+        progression.style.borderColor=has('theme_pitch')?'rgba(74,222,128,.35)':'rgba(255,255,255,.06)';
+      }
+      if(matchCard){
+        matchCard.style.background=has('match_card')?'linear-gradient(135deg,rgba(196,255,29,.12),#090A0D 65%)':'#090A0D';
+        matchCard.style.borderColor=has('match_card')?'rgba(196,255,29,.3)':'rgba(255,255,255,.06)';
+        matchCard.style.boxShadow=has('match_card')?'inset 0 0 24px rgba(196,255,29,.05)':'none';
+      }
+      if(card){
+        card.style.boxShadow=has('neon_effect')?'0 0 12px rgba(196,255,29,.35),0 0 36px rgba(196,255,29,.16)':'';
+        card.style.borderColor=has('neon_effect')?'rgba(196,255,29,.55)':'';
+      }
+      if(header && has('neon_effect')) header.style.boxShadow='inset 0 0 22px rgba(196,255,29,.09)';
+      else if(header) header.style.boxShadow='';
     }
 
     function getMyFeatureMatchResults() {
@@ -1786,6 +1817,7 @@
         const dots=points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="3.4" fill="'+p.color+'" stroke="#090A0D" stroke-width="1.8"/>').join('');
         const tier=finalAverage>=2?'GOOD':finalAverage>=1?'MID':'LOW';
         const tierColor=finalAverage>=2?'#C4FF1D':finalAverage>=1?'#A1A1AA':'#FF3B5C';
+        const displayedTier=tier==='MID'?'':tier;
         const avgY=yFor(finalAverage);
         chart.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Running average across the last ten matches: '+tier+'" class="w-full h-auto" preserveAspectRatio="xMidYMid meet">'+
           '<line x1="'+left+'" y1="'+top+'" x2="'+right+'" y2="'+top+'" stroke="white" stroke-opacity=".07"/>'+
@@ -1793,8 +1825,8 @@
           '<line x1="'+left+'" y1="'+bottom+'" x2="'+right+'" y2="'+bottom+'" stroke="white" stroke-opacity=".07"/>'+
           '<path d="'+path+'" fill="none" stroke="#C4FF1D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".92" vector-effect="non-scaling-stroke"/>'+
           dots+
-          '<g fill="#A1A1AA" font-size="8" font-family="monospace"><text x="1" y="'+(top+3)+'">GOOD</text><text x="1" y="'+(((top+bottom)/2)+3)+'">MID</text><text x="1" y="'+(bottom+3)+'">LOW</text><text x="'+left+'" y="104">OLD</text><text x="'+right+'" y="104" text-anchor="end">LATEST</text></g>'+
-          '<text x="'+right+'" y="'+Math.max(9,avgY-6)+'" text-anchor="end" fill="'+tierColor+'" font-size="8" font-family="monospace" font-weight="700">'+tier+' · '+finalAverage.toFixed(2)+'/3</text></svg>';
+          '<g fill="#A1A1AA" font-size="8" font-family="monospace"><text x="1" y="'+(top+3)+'">GOOD</text><text x="1" y="'+(bottom+3)+'">LOW</text><text x="'+left+'" y="104">OLD</text><text x="'+right+'" y="104" text-anchor="end">LATEST</text></g>'+
+          '<text x="'+right+'" y="'+Math.max(9,avgY-6)+'" text-anchor="end" fill="'+tierColor+'" font-size="8" font-family="monospace" font-weight="700">'+(displayedTier?displayedTier+' · ':'')+finalAverage.toFixed(2)+'/3</text></svg>';
       }
     }
     function renderGoalDifference(){
@@ -1883,7 +1915,7 @@
       const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
       document.getElementById('progress-shop').innerHTML=progressionShopItems.map(item=>{
         const has=owned.includes(item.id), equipped=(currentPlayer.equippedCosmetics||{})[item.type]===item.id;
-        return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3"><div class="text-xl">'+item.icon+'</div><p class="text-xs font-bold mt-1">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.type+'</p><button type="button" data-shop-item="'+item.id+'" class="mt-2 w-full rounded-full py-1.5 text-[10px] font-bold '+(equipped?'bg-white/10 text-zinc-400':'bg-[#C4FF1D] text-black')+'">'+(equipped?'EQUIPPED':has?'EQUIP':item.price+' COINS')+'</button></div>';
+        return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3"><div class="text-xl">'+item.icon+'</div><p class="text-xs font-bold mt-1">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.type+'</p><p class="text-[9px] leading-4 text-zinc-500 mt-1 min-h-8">'+item.effect+'</p><button type="button" data-shop-item="'+item.id+'" class="mt-2 w-full rounded-full py-1.5 text-[10px] font-bold '+(equipped?'bg-white/10 text-zinc-400':'bg-[#C4FF1D] text-black')+'">'+(equipped?'EQUIPPED':has?'EQUIP':item.price+' COINS')+'</button></div>';
       }).join('');
     }
     async function persistProgression(fields) {
