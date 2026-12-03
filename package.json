@@ -1,0 +1,16 @@
+{
+  "name": "rivalry-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rivalry Tracker Android wrapper",
+  "scripts": {
+    "build:web": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist',{recursive:true});for(const f of ['index.html','sw.js','manifest.webmanifest','rivalry-logo.jpg'])fs.copyFileSync(f,'dist/'+f);\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}
