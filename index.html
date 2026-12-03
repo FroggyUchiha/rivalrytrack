@@ -136,6 +136,20 @@
     }
     html.light-theme button[class*="bg-[#C4FF1D]"]:hover { background-color: #6D5039 !important; }
     html.light-theme [class*="text-[#C4FF1D]"] { color: #806044 !important; }
+    /* Keep equipped neon cosmetics visible against the warm light palette. */
+    html.light-theme #view-player-card.neon-equipped {
+      border-color: #84CC16 !important;
+      box-shadow: 0 0 0 1px rgba(132,204,22,.8), 0 0 14px rgba(132,204,22,.48), 0 0 34px rgba(132,204,22,.3) !important;
+    }
+    html.light-theme #view-player-header.neon-equipped {
+      box-shadow: inset 0 0 0 1px rgba(132,204,22,.42), inset 0 0 28px rgba(132,204,22,.2), 0 0 12px rgba(132,204,22,.24) !important;
+      border-color: rgba(132,204,22,.55) !important;
+    }
+    html.light-theme #view-player-progression.neon-equipped,
+    html.light-theme #view-player-match-card.neon-equipped {
+      border-color: rgba(132,204,22,.72) !important;
+      box-shadow: 0 0 12px rgba(132,204,22,.24), inset 0 0 18px rgba(132,204,22,.12) !important;
+    }
     html.light-theme #rivals-list .record-win { color: #16A34A !important; }
     html.light-theme #rivals-list span.record-win {
       color: #16A34A !important;
@@ -1727,6 +1741,7 @@
       const title=document.getElementById('view-player-cosmetic-title');
       const badge=document.getElementById('view-player-cosmetic-badge');
       const has=(id)=>cosmetics.some(item=>item.id===id);
+      [card,header,progression,matchCard].forEach(element => element?.classList.toggle('neon-equipped', has('neon_effect')));
       const activeFrame=cosmetics.find(item=>item.type==='Frame');
       if(title){title.textContent=has('title_elite')?'ELITE':'';title.classList.toggle('hidden',!has('title_elite'));}
       if(badge){badge.classList.toggle('hidden',!has('badge_winner'));}
