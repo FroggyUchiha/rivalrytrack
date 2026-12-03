@@ -75,7 +75,7 @@
       <!-- Brand -->
       <button id="btn-nav-home" class="flex items-center gap-2.5 group focus:outline-none">
         <div class="w-12 h-12 rounded-2xl bg-transparent flex items-center justify-center group-hover:scale-105 transition">
-          <img src="./rivalry-logo.jpg" alt="Rivalry Tracker" class="w-16 h-16 object-cover rounded-2xl border-0 outline-none ring-0 shadow-none">
+          <img src="./rivalry-logo.jpg" alt="Rivalry Tracker" class="w-10 h-10 object-cover rounded-xl border-0 outline-none ring-0 shadow-none">
         </div>
         <span class="font-display text-2xl leading-none tracking-wide uppercase">
           <span class="text-white">RIVALRY</span><span class="text-[#C4FF1D]"> TRACKER</span>
@@ -112,7 +112,7 @@
         <!-- Logo Header -->
         <div class="text-center mb-8">
           <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-transparent mb-4">
-            <img src="./rivalry-logo.jpg" alt="Rivalry Tracker" class="w-11 h-11 object-cover rounded-xl border-0 outline-none ring-0 shadow-none">
+            <img src="./rivalry-logo.jpg" alt="Rivalry Tracker" class="w-16 h-16 object-cover rounded-2xl border-0 outline-none ring-0 shadow-none">
           </div>
           <h2 class="font-display text-4xl tracking-wide uppercase leading-none">
             <span class="text-white">RIVALRY</span><span class="text-[#C4FF1D]"> TRACKER</span>
@@ -369,11 +369,13 @@
           </div>
         </div>
 
-        <!-- Slim Proportional Win Bar -->
+        <!-- Proportional Results Bar: Wins / Draws / Losses -->
         <div class="space-y-2">
-          <div class="w-full h-1.5 bg-zinc-800/80 rounded-full overflow-hidden flex">
-            <div id="h2h-bar-me" class="h-full bg-[#C4FF1D] transition-all duration-500" style="width: 50%;"></div>
-            <div id="h2h-bar-them" class="h-full bg-[#FF3B5C] transition-all duration-500" style="width: 50%;"></div>
+          <div class="relative w-full h-7 bg-zinc-800/80 rounded-full overflow-hidden flex">
+            <div id="h2h-bar-me" class="h-full bg-[#C4FF1D] transition-all duration-500" style="width: 0%;"></div>
+            <div id="h2h-bar-draws" class="h-full bg-zinc-400 transition-all duration-500" style="width: 0%;"></div>
+            <div id="h2h-bar-them" class="h-full bg-[#FF3B5C] transition-all duration-500" style="width: 0%;"></div>
+            <span id="h2h-bar-draw-label" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-3 py-1 rounded-full bg-[#17191E]/90 text-zinc-100 text-[10px] font-mono font-bold uppercase tracking-[0.12em] whitespace-nowrap shadow-sm">DRAWS 0</span>
           </div>
           <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.15em]">
             <span class="text-zinc-500">WINS</span>
@@ -1852,11 +1854,14 @@
         statusText.className = "text-zinc-400 font-bold";
       }
 
-      const decisiveTotal = myWins + theirWins;
-      const mePercent = decisiveTotal > 0 ? (myWins / decisiveTotal) * 100 : 50;
-      const themPercent = decisiveTotal > 0 ? (theirWins / decisiveTotal) * 100 : 50;
+      const resultsTotal = myWins + draws + theirWins;
+      const mePercent = resultsTotal > 0 ? (myWins / resultsTotal) * 100 : 0;
+      const drawsPercent = resultsTotal > 0 ? (draws / resultsTotal) * 100 : 0;
+      const themPercent = resultsTotal > 0 ? (theirWins / resultsTotal) * 100 : 0;
       document.getElementById('h2h-bar-me').style.width = mePercent + '%';
+      document.getElementById('h2h-bar-draws').style.width = drawsPercent + '%';
       document.getElementById('h2h-bar-them').style.width = themPercent + '%';
+      document.getElementById('h2h-bar-draw-label').textContent = `DRAWS ${draws}`;
     }
 
     // 14. LOG MATCH MODAL & PENALTY SHOOTOUT LOGIC
