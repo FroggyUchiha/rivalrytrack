@@ -913,6 +913,15 @@
           <input type="text" id="profile-edit-team" class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2 px-3.5 text-sm font-medium text-white outline-none">
         </div>
 
+        <div class="rounded-xl bg-[#090A0D] border border-white/[0.07] p-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">Badges</h4><p class="text-[10px] text-zinc-500 mt-1">Choose which earned badges appear on your public player card</p></div>
+            <button type="button" id="btn-select-all-public-badges" class="text-[9px] font-bold text-[#C4FF1D] shrink-0">SELECT ALL</button>
+          </div>
+          <div id="profile-public-badges" class="grid grid-cols-2 gap-2"></div>
+          <p id="profile-public-badges-empty" class="hidden text-[10px] text-zinc-500">Unlock badges to choose what appears here.</p>
+        </div>
+
         <button type="submit" id="btn-save-profile" class="w-full py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full transition">
           Save Changes
         </button>
@@ -974,8 +983,7 @@
           <div><p class="text-[9px] text-zinc-500">BADGES</p><p id="view-player-badges" class="font-display text-xl">0</p></div>
         </div>
         <div class="border-t border-white/[0.06] pt-3 space-y-1"><p class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">FAVOURITE PLAYER</p><p id="view-player-favourite" class="hidden">Not selected</p><div id="view-player-favourite-card"></div></div>
-        <div id="view-player-achievements" class="flex flex-wrap gap-1.5"></div>
-        <div class="flex items-center justify-between text-[10px] text-zinc-500 border-t border-white/[0.06] pt-2"><span>Challenges completed</span><strong id="view-player-challenges" class="text-white">0</strong></div>
+        <div class="border-t border-white/[0.06] pt-2 space-y-2"><div class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">Badges</div><div id="view-player-achievements" class="flex flex-wrap gap-1.5"></div></div>
         <div id="view-player-cosmetics" class="flex flex-wrap gap-1.5"></div>
       </section>
 
@@ -1510,12 +1518,43 @@
       }
     }
 
+    function applyProfileFrame(image, player) {
+      if (!image) return;
+      const equipped = player?.equippedCosmetics || {};
+      const frame = progressionShopItems.find(item => item.type === 'Frame' && equipped.Frame === item.id);
+      image.style.borderStyle = 'solid';
+      image.style.borderColor = frame?.frameColor || '#C4FF1D';
+      image.style.borderWidth = frame ? '4px' : '2px';
+      image.style.boxShadow = frame
+        ? '0 0 0 2px ' + (frame.frameGlow || 'rgba(196,255,29,.22)') + ', 0 0 14px ' + (frame.frameGlow || 'rgba(196,255,29,.22)')
+        : 'none';
+    }
+
+    function renderProfileBadgeChoices() {
+      const container = document.getElementById('profile-public-badges');
+      const empty = document.getElementById('profile-public-badges-empty');
+      if (!container || !currentPlayer) return;
+      const earned = Array.isArray(currentPlayer.achievements) ? currentPlayer.achievements : [];
+      const visible = Array.isArray(currentPlayer.publicBadgeIds) ? currentPlayer.publicBadgeIds : earned;
+      const available = lifetimeAchievements.filter(item => earned.includes(item.id));
+      container.innerHTML = available.map(item =>
+        '<label class="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#111317] p-2 text-[10px] cursor-pointer"><input type="checkbox" class="stay-checkbox public-badge-choice" value="' + item.id + '"' + (visible.includes(item.id) ? ' checked' : '') + '><span>' + item.icon + ' ' + item.title + '</span></label>'
+      ).join('');
+      empty?.classList.toggle('hidden', available.length > 0);
+    }
+
+    document.getElementById('btn-select-all-public-badges')?.addEventListener('click', () => {
+      document.querySelectorAll('.public-badge-choice').forEach(input => { input.checked = true; });
+    });
+
     function updateProfileUI() {
       if (!currentPlayer) return;
       const avatar = currentPlayer.avatarDataUrl || `https://placehold.co/200x200/181A20/C4FF1D?text=${encodeURIComponent(currentPlayer.username[0].toUpperCase())}`;
       document.getElementById('nav-user-handle').textContent = '@' + currentPlayer.username;
       document.getElementById('nav-user-avatar').src = avatar;
       document.getElementById('dash-player-avatar').src = avatar;
+      applyProfileFrame(document.getElementById('nav-user-avatar'), currentPlayer);
+      applyProfileFrame(document.getElementById('dash-player-avatar'), currentPlayer);
       document.getElementById('dash-player-name').textContent = currentPlayer.displayName || currentPlayer.username;
       document.getElementById('dash-player-handle').textContent = '@' + currentPlayer.username;
       document.getElementById('dash-player-team').textContent = currentPlayer.favoriteTeam || 'FC 27';
@@ -1653,6 +1692,7 @@
     function renderPublicPlayerProgression(player) {
       const xp=Number(player.xp||0);
       const earned=Array.isArray(player.achievements)?player.achievements:[];
+      const visibleBadges=Array.isArray(player.publicBadgeIds)?earned.filter(id=>player.publicBadgeIds.includes(id)):earned;
       document.getElementById('view-player-level').textContent=progressionLevel(xp);
       document.getElementById('view-player-coins').textContent=Number(player.coins||0).toLocaleString();
       document.getElementById('view-player-xp').textContent=xp.toLocaleString();
@@ -1671,10 +1711,9 @@
           rarity:player.favouritePlayerRarity||''
         } : null
       );
-      document.getElementById('view-player-challenges').textContent=Object.keys(player.challengeClaims||{}).length;
-      document.getElementById('view-player-achievements').innerHTML=earned.length
-        ? lifetimeAchievements.filter(a=>earned.includes(a.id)).map(a=>'<span class="rounded-full border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.07] px-2 py-1 text-[9px] text-[#C4FF1D]">'+a.icon+' '+a.title+'</span>').join('')
-        : '<span class="text-[10px] text-zinc-600">No achievements unlocked yet</span>';
+      document.getElementById('view-player-achievements').innerHTML=visibleBadges.length
+        ? lifetimeAchievements.filter(a=>visibleBadges.includes(a.id)).map(a=>'<span class="rounded-full border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.07] px-2 py-1 text-[9px] text-[#C4FF1D]">'+a.icon+' '+a.title+'</span>').join('')
+        : '<span class="text-[10px] text-zinc-600">No badges selected to display</span>';
       const equipped=player.equippedCosmetics||{};
       const cosmetics=progressionShopItems.filter(item=>equipped[item.type]===item.id);
       document.getElementById('view-player-cosmetics').innerHTML=cosmetics.length
@@ -1691,11 +1730,7 @@
       const activeFrame=cosmetics.find(item=>item.type==='Frame');
       if(title){title.textContent=has('title_elite')?'ELITE':'';title.classList.toggle('hidden',!has('title_elite'));}
       if(badge){badge.classList.toggle('hidden',!has('badge_winner'));}
-      if(avatar){
-        avatar.style.borderColor=activeFrame?.frameColor||'#C4FF1D';
-        avatar.style.borderWidth=activeFrame?'4px':'2px';
-        avatar.style.boxShadow=activeFrame?'0 0 0 2px '+(activeFrame.frameGlow||'rgba(196,255,29,.22)')+', 0 0 14px '+(activeFrame.frameGlow||'rgba(196,255,29,.22)'):'none';
-      }
+      if(avatar) applyProfileFrame(avatar, player);
       if(progression){
         progression.style.background=has('theme_pitch')?'linear-gradient(145deg,rgba(22,101,52,.28),#090A0D 72%)':'#090A0D';
         progression.style.borderColor=has('theme_pitch')?'rgba(74,222,128,.35)':'rgba(255,255,255,.06)';
@@ -3093,6 +3128,8 @@
       document.getElementById('profile-edit-displayname').value = currentPlayer.displayName;
       document.getElementById('profile-edit-team').value = currentPlayer.favoriteTeam || '';
       document.getElementById('profile-edit-avatar-img').src = currentPlayer.avatarDataUrl || `https://placehold.co/200x200/181A20/C4FF1D?text=${encodeURIComponent(currentPlayer.username[0].toUpperCase())}`;
+      applyProfileFrame(document.getElementById('profile-edit-avatar-img'), currentPlayer);
+      renderProfileBadgeChoices();
       document.getElementById('profile-username-check').classList.add('hidden');
       openModal('modal-profile');
     }
@@ -3134,6 +3171,7 @@
         resizeImageToDataUrl(file, (dataUrl) => {
           editAvatarDataUrl = dataUrl;
           document.getElementById('profile-edit-avatar-img').src = dataUrl;
+          applyProfileFrame(document.getElementById('profile-edit-avatar-img'), currentPlayer);
         });
       }
     });
@@ -3176,11 +3214,13 @@
           currentAccount.username = newHandle;
         }
 
+        const publicBadgeIds = Array.from(document.querySelectorAll('.public-badge-choice:checked')).map(input => input.value);
         const updatedFields = {
           username: newHandle,
           displayName: newDisplay || newHandle,
           favoriteTeam: newTeam,
           avatarDataUrl: editAvatarDataUrl || currentPlayer.avatarDataUrl,
+          publicBadgeIds,
           updatedAt: new Date().toISOString()
         };
 
