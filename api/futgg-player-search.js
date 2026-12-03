@@ -33,7 +33,7 @@ module.exports = async function handler(req, res) {
     if (urlStart < 0) urlStart = source.lastIndexOf('/cdn-cgi/image/', markerAt);
     if (urlStart < 0) return '';
     let urlEnd = markerAt + marker.length;
-    while (urlEnd < source.length && !/[\\s"'<>\\\\]/.test(source[urlEnd])) urlEnd++;
+    while (urlEnd < source.length && !/[\s"'<>\\]/.test(source[urlEnd])) urlEnd++;
     return imageUrl(source.slice(urlStart, urlEnd));
   };
 
