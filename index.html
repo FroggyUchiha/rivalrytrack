@@ -384,7 +384,7 @@
 
       <!-- H2H HERO SCOREBOARD CARD -->
       <div class="hero-glow-h2h border border-white/[0.07] rounded-2xl p-5 sm:p-7 space-y-5">
-        <div class="flex items-center justify-between gap-2">
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           <!-- Left: YOU -->
           <div class="text-left">
             <p class="text-[11px] font-mono uppercase tracking-[0.16em] text-zinc-400 mb-1.5">YOU</p>
@@ -420,10 +420,10 @@
             <div id="h2h-bar-them" class="h-full bg-[#FF3B5C] transition-all duration-500" style="width: 0%;"></div>
             <span id="h2h-bar-draw-label" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-3 py-1 rounded-full bg-[#17191E]/90 text-zinc-100 text-[10px] font-mono font-bold uppercase tracking-[0.12em] whitespace-nowrap shadow-sm">DRAWS 0</span>
           </div>
-          <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.15em]">
-            <span class="text-zinc-500">WINS</span>
-            <span id="h2h-status-text" class="text-zinc-400 font-bold">LEVEL</span>
-            <span class="text-zinc-500">WINS</span>
+          <div class="grid grid-cols-[1fr_auto_1fr] items-center text-[10px] font-mono uppercase tracking-[0.15em]">
+            <span class="text-zinc-500 text-left">WINS</span>
+            <span id="h2h-status-text" class="text-zinc-400 font-bold text-center">LEVEL</span>
+            <span class="text-zinc-500 text-right">WINS</span>
           </div>
         </div>
       </div>
@@ -2019,8 +2019,8 @@
       document.getElementById('h2h-bar-them').style.width = themPercent + '%';
       const drawLabel = document.getElementById('h2h-bar-draw-label');
       drawLabel.textContent = `DRAWS ${draws}`;
-      drawLabel.style.left = (myWins + draws > 0 ? mePercent + (drawsPercent / 2) : 50) + '%';
-      drawLabel.style.display = draws > 0 ? 'inline-flex' : 'none';
+      drawLabel.style.left = '50%';
+      drawLabel.style.display = 'inline-flex';
     }
 
     // 14. LOG MATCH MODAL & PENALTY SHOOTOUT LOGIC
