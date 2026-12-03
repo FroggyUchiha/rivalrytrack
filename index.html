@@ -493,11 +493,6 @@
             <strong class="block text-xs text-white font-display uppercase">Progression</strong>
             <span class="block text-[9px] leading-4 text-zinc-500 mt-1">Level up, earn XP and unlock badges</span>
           </button>
-          <button id="feature-card-winstreak" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition">
-            <span class="w-10 h-10 rounded-lg bg-orange-400/10 flex items-center justify-center text-2xl mb-2">🔥</span>
-            <strong class="block text-xs text-white font-display uppercase">Win Streak</strong>
-            <span class="block text-[9px] leading-4 text-zinc-500 mt-1">Track your current and best streak</span>
-          </button>
           <button id="feature-card-halloffame" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition">
             <span class="w-10 h-10 rounded-lg bg-amber-300/10 flex items-center justify-center text-2xl mb-2">🏆</span>
             <strong class="block text-xs text-white font-display uppercase">Hall of Fame</strong>
@@ -1731,7 +1726,6 @@
           {title:'HIGHEST SCORING AVERAGE',icon:'🎯',min:5,score:p=>p.goalsFor/p.matches,value:p=>(p.goalsFor/p.matches).toFixed(2)+' goals / match',mode:'max'},
           {title:'BEST WIN RATE',icon:'📈',min:10,score:p=>p.wins/p.matches,value:p=>(p.wins/p.matches*100).toFixed(1)+'% · '+p.wins+'/'+p.matches+' wins',mode:'max'},
           {title:'MOST MATCHES PLAYED',icon:'🎮',min:1,score:p=>p.matches,value:p=>p.matches+' matches',mode:'max'},
-          {title:'MOST DRAWS',icon:'🤝',min:1,score:p=>p.draws,value:p=>p.draws+' draws',mode:'max'}
         ];
         container.replaceChildren();
         records.forEach(rec=>{const eligible=players.filter(p=>p.matches>=rec.min),card=document.createElement('div');card.className='rounded-xl border border-white/[0.07] bg-[#090A0D] p-3';const heading=document.createElement('p');heading.className='text-[9px] font-mono uppercase tracking-wider text-zinc-500';heading.textContent=rec.icon+'  '+rec.title;card.appendChild(heading);
@@ -1759,14 +1753,21 @@
         if(list){const pill=document.createElement('span');pill.className='w-10 h-10 rounded-xl flex items-center justify-center text-sm font-display font-bold shrink-0';pill.style.background=color+'18';pill.style.border='1px solid '+color+'55';pill.style.color=color;pill.textContent=letter;list.appendChild(pill);}
       });
       if(chart){
-        const width=320,height=126,left=12,right=308,top=12,bottom=94,step=chartResults.length>1?(right-left)/(chartResults.length-1):0;
-        const points=chartResults.map((item,i)=>({x:left+i*step,y:top+(3-(item.result==='win'?3:item.result==='draw'?1:0))*((bottom-top)/3),color:colors[item.result]||colors.draw}));
+        const width=320,height=112,left=12,right=308,top=16,bottom=82,step=chartResults.length>1?(right-left)/(chartResults.length-1):0;
+        // Smooth the trend across three matches so one loss does not send the line straight to the bottom.
+        const values=chartResults.map(item=>item.result==='win'?3:item.result==='draw'?2:0);
+        const smoothed=values.map((value,i)=>{
+          const window=values.slice(Math.max(0,i-2),i+1);
+          return window.reduce((sum,n)=>sum+n,0)/window.length;
+        });
+        const points=smoothed.map((value,i)=>({x:left+i*step,y:bottom-(value/3)*(bottom-top)}));
         let path='';
-        if(points.length===1)path='M '+points[0].x+' '+points[0].y;
-        else points.forEach((p,i)=>{if(i===0){path='M '+p.x+' '+p.y;return;}const prev=points[i-1],mid=(prev.x+p.x)/2;path+=' C '+mid+' '+prev.y+', '+mid+' '+p.y+', '+p.x+' '+p.y;});
-        const area=path+' L '+points[points.length-1].x+' '+bottom+' L '+points[0].x+' '+bottom+' Z';
-        const dots=points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="'+p.color+'" stroke="#090A0D" stroke-width="2"/>').join('');
-        chart.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Last ten match results trend" class="w-full h-auto" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="form-chart-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#C4FF1D" stop-opacity=".18"/><stop offset="100%" stop-color="#C4FF1D" stop-opacity="0"/></linearGradient></defs><line x1="'+left+'" y1="'+top+'" x2="'+right+'" y2="'+top+'" stroke="white" stroke-opacity=".06" stroke-dasharray="3 5"/><line x1="'+left+'" y1="'+(top+(bottom-top)/3)+'" x2="'+right+'" y2="'+(top+(bottom-top)/3)+'" stroke="white" stroke-opacity=".06" stroke-dasharray="3 5"/><line x1="'+left+'" y1="'+bottom+'" x2="'+right+'" y2="'+bottom+'" stroke="white" stroke-opacity=".06" stroke-dasharray="3 5"/><path d="'+area+'" fill="url(#form-chart-fill)"/><path d="'+path+'" fill="none" stroke="#C4FF1D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+dots+'<g fill="#71717A" font-size="8" font-family="monospace"><text x="1" y="'+(top+3)+'">W</text><text x="1" y="'+(top+(bottom-top)/3+3)+'">D</text><text x="1" y="'+(bottom+3)+'">L</text><text x="'+left+'" y="117">OLD</text><text x="'+right+'" y="117" text-anchor="end">LATEST</text></g></svg>';
+        points.forEach((p,i)=>{
+          if(i===0){path='M '+p.x+' '+p.y;return;}
+          const prev=points[i-1],mid=(prev.x+p.x)/2;
+          path+=' Q '+mid+' '+((prev.y+p.y)/2)+' '+p.x+' '+p.y;
+        });
+        chart.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Smoothed last ten match trend" class="w-full h-auto" preserveAspectRatio="xMidYMid meet"><line x1="'+left+'" y1="'+top+'" x2="'+right+'" y2="'+top+'" stroke="white" stroke-opacity=".055"/><line x1="'+left+'" y1="'+((top+bottom)/2)+'" x2="'+right+'" y2="'+((top+bottom)/2)+'" stroke="white" stroke-opacity=".045"/><line x1="'+left+'" y1="'+bottom+'" x2="'+right+'" y2="'+bottom+'" stroke="white" stroke-opacity=".055"/><path d="'+path+'" fill="none" stroke="#C4FF1D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".9" vector-effect="non-scaling-stroke"/><g fill="#71717A" font-size="8" font-family="monospace"><text x="1" y="'+(top+3)+'">GOOD</text><text x="1" y="'+(bottom+3)+'">LOW</text><text x="'+left+'" y="104">OLD</text><text x="'+right+'" y="104" text-anchor="end">LATEST</text></g></svg>';
       }
     }
     function renderGoalDifference(){
@@ -2950,9 +2951,6 @@
     document.getElementById('feature-card-progression')?.addEventListener('click', () => {
       renderProgression(); openModal('modal-feature-progression');
     });
-    document.getElementById('feature-card-winstreak')?.addEventListener('click', () => {
-      renderFeatureWinStreak(); openModal('modal-feature-winstreak');
-    });
     document.getElementById('feature-card-halloffame')?.addEventListener('click', () => {
       renderFeatureHallOfFame(); openModal('modal-feature-halloffame');
     });
@@ -2966,7 +2964,6 @@
       closeModal('modal-random-challenge');openRivalPage(rival);document.getElementById('btn-log-match-trigger')?.click();
     });
     document.getElementById('feature-card-goal-difference')?.addEventListener('click',()=>{renderGoalDifference();openModal('modal-goal-difference');});
-    document.getElementById('feature-card-win-streak')?.addEventListener('click',()=>{renderFeatureWinStreak();openModal('modal-feature-winstreak');});
 
     document.getElementById('profile-avatar-file')?.addEventListener('change', (e) => {
       const file = e.target.files[0];
