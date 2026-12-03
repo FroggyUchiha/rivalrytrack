@@ -19,7 +19,7 @@ module.exports = async function handler(req, res) {
 
   const strip = value => decode(String(value || '').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
   const attr = (tag, name) => {
-    const match = String(tag || '').match(new RegExp('\\b' + name + '\\s*=\\s*["\\']([^"\\']*)["\\']', 'i'));
+    const match = String(tag || '').match(new RegExp('\\b' + name + '\\s*=\\s*"([^"]*)"', 'i'));
     return match ? decode(match[1]) : '';
   };
   const absolute = value => {
