@@ -485,7 +485,6 @@
       <section id="features-shelf" class="pt-5 space-y-3">
         <div class="flex items-end justify-between gap-3"><div><h3 class="font-display text-3xl uppercase tracking-wide leading-none">FEATURES</h3><p class="text-xs text-zinc-500 mt-1">Explore your rivalry stats & highlights</p></div><span class="text-[10px] text-zinc-600 font-mono">SWIPE →</span></div>
         <div class="flex gap-3 overflow-x-auto scrollbar-none pb-2 snap-x snap-mandatory" aria-label="Features">
-          <button data-feature="h2h" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">⚔️</span><strong class="block text-sm mt-2">Head-to-Head</strong><span class="block text-[10px] text-zinc-500 mt-1">Rivalry breakdown</span></button>
           <button data-feature="graph" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">📈</span><strong class="block text-sm mt-2">Performance</strong><span class="block text-[10px] text-zinc-500 mt-1">Last 10 matches</span></button>
           <button data-feature="hall" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">🏛️</span><strong class="block text-sm mt-2">Hall of Fame</strong><span class="block text-[10px] text-zinc-500 mt-1">All-time records</span></button>
           <button data-feature="streak" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">🔥</span><strong class="block text-sm mt-2">Win Streak</strong><span class="block text-[10px] text-zinc-500 mt-1">Current run</span></button>
@@ -2920,30 +2919,52 @@
       return '<div class="feature-stat bg-white/[0.04] border border-white/[0.06] rounded-xl p-3"><p class="text-[10px] text-zinc-500 uppercase tracking-wider">'+label+'</p><p class="font-display text-3xl '+accent+' tabular-nums mt-1">'+value+'</p></div>';
     }
     function openFeature(key) {
-      const title = {h2h:'HEAD-TO-HEAD',graph:'PERFORMANCE',hall:'HALL OF FAME',streak:'WIN STREAK',weekly:'WEEKLY MVP'}[key] || 'FEATURE';
+      const title = {graph:'PERFORMANCE GRAPH',hall:'HALL OF FAME',streak:'WIN STREAK',weekly:'WEEKLY MVP'}[key] || 'FEATURE';
       const content = document.getElementById('feature-detail-content');
       const matches = getFeatureMatches();
       const wins = matches.filter(m=>getMyMatchResult(m,m.rivalry)==='W').length;
       const losses = matches.filter(m=>getMyMatchResult(m,m.rivalry)==='L').length;
       const draws = matches.filter(m=>getMyMatchResult(m,m.rivalry)==='D').length;
       let html = '';
-      if (key === 'h2h') {
-        html = myRivalries.map(r => {
-          const list=matches.filter(m=>m.rivalryId===r.id), w=list.filter(m=>getMyMatchResult(m,r)==='W').length, d=list.filter(m=>getMyMatchResult(m,r)==='D').length, l=list.length-w-d;
-          return '<div class="bg-white/[0.04] border border-white/[0.06] rounded-xl p-4"><div class="flex justify-between gap-3"><strong>'+((getOpponentInfo(r).name||'Rival').replace(/</g,'&lt;'))+'</strong><span class="text-[10px] text-zinc-500">'+list.length+' MATCHES</span></div><div class="flex gap-5 mt-3 text-sm font-mono"><span class="text-green-400">'+w+' W</span><span class="text-zinc-300">'+d+' D</span><span class="text-[#FF3B5C]">'+l+' L</span></div></div>';
-        }).join('') || '<p class="text-sm text-zinc-500">Add a rival to start comparing records.</p>';
-      } else if (key === 'graph') {
-        const recent=matches.slice(-10), max=Math.max(1,...recent.map(m=>Math.max(Number(m.goalsA)||0,Number(m.goalsB)||0)));
-        html = '<p class="text-xs text-zinc-500 mb-3">Your last '+recent.length+' recorded matches, oldest to newest.</p><div class="flex items-end gap-2 h-40 border-b border-white/10 pb-2">'+recent.map((m,i)=>{const result=getMyMatchResult(m,m.rivalry), mine=m.rivalry.playerAId===currentAccount?.accountId||m.rivalry.mode==='local'?Number(m.goalsA)||0:Number(m.goalsB)||0; const height=Math.max(12,(mine/max)*100); const color=result==='W'?'#C4FF1D':result==='L'?'#FF3B5C':'#A1A1AA';return '<div class="flex-1 min-w-0 flex flex-col items-center justify-end h-full gap-1"><span class="text-[9px] text-zinc-400">'+mine+'</span><div title="'+result+' · '+(m.date||'')+'" style="height:'+height+'%;background:'+color+'" class="w-full rounded-t-md min-h-[8px]"></div><span class="text-[9px] font-mono text-zinc-500">'+(i+1)+'</span></div>';}).join('')+'</div><div class="flex gap-4 text-[10px] text-zinc-500 mt-3"><span class="text-[#C4FF1D]">■ Win</span><span class="text-zinc-300">■ Draw</span><span class="text-[#FF3B5C]">■ Loss</span></div><div class="grid grid-cols-3 gap-2 mt-4">'+featureStat('WINS',wins,'text-[#C4FF1D]')+featureStat('DRAWS',draws,'text-zinc-300')+featureStat('LOSSES',losses,'text-[#FF3B5C]')+'</div>';
+      if (key === 'graph') {
+        const recent=matches.slice(-10);
+        let cumulative=0;
+        const points=recent.map((m,i)=>{const result=getMyMatchResult(m,m.rivalry);cumulative+=result==='W'?3:result==='D'?1:0;return {i,value:cumulative,result,date:m.date||''};});
+        const maxY=Math.max(3,...points.map(p=>p.value)),width=560,height=220,left=36,right=18,top=18,bottom=30;
+        const x=i=>left+(points.length<=1?(width-left-right)/2:i*(width-left-right)/(points.length-1));
+        const y=v=>height-bottom-(v/maxY)*(height-top-bottom);
+        const poly=points.map(p=>x(p.i)+','+y(p.value)).join(' ');
+        const dots=points.map(p=>'<circle cx="'+x(p.i)+'" cy="'+y(p.value)+'" r="5" fill="'+(p.result==='W'?'#C4FF1D':p.result==='L'?'#FF3B5C':'#A1A1AA')+'" stroke="#111317" stroke-width="2"><title>'+p.result+' · '+p.date+'</title></circle>').join('');
+        const labels=points.map(p=>'<text x="'+x(p.i)+'" y="'+(height-8)+'" fill="#71717A" font-size="10" text-anchor="middle">'+(p.i+1)+'</text>').join('');
+        const grid=[0,Math.ceil(maxY/2),maxY].map(v=>'<g><line x1="'+left+'" y1="'+y(v)+'" x2="'+(width-right)+'" y2="'+y(v)+'" stroke="currentColor" opacity=".12" stroke-dasharray="4 5"/><text x="4" y="'+(y(v)+4)+'" fill="#71717A" font-size="10">'+v+'</text></g>').join('');
+        html='<p class="text-xs text-zinc-500 mb-3">Cumulative form points · Last '+recent.length+' matches · Win 3, Draw 1, Loss 0.</p><div class="rounded-2xl bg-white/[0.03] border border-white/[0.06] p-3 overflow-hidden"><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Performance line graph" class="w-full h-auto">'+grid+(points.length>1?'<polyline points="'+poly+'" fill="none" stroke="#C4FF1D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':'')+dots+labels+'</svg></div><div class="flex gap-4 text-[10px] text-zinc-500 mt-3"><span class="text-[#C4FF1D]">● Win</span><span class="text-zinc-300">● Draw</span><span class="text-[#FF3B5C]">● Loss</span></div><div class="grid grid-cols-3 gap-2 mt-4">'+featureStat('WINS',wins,'text-[#C4FF1D]')+featureStat('DRAWS',draws,'text-zinc-300')+featureStat('LOSSES',losses,'text-[#FF3B5C]')+'</div>';
       } else if (key === 'streak') {
         let streak=0, type='W';
         for(let i=matches.length-1;i>=0;i--){const r=getMyMatchResult(matches[i],matches[i].rivalry);if(i===matches.length-1)type=r;if(r!==type)break;streak++;}
         html = '<div class="text-center bg-white/[0.04] border border-white/[0.06] rounded-2xl p-7"><div class="text-5xl mb-3">🔥</div><p class="font-display text-6xl '+(type==='W'?'text-[#C4FF1D]':type==='L'?'text-[#FF3B5C]':'text-zinc-300')+'">'+streak+'</p><p class="text-xs text-zinc-400 mt-2 uppercase tracking-widest">'+(type==='W'?'Consecutive wins':type==='L'?'Consecutive losses':matches.length?'Current unbeaten draw run':'No matches yet')+'</p></div><p class="text-[11px] text-zinc-500">Calculated across all your rivalries, from the most recent recorded match.</p>';
       } else if (key === 'hall') {
-        const goals=matches.reduce((sum,m)=>sum+(Number(m.goalsA)||0)+(Number(m.goalsB)||0),0);
-        const biggest=matches.reduce((best,m)=>Math.max(best,Math.abs((Number(m.goalsA)||0)-(Number(m.goalsB)||0))),0);
-        const longest=(()=>{let best=0,run=0;for(const m of matches){if(getMyMatchResult(m,m.rivalry)==='W'){run++;best=Math.max(best,run)}else run=0;}return best;})();
-        html='<div class="grid grid-cols-2 gap-2">'+featureStat('MATCHES PLAYED',matches.length)+featureStat('TOTAL GOALS',goals,'text-[#C4FF1D]')+featureStat('BIGGEST GOAL GAP',biggest)+featureStat('BEST WIN STREAK',longest,'text-[#C4FF1D]')+featureStat('TOTAL WINS',wins,'text-[#C4FF1D]')+featureStat('TOTAL DRAWS',draws,'text-zinc-300')+'</div><p class="text-[10px] text-zinc-500">Records are based on the match history currently synced to this account.</p>';
+        const records={};
+        const safeName=n=>(n||'Unknown player').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const ensure=n=>records[n]||(records[n]={wins:0,goals:0,bestStreak:0,run:0});
+        let biggestWin={margin:-1,holder:'—',score:''}, highestScore={goals:-1,holder:'—',score:''};
+        matches.forEach(m=>{
+          const r=m.rivalry,mineIsA=r.playerAId===currentAccount?.accountId||r.mode==='local';
+          const aName=mineIsA?(currentPlayer?.displayName||currentPlayer?.username||'You'):(getOpponentInfo(r).name||'Rival');
+          const bName=mineIsA?(getOpponentInfo(r).name||'Rival'):(currentPlayer?.displayName||currentPlayer?.username||'You');
+          const a=ensure(aName),b=ensure(bName),ga=Number(m.goalsA)||0,gb=Number(m.goalsB)||0;
+          a.goals+=ga;b.goals+=gb;
+          if(ga+gb>highestScore.goals)highestScore={goals:ga+gb,holder:ga>=gb?aName:bName,score:ga+'–'+gb};
+          let winner=null;
+          if(m.isPenalties){const pa=Number(m.pkA)||0,pb=Number(m.pkB)||0;winner=pa===pb?null:(pa>pb?aName:bName);}
+          else if(ga!==gb)winner=ga>gb?aName:bName;
+          if(winner){ensure(winner).wins++;const margin=Math.abs(ga-gb);if(margin>biggestWin.margin)biggestWin={margin,holder:winner,score:ga+'–'+gb};}
+          [[a,aName],[b,bName]].forEach(([p,name])=>{p.run=winner===name?p.run+1:0;p.bestStreak=Math.max(p.bestStreak,p.run);});
+        });
+        const ranked=Object.entries(records);
+        const leader=field=>ranked.slice().sort((a,b)=>b[1][field]-a[1][field])[0]||null;
+        const winLeader=leader('wins'),goalLeader=leader('goals'),streakLeader=leader('bestStreak');
+        const achievement=(label,value,holder,detail='')=>'<div class="feature-stat bg-white/[0.04] border border-white/[0.06] rounded-xl p-4"><p class="text-[10px] text-zinc-500 uppercase tracking-wider">'+label+'</p><p class="font-display text-3xl text-[#C4FF1D] mt-1">'+value+'</p><p class="text-sm font-semibold text-white mt-2">'+safeName(holder)+'</p>'+(detail?'<p class="text-[10px] text-zinc-500 mt-1">'+detail+'</p>':'')+'</div>';
+        html=ranked.length?'<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+achievement('MOST WINS',winLeader[1].wins,winLeader[0],'Career wins')+achievement('TOP GOALSCORER',goalLeader[1].goals,goalLeader[0],'Goals scored')+achievement('BIGGEST WIN',biggestWin.margin,biggestWin.holder,biggestWin.score+' goal difference')+achievement('LONGEST WIN STREAK',streakLeader[1].bestStreak,streakLeader[0],'Consecutive wins')+achievement('HIGHEST SCORING MATCH',highestScore.goals,highestScore.holder,highestScore.score+' total goals')+'</div>':'<p class="text-sm text-zinc-500 text-center py-8">Log matches to start building your Hall of Fame.</p>';
       } else if (key === 'weekly') {
         const since=new Date(); since.setDate(since.getDate()-6); since.setHours(0,0,0,0);
         const week=matches.filter(m=>new Date((m.date||'')+'T00:00:00')>=since);
