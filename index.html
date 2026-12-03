@@ -65,6 +65,35 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    .stay-checkbox {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      flex: 0 0 17px;
+      border: 1.5px solid #71717a;
+      border-radius: 5px;
+      background: transparent;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+    }
+    .stay-checkbox:hover {
+      border-color: #a1a1aa;
+    }
+    .stay-checkbox:checked {
+      border-color: #C4FF1D;
+      background-color: rgba(196, 255, 29, .08);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m3 8 3.1 3.1L13 4.5' stroke='%23C4FF1D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 12px 12px;
+    }
+    .stay-checkbox:focus-visible {
+      outline: 2px solid rgba(196, 255, 29, .45);
+      outline-offset: 3px;
+    }
   </style>
 </head>
 <body class="min-h-full bg-[#090A0D] text-white flex flex-col antialiased overflow-x-hidden">
@@ -75,7 +104,7 @@
       <!-- Brand -->
       <button id="btn-nav-home" class="flex items-center gap-2.5 group focus:outline-none">
         <div class="w-12 h-12 rounded-2xl bg-transparent flex items-center justify-center group-hover:scale-105 transition">
-          <img src="./rivalry-logo.jpg" alt="Rivalry Tracker" class="w-10 h-10 object-cover rounded-xl border-0 outline-none ring-0 shadow-none">
+          <img src="/rivalry-logo.jpg?v=3" alt="Rivalry Tracker" width="40" height="40" loading="eager" decoding="async" class="w-10 h-10 shrink-0 object-cover rounded-xl border-0 outline-none ring-0 shadow-none">
         </div>
         <span class="font-display text-2xl leading-none tracking-wide uppercase">
           <span class="text-white">RIVALRY</span><span class="text-[#C4FF1D]"> TRACKER</span>
@@ -112,7 +141,7 @@
         <!-- Logo Header -->
         <div class="text-center mb-8">
           <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-transparent mb-4">
-            <img src="./rivalry-logo.jpg" alt="Rivalry Tracker" class="w-16 h-16 object-cover rounded-2xl border-0 outline-none ring-0 shadow-none">
+            <img src="/rivalry-logo.jpg?v=3" alt="Rivalry Tracker" width="64" height="64" loading="eager" decoding="async" class="w-16 h-16 object-cover rounded-2xl border-0 outline-none ring-0 shadow-none">
           </div>
           <h2 class="font-display text-4xl tracking-wide uppercase leading-none">
             <span class="text-white">RIVALRY</span><span class="text-[#C4FF1D]"> TRACKER</span>
@@ -154,7 +183,7 @@
           </div>
 
           <label id="remember-me-wrap" class="flex items-center gap-2.5 text-xs text-zinc-400 cursor-pointer select-none">
-            <input type="checkbox" id="remember-me" class="w-4 h-4 accent-[#C4FF1D] rounded border-white/20">
+            <input type="checkbox" id="remember-me" class="stay-checkbox" aria-label="Stay signed in">
             <span>Stay signed in</span>
           </label>
 
