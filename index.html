@@ -821,6 +821,10 @@
         <span class="w-11 h-11 rounded-xl bg-white/[0.06] flex items-center justify-center text-xl">👤</span>
         <span class="flex-1"><strong class="block text-sm text-white">Account</strong><small class="text-[10px] text-zinc-500">Name, username, profile picture and account settings</small></span><span class="text-zinc-500">›</span>
       </button>
+      <button id="btn-profile-open-inventory" class="w-full flex items-center gap-3 p-4 mt-2 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
+        <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-xl">🪪</span>
+        <span class="flex-1"><strong class="block text-sm text-white">Showcase</strong><small class="text-[10px] text-zinc-500">Customize badges, cosmetics, player and team details</small></span><span class="text-zinc-500">›</span>
+      </button>
       <button id="btn-profile-open-shop" class="w-full flex items-center gap-3 p-4 mt-2 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
         <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-xl">🛒</span>
         <span class="flex-1"><strong class="block text-sm text-white">Shop</strong><small class="text-[10px] text-zinc-500">Browse and purchase cosmetics</small></span><span class="text-zinc-500">›</span>
@@ -872,32 +876,38 @@
   <div id="modal-profile-inventory" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4"><div><h3 class="font-display text-2xl text-white uppercase">SHOWCASE</h3><p class="text-[10px] text-zinc-500 mt-1">Customize what appears on your Player Card and manage your cosmetics.</p></div><button onclick="closeModal('modal-profile-inventory')" class="text-zinc-500 hover:text-white p-1">✕</button></div>
+      <div class="grid grid-cols-4 gap-1.5 mb-3">
+        <button type="button" data-showcase-tab="badges" class="showcase-tab rounded-xl py-2.5 px-1 text-[9px] sm:text-[10px] font-bold border border-[#C4FF1D]/40 bg-[#C4FF1D]/10 text-[#C4FF1D]">🏅 BADGES</button>
+        <button type="button" data-showcase-tab="cosmetics" class="showcase-tab rounded-xl py-2.5 px-1 text-[9px] sm:text-[10px] font-bold border border-white/[0.07] bg-[#090A0D] text-zinc-400">✨ COSMETICS</button>
+        <button type="button" data-showcase-tab="player" class="showcase-tab rounded-xl py-2.5 px-1 text-[9px] sm:text-[10px] font-bold border border-white/[0.07] bg-[#090A0D] text-zinc-400">👤 PLAYER</button>
+        <button type="button" data-showcase-tab="team" class="showcase-tab rounded-xl py-2.5 px-1 text-[9px] sm:text-[10px] font-bold border border-white/[0.07] bg-[#090A0D] text-zinc-400">⚽ TEAM</button>
+      </div>
       <div class="space-y-3">
-        <div class="rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4 space-y-3">
-          <div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">PROFILE DISPLAY</h4><p class="text-[10px] text-zinc-500 mt-1">Choose what other players see on your Player Card</p></div>
-          <div>
-            <label class="block text-[10px] font-mono uppercase tracking-widest text-zinc-400 mb-1">Favourite Club</label>
-            <input type="text" id="showcase-favorite-team" maxlength="40" placeholder="e.g. Real Madrid" class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]">
+        <section data-showcase-panel="badges" class="showcase-panel rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">FEATURED BADGES</h4><p class="text-[10px] text-zinc-500 mt-1">Pick up to 6 badges to display on your Player Card.</p></div>
+            <div class="text-right shrink-0"><p id="profile-public-badges-count" class="text-[9px] font-bold text-[#C4FF1D]">0 / 6 selected</p><button type="button" id="btn-select-all-public-badges" class="text-[9px] text-zinc-500 mt-1">CLEAR ALL</button></div>
           </div>
-          <div class="rounded-xl border border-white/[0.07] p-3">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">Featured Badges</h4><p class="text-[10px] text-zinc-500 mt-1">Select up to 6 badges to display. All earned badges remain yours.</p></div>
-              <div class="text-right shrink-0"><p id="profile-public-badges-count" class="text-[9px] font-bold text-[#C4FF1D]">0 / 6 selected</p><button type="button" id="btn-select-all-public-badges" class="text-[9px] text-zinc-500 mt-1">CLEAR ALL</button></div>
-            </div>
-            <div id="profile-public-badges" class="grid grid-cols-2 gap-2"></div>
-            <p id="profile-public-badges-empty" class="hidden text-[10px] text-zinc-500">Unlock badges to choose what appears here.</p>
-          </div>
-          <button type="button" id="btn-save-showcase" class="w-full py-2.5 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full">SAVE PROFILE DISPLAY</button>
-        </div>
-        <div class="rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
-          <h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300 mb-2">FAVOURITE PLAYER</h4>
-          <div id="favourite-player-display" class="flex items-center gap-3 mt-2"><div class="w-12 h-12 rounded-full bg-white/[0.06] flex items-center justify-center text-xl">⚽</div><span class="font-display text-lg text-white">Not selected</span></div>
-          <div class="mt-4 space-y-2"><input id="favourite-player-input" autocomplete="off" maxlength="60" placeholder="Search a football player..." class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]"><div id="favourite-player-results" class="hidden max-h-48 overflow-y-auto space-y-1"></div><button id="btn-save-favourite-player" type="button" disabled class="w-full px-3 py-2.5 bg-[#C4FF1D] text-black text-[10px] font-bold rounded-full disabled:opacity-40 disabled:cursor-not-allowed">SAVE SELECTED PLAYER</button><p class="text-[9px] text-zinc-600">Search by name, choose the correct player and save their photo to your profile.</p></div>
-        </div>
-        <div class="rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
-          <div class="flex items-center justify-between"><span class="text-[10px] text-zinc-500 font-mono">OWNED COSMETICS</span><span id="inventory-count" class="text-[9px] text-zinc-500">0 ITEMS</span></div>
+          <div id="profile-public-badges" class="grid grid-cols-2 gap-2"></div>
+          <p id="profile-public-badges-empty" class="hidden text-[10px] text-zinc-500">Unlock badges to choose what appears here.</p>
+        </section>
+        <section data-showcase-panel="cosmetics" class="showcase-panel hidden rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
+          <div class="flex items-center justify-between"><div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">COSMETICS & UPGRADES</h4><p class="text-[10px] text-zinc-500 mt-1">Equip owned items and manage your profile look.</p></div><span id="inventory-count" class="text-[9px] text-zinc-500">0 ITEMS</span></div>
           <div id="progress-inventory" class="grid grid-cols-2 gap-2 mt-3"></div>
-        </div>
+        </section>
+        <section data-showcase-panel="player" class="showcase-panel hidden rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
+          <h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300 mb-1">PLAYER DATA</h4>
+          <p class="text-[10px] text-zinc-500 mb-3">Choose the favourite player shown on your public Player Card.</p>
+          <div id="favourite-player-display" class="flex items-center gap-3"><div class="w-12 h-12 rounded-full bg-white/[0.06] flex items-center justify-center text-xl">⚽</div><span class="font-display text-lg text-white">Not selected</span></div>
+          <div class="mt-4 space-y-2"><input id="favourite-player-input" autocomplete="off" maxlength="60" placeholder="Search a football player..." class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]"><div id="favourite-player-results" class="hidden max-h-48 overflow-y-auto space-y-1"></div><button id="btn-save-favourite-player" type="button" disabled class="w-full px-3 py-2.5 bg-[#C4FF1D] text-black text-[10px] font-bold rounded-full disabled:opacity-40 disabled:cursor-not-allowed">SAVE FAVOURITE PLAYER</button></div>
+        </section>
+        <section data-showcase-panel="team" class="showcase-panel hidden rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
+          <h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300 mb-1">TEAM DATA</h4>
+          <p class="text-[10px] text-zinc-500 mb-3">Set the club you represent on your Player Card.</p>
+          <label class="block text-[10px] font-mono uppercase tracking-widest text-zinc-400 mb-1">Favourite Club</label>
+          <input type="text" id="showcase-favorite-team" maxlength="40" placeholder="e.g. Real Madrid" class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]">
+          <button type="button" id="btn-save-showcase" class="w-full mt-3 py-2.5 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full">SAVE TEAM & BADGES</button>
+        </section>
       </div>
     </div>
   </div>
@@ -3260,11 +3270,25 @@
       renderProgression();
       openModal('modal-profile-shop');
     });
+    document.querySelectorAll('[data-showcase-tab]').forEach(tab => tab.addEventListener('click', () => {
+      const selected = tab.dataset.showcaseTab;
+      document.querySelectorAll('[data-showcase-tab]').forEach(button => {
+        const active = button.dataset.showcaseTab === selected;
+        button.classList.toggle('border-[#C4FF1D]/40', active);
+        button.classList.toggle('bg-[#C4FF1D]/10', active);
+        button.classList.toggle('text-[#C4FF1D]', active);
+        button.classList.toggle('border-white/[0.07]', !active);
+        button.classList.toggle('bg-[#090A0D]', !active);
+        button.classList.toggle('text-zinc-400', !active);
+      });
+      document.querySelectorAll('[data-showcase-panel]').forEach(panel => panel.classList.toggle('hidden', panel.dataset.showcasePanel !== selected));
+    }));
     document.getElementById('btn-profile-open-inventory')?.addEventListener('click', () => {
       closeModal('modal-profile-menu');
       renderProgression();
       document.getElementById('showcase-favorite-team').value = currentPlayer?.favoriteTeam || '';
       renderProfileBadgeChoices();
+      document.querySelector('[data-showcase-tab="badges"]')?.click();
       openModal('modal-profile-inventory');
     });
     document.getElementById('btn-save-showcase')?.addEventListener('click', async () => {
