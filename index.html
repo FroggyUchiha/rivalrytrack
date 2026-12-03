@@ -474,34 +474,24 @@
       <p class="text-center text-[11px] text-zinc-600 pt-4">
         Counters update the moment either of you logs a match.
       </p>
-      <!-- MATCHDAY TOOLS -->
-      <section id="dashboard-matchday-tools" class="space-y-2">
-        <div class="px-1"><h3 class="font-display text-sm uppercase tracking-wider text-zinc-400">MATCHDAY TOOLS</h3></div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="feature-card-current-form" type="button" class="min-w-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-sky-400/10 flex items-center justify-center text-xl mb-2">📊</span><strong class="block text-xs text-white font-display uppercase">Current Form</strong><span class="block text-[9px] leading-4 text-zinc-500 mt-1">Your last 10 match results</span><div id="feature-form-preview" class="flex gap-1.5 mt-2.5 min-h-6"></div></button>
-          <button id="feature-card-random-challenge" type="button" class="min-w-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-amber-400/10 flex items-center justify-center text-xl mb-2">🎲</span><strong class="block text-xs text-white font-display uppercase">Random Challenge</strong><span id="feature-random-preview" class="block text-[9px] leading-4 text-zinc-500 mt-1">Get a challenge for your next match</span></button>
-          <button id="feature-card-goal-difference" type="button" class="min-w-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-[#C4FF1D]/10 flex items-center justify-center text-xl mb-2">⚖️</span><strong class="block text-xs text-white font-display uppercase">Goal Difference</strong><span id="feature-goal-diff-preview" class="block text-[9px] leading-4 text-zinc-500 mt-1">Regulation goals only</span></button>
-          <button id="feature-card-win-streak" type="button" class="min-w-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-rose-400/10 flex items-center justify-center text-xl mb-2">🔥</span><strong class="block text-xs text-white font-display uppercase">Win Streak</strong><span id="feature-win-streak-preview" class="block text-[9px] leading-4 text-zinc-500 mt-1">Track consecutive wins</span></button>
-        </div>
-        <div id="feature-streak-alert" class="hidden rounded-xl border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.06] px-3 py-2 text-xs text-[#C4FF1D] font-semibold"></div>
-      </section>
-
-      <!-- COMPACT FEATURE CAROUSEL -->
+      <!-- ALL FEATURES IN ONE SMOOTH, HORIZONTAL STRIP -->
       <section id="dashboard-feature-strip" class="space-y-2">
         <div class="flex items-center justify-between px-1">
           <h3 class="font-display text-sm uppercase tracking-wider text-zinc-400">FEATURES</h3>
-          <span class="text-[9px] font-mono text-zinc-600">SWIPE</span>
+          <div class="hidden sm:flex items-center gap-1.5">
+            <button type="button" aria-label="Scroll features left" onclick="document.getElementById('feature-carousel-track').scrollBy({left:-220,behavior:'smooth'})" class="w-7 h-7 rounded-full border border-white/10 bg-[#111317] text-zinc-400 hover:text-[#C4FF1D] hover:border-[#C4FF1D]/40 transition flex items-center justify-center text-sm">‹</button>
+            <button type="button" aria-label="Scroll features right" onclick="document.getElementById('feature-carousel-track').scrollBy({left:220,behavior:'smooth'})" class="w-7 h-7 rounded-full border border-white/10 bg-[#111317] text-zinc-400 hover:text-[#C4FF1D] hover:border-[#C4FF1D]/40 transition flex items-center justify-center text-sm">›</button>
+          </div>
         </div>
-        <div class="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1 -mx-1 px-1" style="scrollbar-width:none;">
+        <div id="feature-carousel-track" class="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1" style="scrollbar-width:none;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;">
+          <button id="feature-card-current-form" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-sky-400/10 flex items-center justify-center text-xl mb-2">📊</span><strong class="block text-xs text-white font-display uppercase">Current Form</strong><span class="block text-[9px] leading-4 text-zinc-500 mt-1">Your last 5 match results</span><div id="feature-form-preview" class="flex gap-1.5 mt-2.5 min-h-6"></div></button>
+          <button id="feature-card-random-challenge" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-amber-400/10 flex items-center justify-center text-xl mb-2">🎲</span><strong class="block text-xs text-white font-display uppercase">Random Challenge</strong><span id="feature-random-preview" class="block text-[9px] leading-4 text-zinc-500 mt-1">Get a challenge for your next match</span></button>
+          <button id="feature-card-goal-difference" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-[#C4FF1D]/10 flex items-center justify-center text-xl mb-2">⚖️</span><strong class="block text-xs text-white font-display uppercase">Goal Difference</strong><span id="feature-goal-diff-preview" class="block text-[9px] leading-4 text-zinc-500 mt-1">Regulation goals only</span></button>
+          <button id="feature-card-win-streak" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-rose-400/10 flex items-center justify-center text-xl mb-2">🔥</span><strong class="block text-xs text-white font-display uppercase">Win Streak</strong><span id="feature-win-streak-preview" class="block text-[9px] leading-4 text-zinc-500 mt-1">Track consecutive wins</span></button>
           <button id="feature-card-progression" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition">
             <span class="w-10 h-10 rounded-lg bg-[#C4FF1D]/10 flex items-center justify-center text-2xl mb-2">📈</span>
             <strong class="block text-xs text-white font-display uppercase">Progression</strong>
             <span class="block text-[9px] leading-4 text-zinc-500 mt-1">Level up, earn XP and unlock badges</span>
-          </button>
-          <button id="feature-card-winstreak" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition">
-            <span class="w-10 h-10 rounded-lg bg-orange-400/10 flex items-center justify-center text-2xl mb-2">🔥</span>
-            <strong class="block text-xs text-white font-display uppercase">Win Streak</strong>
-            <span class="block text-[9px] leading-4 text-zinc-500 mt-1">Track your current and best streak</span>
           </button>
           <button id="feature-card-halloffame" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition">
             <span class="w-10 h-10 rounded-lg bg-amber-300/10 flex items-center justify-center text-2xl mb-2">🏆</span>
@@ -509,6 +499,7 @@
             <span class="block text-[9px] leading-4 text-zinc-500 mt-1">Your records, milestones and honours</span>
           </button>
         </div>
+        <div id="feature-streak-alert" class="hidden rounded-xl border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.06] px-3 py-2 text-xs text-[#C4FF1D] font-semibold"></div>
       </section>
 
       
@@ -866,7 +857,6 @@
     <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-5 shadow-2xl relative max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4"><div><h3 class="font-display text-2xl text-white uppercase">WIN STREAK</h3><p class="text-[10px] text-zinc-500 mt-1">Consecutive wins across your rivalries</p></div><button onclick="closeModal('modal-feature-winstreak')" class="text-zinc-500 hover:text-white p-1">✕</button></div>
       <div class="grid grid-cols-2 gap-3"><div class="rounded-2xl bg-[#090A0D] border border-white/[0.06] p-4"><p class="text-[9px] text-zinc-500 uppercase">Current streak</p><p id="feature-current-streak" class="font-display text-5xl text-[#C4FF1D] mt-1">0</p><p class="text-[9px] text-zinc-500 mt-1">WINS IN A ROW</p></div><div class="rounded-2xl bg-[#090A0D] border border-white/[0.06] p-4"><p class="text-[9px] text-zinc-500 uppercase">Best streak</p><p id="feature-best-streak" class="font-display text-5xl text-white mt-1">0</p><p class="text-[9px] text-zinc-500 mt-1">WINS IN A ROW</p></div></div>
-      <div class="mt-4 rounded-xl bg-[#090A0D] border border-white/[0.06] p-3"><h4 class="font-display text-lg text-white mb-2">RECENT RESULTS</h4><div id="feature-streak-results" class="flex flex-wrap gap-2"></div></div>
     </div>
   </div>
   <div id="modal-feature-halloffame" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -877,7 +867,7 @@
   </div>
 
   <!-- CURRENT FORM MODAL -->
-  <div id="modal-feature-current-form" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"><div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-5 shadow-2xl relative max-h-[88vh] overflow-y-auto"><div class="flex items-center justify-between mb-4"><div><h3 class="font-display text-2xl text-white uppercase">CURRENT FORM</h3><p class="text-[10px] text-zinc-500 mt-1">Your last 10 competitive matches</p></div><button onclick="closeModal('modal-feature-current-form')" class="text-zinc-500 hover:text-white p-1">✕</button></div><div id="feature-current-form-list" class="space-y-2"></div></div></div>
+  <div id="modal-feature-current-form" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"><div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-4 sm:p-5 shadow-2xl relative max-h-[88dvh] overflow-y-auto overscroll-contain"><div class="flex items-center justify-between mb-4"><div><h3 class="font-display text-2xl text-white uppercase">CURRENT FORM</h3><p class="text-[10px] text-zinc-500 mt-1">Last 5 results · Last 10-match trend</p></div><button onclick="closeModal('modal-feature-current-form')" aria-label="Close current form" class="text-zinc-500 hover:text-white p-2">✕</button></div><div class="rounded-2xl bg-[#090A0D] border border-white/[0.06] p-4"><p class="text-[9px] font-mono tracking-wider text-zinc-500 mb-3">LAST 5 RESULTS</p><div id="feature-current-form-list" class="flex items-center gap-2 flex-wrap min-h-10"></div></div><div class="mt-3 rounded-2xl bg-[#090A0D] border border-white/[0.06] p-3 sm:p-4"><div class="flex items-center justify-between mb-2"><h4 class="font-display text-sm text-white uppercase">LAST 10 MATCHES</h4><span class="text-[9px] text-zinc-500">Performance trend</span></div><div id="feature-form-chart" class="w-full overflow-hidden"></div><div class="flex items-center justify-center gap-4 mt-2 text-[9px] text-zinc-500"><span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full bg-[#C4FF1D]"></i>WIN</span><span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full bg-zinc-400"></i>DRAW</span><span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full bg-[#FF3B5C]"></i>LOSS</span></div></div></div></div>
 
   <!-- RANDOM CHALLENGE MODAL -->
   <div id="modal-random-challenge" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"><div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-md w-full p-5 shadow-2xl relative space-y-4"><div class="flex items-center justify-between"><div><h3 class="font-display text-2xl text-white uppercase">RANDOM CHALLENGE</h3><p class="text-[10px] text-zinc-500 mt-1">Complete it in your next match</p></div><button onclick="closeModal('modal-random-challenge')" class="text-zinc-500 hover:text-white p-1">✕</button></div><div class="rounded-2xl border border-amber-400/20 bg-amber-400/[0.06] p-4"><p class="text-[9px] font-mono uppercase tracking-widest text-amber-300">Your challenge</p><h4 id="random-challenge-title" class="font-display text-2xl text-white mt-2">Tap Generate</h4><p id="random-challenge-description" class="text-xs text-zinc-400 mt-1">A new objective will be picked for your next match.</p></div><label class="block text-[10px] font-mono uppercase tracking-widest text-zinc-500">Choose rival</label><select id="random-challenge-rival" class="w-full bg-[#090A0D] border border-white/[0.08] rounded-xl px-3 py-3 text-sm text-white"></select><div class="grid grid-cols-2 gap-2"><button id="btn-generate-random-challenge" type="button" class="rounded-full py-3 bg-white/[0.07] border border-white/[0.08] text-white text-xs font-bold">Generate another</button><button id="btn-start-random-challenge" type="button" class="rounded-full py-3 bg-[#C4FF1D] text-black text-xs font-bold">Start match</button></div><p id="random-challenge-feedback" class="text-[10px] text-zinc-500"></p></div></div>
@@ -1684,36 +1674,58 @@
       let current=0,best=0,run=0;
       results.forEach(item=>{if(item.result==='win'){run++;best=Math.max(best,run);}else run=0;});
       for(let i=results.length-1;i>=0&&results[i].result==='win';i--) current++;
-      return {current,best,recent:results.slice(-8).reverse()};
+      return {current,best};
     }
     function renderFeatureWinStreak() {
       const stats=getWinStreakStats();
       document.getElementById('feature-current-streak').textContent=stats.current;
       document.getElementById('feature-best-streak').textContent=stats.best;
-      const container=document.getElementById('feature-streak-results');
-      container.replaceChildren();
-      if(!stats.recent.length){const empty=document.createElement('p');empty.className='text-xs text-zinc-500';empty.textContent='No matches recorded yet.';container.appendChild(empty);return;}
-      stats.recent.forEach(item=>{
-        const pill=document.createElement('span');
-        pill.className='rounded-lg px-3 py-2 text-[10px] font-bold '+(item.result==='win'?'bg-[#C4FF1D]/10 text-[#C4FF1D]':item.result==='loss'?'bg-rose-500/10 text-rose-400':'bg-white/[0.07] text-zinc-300');
-        pill.textContent=item.result==='win'?'WIN':item.result==='loss'?'LOSS':'DRAW';
-        container.appendChild(pill);
-      });
     }
     async function renderFeatureHallOfFame() {
       const container=document.getElementById('feature-hof-leaders');if(!container)return;
       container.innerHTML='<p class="text-xs text-zinc-500">Loading app-wide records…</p>';
       try {
-        const snap=await getDocs(getCol('players')),players=[];
-        snap.forEach(d=>{const p=d.data()||{},v=p.publicSummary||{},matches=Number(v.totalMatches||0);if(matches>0)players.push({name:p.displayName||p.username||'Player',handle:p.username?'@'+p.username:'',matches,wins:Number(v.wins||0),draws:Number(v.draws||0),goalsFor:Number(v.goalsFor||0),goalsAgainst:Number(v.goalsAgainst||0)});});
+        const [playersSnap,rivalriesSnap,matchesSnap]=await Promise.all([
+          getDocs(getCol('players')),getDocs(getCol('rivalries')),getDocs(getCol('rivalry_matches'))
+        ]);
+        const players=[],playerById=new Map();
+        playersSnap.forEach(d=>{
+          const p=d.data()||{},v=p.publicSummary||{},matches=Number(v.totalMatches||0);
+          if(matches>0){const player={id:d.id,name:p.displayName||p.username||'Player',handle:p.username?'@'+p.username:'',matches,wins:Number(v.wins||0),draws:Number(v.draws||0),goalsFor:Number(v.goalsFor||0),goalsAgainst:Number(v.goalsAgainst||0),maxWinStreak:0};players.push(player);playerById.set(d.id,player);}
+        });
+        // Calculate each account's longest consecutive-win run from the shared match log.
+        const rivalryById=new Map();
+        rivalriesSnap.forEach(d=>{const r=d.data()||{};rivalryById.set(r.id||d.id,r);});
+        const resultsByPlayer=new Map();
+        matchesSnap.forEach(d=>{
+          const m=d.data()||{},r=rivalryById.get(m.rivalryId);if(!r) return;
+          const participants=r.mode==='local'?[r.ownerId||r.playerAId]:[r.playerAId,r.playerBId];
+          const goalsA=Number(m.goalsA||0),goalsB=Number(m.goalsB||0),pkA=Number(m.pkA||0),pkB=Number(m.pkB||0);
+          let resultA=goalsA>goalsB?'win':goalsA<goalsB?'loss':'draw';
+          if(goalsA===goalsB&&m.isPenalties) resultA=pkA>pkB?'win':pkA<pkB?'loss':'draw';
+          const sortAt=new Date(m.createdAt||m.date||0).getTime();
+          participants.forEach((id,index)=>{
+            if(!id||!playerById.has(id)) return;
+            const result=index===0?resultA:(resultA==='win'?'loss':resultA==='loss'?'win':'draw');
+            if(!resultsByPlayer.has(id))resultsByPlayer.set(id,[]);
+            resultsByPlayer.get(id).push({result,sortAt});
+          });
+        });
+        resultsByPlayer.forEach((items,id)=>{
+          items.sort((a,b)=>a.sortAt-b.sortAt);
+          let run=0,best=0;
+          items.forEach(item=>{if(item.result==='win'){run++;best=Math.max(best,run);}else run=0;});
+          const player=playerById.get(id);if(player)player.maxWinStreak=best;
+        });
         const records=[
           {title:'MOST WINS',icon:'🏆',min:1,score:p=>p.wins,value:p=>p.wins+' wins',mode:'max'},
           {title:'MOST GOALS SCORED',icon:'⚽',min:1,score:p=>p.goalsFor,value:p=>p.goalsFor+' goals',mode:'max'},
+          {title:'HIGHEST GOAL DIFFERENCE',icon:'⚖️',min:1,score:p=>p.goalsFor-p.goalsAgainst,value:p=>(p.goalsFor-p.goalsAgainst>0?'+':'')+(p.goalsFor-p.goalsAgainst)+' goal difference',mode:'max'},
+          {title:'LONGEST WIN STREAK',icon:'🔥',min:1,score:p=>p.maxWinStreak,value:p=>p.maxWinStreak+' wins in a row',mode:'max'},
           {title:'FEWEST GOALS CONCEDED PER MATCH',icon:'🧤',min:5,score:p=>p.goalsAgainst/p.matches,value:p=>(p.goalsAgainst/p.matches).toFixed(2)+' conceded / match',mode:'min'},
           {title:'HIGHEST SCORING AVERAGE',icon:'🎯',min:5,score:p=>p.goalsFor/p.matches,value:p=>(p.goalsFor/p.matches).toFixed(2)+' goals / match',mode:'max'},
           {title:'BEST WIN RATE',icon:'📈',min:10,score:p=>p.wins/p.matches,value:p=>(p.wins/p.matches*100).toFixed(1)+'% · '+p.wins+'/'+p.matches+' wins',mode:'max'},
           {title:'MOST MATCHES PLAYED',icon:'🎮',min:1,score:p=>p.matches,value:p=>p.matches+' matches',mode:'max'},
-          {title:'MOST DRAWS',icon:'🤝',min:1,score:p=>p.draws,value:p=>p.draws+' draws',mode:'max'}
         ];
         container.replaceChildren();
         records.forEach(rec=>{const eligible=players.filter(p=>p.matches>=rec.min),card=document.createElement('div');card.className='rounded-xl border border-white/[0.07] bg-[#090A0D] p-3';const heading=document.createElement('p');heading.className='text-[9px] font-mono uppercase tracking-wider text-zinc-500';heading.textContent=rec.icon+'  '+rec.title;card.appendChild(heading);
@@ -1725,12 +1737,40 @@
       }catch(err){console.error('Hall of Fame load failed',err);container.innerHTML='<p class="text-xs text-amber-400">App-wide records could not load. Check your connection and try again.</p>';}
     }
     function renderFeatureCurrentForm(){
-      const results=getMyFeatureMatchResults().slice(-10).reverse(),preview=document.getElementById('feature-form-preview'),list=document.getElementById('feature-current-form-list');
-      if(preview)preview.replaceChildren();if(list)list.replaceChildren();
-      if(!results.length){if(preview){const e=document.createElement('span');e.className='text-[9px] text-zinc-600';e.textContent='No matches yet';preview.appendChild(e);}if(list){const e=document.createElement('p');e.className='text-xs text-zinc-500';e.textContent='Log your first match to build your form.';list.appendChild(e);}return;}
-      results.forEach(({match,result})=>{const color=result==='win'?'#C4FF1D':result==='loss'?'#FF3B5C':'#A1A1AA';if(preview){const pill=document.createElement('span');pill.className='w-5 h-5 rounded-md flex items-center justify-center text-[9px] font-bold';pill.style.background=color+'20';pill.style.color=color;pill.textContent=result==='win'?'W':result==='loss'?'L':'D';preview.appendChild(pill);}
-        if(list){const row=document.createElement('div');row.className='flex items-center justify-between gap-3 rounded-xl bg-[#090A0D] border border-white/[0.06] px-3 py-2.5';const rival=myRivalries.find(r=>r.id===match.rivalryId),left=document.createElement('div');left.className='min-w-0';const name=document.createElement('p');name.className='text-xs font-bold text-white truncate';name.textContent=getOpponentInfo(rival).name;const date=document.createElement('p');date.className='text-[9px] text-zinc-500 mt-0.5';date.textContent=formatMatchDate(match.date);left.append(name,date);const isA=rival?.mode==='local'||rival?.playerAId===currentAccount?.accountId,score=document.createElement('strong');score.className='font-display text-xl text-white tabular-nums';score.textContent=(isA?match.goalsA:match.goalsB)+' – '+(isA?match.goalsB:match.goalsA);const badge=document.createElement('span');badge.className='w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-bold';badge.style.background=color+'20';badge.style.color=color;badge.textContent=result==='win'?'W':result==='loss'?'L':'D';const right=document.createElement('div');right.className='flex items-center gap-2 shrink-0';right.append(score,badge);row.append(left,right);list.appendChild(row);}
+      const allResults=getMyFeatureMatchResults(),recent=allResults.slice(-5),chartResults=allResults.slice(-10);
+      const preview=document.getElementById('feature-form-preview'),list=document.getElementById('feature-current-form-list'),chart=document.getElementById('feature-form-chart');
+      if(preview)preview.replaceChildren();if(list)list.replaceChildren();if(chart)chart.replaceChildren();
+      const colors={win:'#C4FF1D',draw:'#A1A1AA',loss:'#FF3B5C'},letters={win:'W',draw:'D',loss:'L'};
+      if(!allResults.length){
+        if(preview){const e=document.createElement('span');e.className='text-[9px] text-zinc-600';e.textContent='No matches yet';preview.appendChild(e);}
+        if(list){const e=document.createElement('p');e.className='text-xs text-zinc-500';e.textContent='Log your first match to build your form.';list.appendChild(e);}
+        if(chart){const e=document.createElement('p');e.className='text-xs text-zinc-600 text-center py-8';e.textContent='Your performance graph will appear here.';chart.appendChild(e);}
+        return;
+      }
+      recent.forEach(({result})=>{
+        const letter=letters[result]||'D',color=colors[result]||colors.draw;
+        if(preview){const pill=document.createElement('span');pill.className='w-5 h-5 rounded-md flex items-center justify-center text-[9px] font-bold shrink-0';pill.style.background=color+'20';pill.style.color=color;pill.textContent=letter;preview.appendChild(pill);}
+        if(list){const pill=document.createElement('span');pill.className='w-10 h-10 rounded-xl flex items-center justify-center text-sm font-display font-bold shrink-0';pill.style.background=color+'18';pill.style.border='1px solid '+color+'55';pill.style.color=color;pill.textContent=letter;list.appendChild(pill);}
       });
+      if(chart){
+        const width=320,height=112,left=12,right=308,top=16,bottom=82,step=chartResults.length>1?(right-left)/(chartResults.length-1):0;
+        const values=chartResults.map(item=>item.result==='win'?3:item.result==='draw'?2:0);
+        const smoothed=values.map((value,i)=>{
+          const window=values.slice(Math.max(0,i-2),i+1);
+          return window.reduce((sum,n)=>sum+n,0)/window.length;
+        });
+        const points=smoothed.map((value,i)=>({x:left+i*step,y:bottom-(value/3)*(bottom-top),color:colors[chartResults[i].result]||colors.draw}));
+        let path='';
+        points.forEach((p,i)=>{
+          if(i===0){path='M '+p.x+' '+p.y;return;}
+          const prev=points[i-1],before=points[Math.max(0,i-2)],after=points[Math.min(points.length-1,i+1)];
+          const c1x=prev.x+(p.x-before.x)/6,c1y=prev.y+(p.y-before.y)/6;
+          const c2x=p.x-(after.x-prev.x)/6,c2y=p.y-(after.y-prev.y)/6;
+          path+=' C '+c1x+' '+c1y+', '+c2x+' '+c2y+', '+p.x+' '+p.y;
+        });
+        const dots=points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="3.2" fill="'+p.color+'" stroke="#090A0D" stroke-width="1.8"/>').join('');
+        chart.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Smoothed last ten match trend" class="w-full h-auto" preserveAspectRatio="xMidYMid meet"><line x1="'+left+'" y1="'+top+'" x2="'+right+'" y2="'+top+'" stroke="white" stroke-opacity=".055"/><line x1="'+left+'" y1="'+((top+bottom)/2)+'" x2="'+right+'" y2="'+((top+bottom)/2)+'" stroke="white" stroke-opacity=".045"/><line x1="'+left+'" y1="'+bottom+'" x2="'+right+'" y2="'+bottom+'" stroke="white" stroke-opacity=".055"/><path d="'+path+'" fill="none" stroke="#C4FF1D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".9" vector-effect="non-scaling-stroke"/>'+dots+'<g fill="#71717A" font-size="8" font-family="monospace"><text x="1" y="'+(top+3)+'">GOOD</text><text x="1" y="'+(bottom+3)+'">LOW</text><text x="'+left+'" y="104">OLD</text><text x="'+right+'" y="104" text-anchor="end">LATEST</text></g></svg>';
+      }
     }
     function renderGoalDifference(){
       const stats=getProgressionStats(),diff=stats.goals-stats.goalsAgainst,m=stats.matches||0,signed=(diff>0?'+':'')+diff,val=document.getElementById('feature-goal-difference-value');
@@ -2913,9 +2953,6 @@
     document.getElementById('feature-card-progression')?.addEventListener('click', () => {
       renderProgression(); openModal('modal-feature-progression');
     });
-    document.getElementById('feature-card-winstreak')?.addEventListener('click', () => {
-      renderFeatureWinStreak(); openModal('modal-feature-winstreak');
-    });
     document.getElementById('feature-card-halloffame')?.addEventListener('click', () => {
       renderFeatureHallOfFame(); openModal('modal-feature-halloffame');
     });
@@ -2929,7 +2966,6 @@
       closeModal('modal-random-challenge');openRivalPage(rival);document.getElementById('btn-log-match-trigger')?.click();
     });
     document.getElementById('feature-card-goal-difference')?.addEventListener('click',()=>{renderGoalDifference();openModal('modal-goal-difference');});
-    document.getElementById('feature-card-win-streak')?.addEventListener('click',()=>{renderFeatureWinStreak();openModal('modal-feature-winstreak');});
 
     document.getElementById('profile-avatar-file')?.addEventListener('change', (e) => {
       const file = e.target.files[0];
