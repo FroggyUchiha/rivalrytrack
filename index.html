@@ -912,6 +912,8 @@
     let allMatchesCache = [];
     let incomingInvites = [];
     let pendingSyncRivalryId = null;
+    let isSavingMatch = false;
+    let isConfirmActionRunning = false;
 
     let unsubRivalries = null;
     let unsubInvites = null;
@@ -977,7 +979,17 @@
       reader.readAsDataURL(file);
     }
 
-    window.openModal = (id) => document.getElementById(id)?.classList.remove('hidden');
+    window.openModal = (id) => {
+      document.getElementById(id)?.classList.remove('hidden');
+      if (id === 'modal-log-match') {
+        isSavingMatch = false;
+        const saveButton = document.getElementById('btn-save-match');
+        if (saveButton) {
+          saveButton.disabled = false;
+          saveButton.textContent = 'Save Match Result';
+        }
+      }
+    };
     window.closeModal = (id) => document.getElementById(id)?.classList.add('hidden');
 
     function showAlert(msg, isError = true) {
@@ -1951,9 +1963,14 @@
           confirmAction(
             "Delete Match Result?",
             `Delete score entry (${mGoalsMe}–${mGoalsThem}) from match history? Both records will update live.`,
-            async () => {
-              await deleteDoc(getDocRef('rivalry_matches', m.id));
+            () => {
+              // Delete is reflected locally immediately; server acknowledgement can wait until online.
+              const deletePromise = deleteDoc(getDocRef('rivalry_matches', m.id));
               closeModal('modal-confirm');
+              deletePromise.catch(err => {
+                console.error("Match delete sync failed", err);
+                if (navigator.onLine) alert("Could not delete match: " + err.message);
+              });
             }
           );
         });
@@ -2065,9 +2082,9 @@
       pkSteppersBox.classList.toggle('hidden', !e.target.checked);
     });
 
-    document.getElementById('form-log-match')?.addEventListener('submit', async (e) => {
+    document.getElementById('form-log-match')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!activeRivalry || !currentAccount) return;
+      if (!activeRivalry || !currentAccount || isSavingMatch) return;
 
       const isPk = document.getElementById('toggle-pk').checked;
       if (isPk && logMyPk === logTheirPk) {
@@ -2092,10 +2109,28 @@
         createdAt: new Date().toISOString()
       };
 
+      const saveButton = document.getElementById('btn-save-match');
+      isSavingMatch = true;
+      if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.textContent = 'Saving locally…';
+      }
+
       try {
-        await setDoc(getDocRef('rivalry_matches', matchId), matchDoc);
+        // Firestore applies this write to its local cache immediately. Do not wait
+        // for the server acknowledgement: it may remain pending for the whole offline session.
+        const writePromise = setDoc(getDocRef('rivalry_matches', matchId), matchDoc);
         closeModal('modal-log-match');
+        writePromise.catch(err => {
+          console.error("Save match sync failed", err);
+          if (navigator.onLine) alert("Match could not sync: " + err.message);
+        });
       } catch (err) {
+        isSavingMatch = false;
+        if (saveButton) {
+          saveButton.disabled = false;
+          saveButton.textContent = 'Save Match Result';
+        }
         console.error("Save match error", err);
         alert("Failed to save match: " + err.message);
       }
@@ -2111,18 +2146,23 @@
         msg = `WARNING: Removing a synced rivalry removes it for BOTH people and deletes all shared matches!`;
       }
 
-      confirmAction("Remove Rivalry?", msg, async () => {
+      confirmAction("Remove Rivalry?", msg, () => {
         try {
           const targetId = activeRivalry.id;
-          await deleteDoc(getDocRef('rivalries', targetId));
           const toDelete = allMatchesCache.filter(m => m.rivalryId === targetId);
-          for (const m of toDelete) {
-            await deleteDoc(getDocRef('rivalry_matches', m.id));
-          }
+          // Queue all deletes locally without waiting for network acknowledgement.
+          const writes = [
+            deleteDoc(getDocRef('rivalries', targetId)),
+            ...toDelete.map(m => deleteDoc(getDocRef('rivalry_matches', m.id)))
+          ];
           if (unsubMatches) unsubMatches();
           activeRivalry = null;
           closeModal('modal-confirm');
           showView('view-dashboard');
+          Promise.all(writes).catch(err => {
+            console.error("Remove rivalry sync failed", err);
+            if (navigator.onLine) alert("Rivalry removal could not sync: " + err.message);
+          });
         } catch (err) {
           console.error("Remove rivalry error", err);
           alert("Failed to remove rivalry: " + err.message);
@@ -2715,10 +2755,26 @@
 
     document.getElementById('btn-confirm-cancel')?.addEventListener('click', () => closeModal('modal-confirm'));
     document.getElementById('btn-confirm-ok')?.addEventListener('click', async () => {
-      if (pendingConfirmAction) {
-        const action = pendingConfirmAction;
-        pendingConfirmAction = null;
+      if (!pendingConfirmAction || isConfirmActionRunning) return;
+      const action = pendingConfirmAction;
+      pendingConfirmAction = null;
+      isConfirmActionRunning = true;
+      const button = document.getElementById('btn-confirm-ok');
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'Working…';
+      }
+      try {
         await action();
+      } catch (err) {
+        console.error("Confirmation action failed", err);
+        alert("Action failed: " + err.message);
+      } finally {
+        isConfirmActionRunning = false;
+        if (button) {
+          button.disabled = false;
+          button.textContent = 'Confirm';
+        }
       }
     });
 
