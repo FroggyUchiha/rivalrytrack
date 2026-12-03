@@ -453,8 +453,8 @@
       </div>
 
       <!-- PENALTIES NOTE LINE -->
-      <p id="h2h-pk-note" class="text-center text-xs text-zinc-500">
-        0 matches settled on penalties (P.K) — the shootout decides the win, never the goal counters.
+      <p id="h2h-pk-note" class="text-center text-sm font-medium text-zinc-400">
+        0 matches were settled on penalties (P.K).
       </p>
 
       <!-- RIVAL PROFILE STRIP -->
@@ -1995,7 +1995,7 @@
 
       const pkWord = pkCount === 1 ? '1 match was' : `${pkCount} matches were`;
       document.getElementById('h2h-pk-note').textContent =
-        `${pkWord} settled on penalties (P.K) — the shootout decides the win, never the goal counters.`;
+        `${pkWord} settled on penalties (P.K).`;
 
       const statusText = document.getElementById('h2h-status-text');
       const diff = Math.abs(myWins - theirWins);
