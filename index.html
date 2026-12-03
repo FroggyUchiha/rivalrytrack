@@ -413,33 +413,6 @@
       </div>
 
       
-      <!-- PLAYER PROGRESSION HUB -->
-      <section id="progress-hub" class="space-y-4">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div class="bg-[#111317] border border-white/[0.07] rounded-xl p-3"><p class="text-[10px] text-zinc-500 font-mono uppercase">COINS</p><p id="progress-coins" class="font-display text-3xl text-[#C4FF1D] tabular-nums">0</p></div>
-          <div class="bg-[#111317] border border-white/[0.07] rounded-xl p-3"><p class="text-[10px] text-zinc-500 font-mono uppercase">LEVEL</p><p id="progress-level" class="font-display text-3xl text-white tabular-nums">1</p></div>
-          <div class="bg-[#111317] border border-white/[0.07] rounded-xl p-3"><p class="text-[10px] text-zinc-500 font-mono uppercase">TOTAL XP</p><p id="progress-xp" class="font-display text-3xl text-white tabular-nums">0</p></div>
-          <div class="bg-[#111317] border border-white/[0.07] rounded-xl p-3"><p class="text-[10px] text-zinc-500 font-mono uppercase">BADGES</p><p id="progress-badges" class="font-display text-3xl text-white tabular-nums">0</p></div>
-        </div>
-        <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-3"><div><p class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">FAVOURITE PLAYER</p><p id="favourite-player-display" class="font-bold text-white mt-1">Not selected</p></div><span class="text-2xl">⚽</span></div>
-          <div class="flex gap-2"><input id="favourite-player-input" maxlength="40" placeholder="Search / enter a player's name" class="min-w-0 flex-1 bg-[#090A0D] border border-white/[0.08] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#C4FF1D]"><button id="btn-save-favourite-player" type="button" class="px-4 py-2 bg-[#C4FF1D] text-black text-xs font-bold rounded-full">SAVE</button></div>
-          <p class="text-[10px] text-zinc-500">Your chosen player appears on your progression card.</p>
-        </div>
-        <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between"><h3 class="font-display text-xl uppercase">CHALLENGES</h3><span class="text-[10px] font-mono text-zinc-500">DAILY + WEEKLY</span></div>
-          <div id="progress-challenges" class="grid sm:grid-cols-2 gap-2"><p class="text-xs text-zinc-500">Loading challenges…</p></div>
-        </div>
-        <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between"><h3 class="font-display text-xl uppercase">ACHIEVEMENTS</h3><span id="achievements-count" class="text-[10px] font-mono text-zinc-500">0 / 8</span></div>
-          <div id="progress-achievements" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-        </div>
-        <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between"><h3 class="font-display text-xl uppercase">COIN SHOP</h3><span class="text-xs font-mono text-[#C4FF1D]"><span id="shop-coins">0</span> COINS</span></div>
-          <div id="progress-shop" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-        </div>
-      </section>
-
       <!-- ALL-TIME RECORD HERO CARD -->
       <div class="hero-glow-home border border-white/[0.07] rounded-2xl p-6 sm:p-7 relative overflow-hidden">
         <div class="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-zinc-500 mb-4">
@@ -797,7 +770,7 @@
 
   <!-- MODAL 3: USER PROFILE & SETTINGS / ACCOUNT DELETION -->
   <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-md w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 class="font-display text-2xl text-white uppercase tracking-wide">PLAYER PROFILE</h3>
         <button onclick="closeModal('modal-profile')" class="text-zinc-500 hover:text-white p-1">
@@ -837,6 +810,36 @@
           Save Changes
         </button>
       </form>
+
+      <!-- PLAYER PROGRESSION: inside the player's own profile -->
+      <section id="progress-hub" class="mt-6 pt-5 border-t border-white/[0.07] space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div><h4 class="font-display text-xl uppercase tracking-wide">PLAYER PROGRESSION</h4><p class="text-[10px] text-zinc-500 mt-0.5">Your rewards, challenges and collection</p></div>
+          <span class="text-xl">🏆</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="bg-[#090A0D] border border-white/[0.07] rounded-xl p-3"><p class="text-[9px] text-zinc-500 font-mono uppercase">COINS</p><p id="progress-coins" class="font-display text-2xl text-[#C4FF1D] tabular-nums">0</p></div>
+          <div class="bg-[#090A0D] border border-white/[0.07] rounded-xl p-3"><p class="text-[9px] text-zinc-500 font-mono uppercase">LEVEL</p><p id="progress-level" class="font-display text-2xl text-white tabular-nums">1</p></div>
+          <div class="bg-[#090A0D] border border-white/[0.07] rounded-xl p-3"><p class="text-[9px] text-zinc-500 font-mono uppercase">TOTAL XP</p><p id="progress-xp" class="font-display text-2xl text-white tabular-nums">0</p></div>
+          <div class="bg-[#090A0D] border border-white/[0.07] rounded-xl p-3"><p class="text-[9px] text-zinc-500 font-mono uppercase">BADGES</p><p id="progress-badges" class="font-display text-2xl text-white tabular-nums">0</p></div>
+        </div>
+        <div class="bg-[#090A0D] border border-white/[0.07] rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-3"><div><p class="text-[9px] font-mono uppercase tracking-widest text-zinc-500">FAVOURITE PLAYER</p><p id="favourite-player-display" class="font-bold text-white mt-1">Not selected</p></div><span class="text-xl">⚽</span></div>
+          <div class="flex gap-2"><input id="favourite-player-input" maxlength="40" placeholder="Enter your favourite player's name" class="min-w-0 flex-1 bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#C4FF1D]"><button id="btn-save-favourite-player" type="button" class="px-4 py-2 bg-[#C4FF1D] text-black text-xs font-bold rounded-full">SAVE</button></div>
+        </div>
+        <details class="bg-[#090A0D] border border-white/[0.07] rounded-xl p-3">
+          <summary class="cursor-pointer flex items-center justify-between text-xs font-bold"><span>DAILY & WEEKLY CHALLENGES</span><span class="text-zinc-500">＋</span></summary>
+          <div id="progress-challenges" class="grid sm:grid-cols-2 gap-2 mt-3"><p class="text-xs text-zinc-500">Loading challenges…</p></div>
+        </details>
+        <details class="bg-[#090A0D] border border-white/[0.07] rounded-xl p-3">
+          <summary class="cursor-pointer flex items-center justify-between text-xs font-bold"><span>ACHIEVEMENTS</span><span id="achievements-count" class="text-[10px] font-mono text-zinc-500">0 / 8</span></summary>
+          <div id="progress-achievements" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3"></div>
+        </details>
+        <details class="bg-[#090A0D] border border-white/[0.07] rounded-xl p-3">
+          <summary class="cursor-pointer flex items-center justify-between text-xs font-bold"><span>COIN SHOP & COLLECTION</span><span class="text-xs font-mono text-[#C4FF1D]"><span id="shop-coins">0</span> COINS</span></summary>
+          <div id="progress-shop" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3"></div>
+        </details>
+      </section>
 
       <!-- ACCOUNT DELETION DANGER ZONE -->
       <div class="mt-8 pt-6 border-t border-[#FF3B5C]/20">
@@ -883,6 +886,20 @@
           <span id="view-player-losses" class="font-display text-3xl text-[#FF3B5C] tabular-nums">0</span>
         </div>
       </div>
+
+      <section id="view-player-progression" class="bg-[#090A0D] p-3 rounded-2xl border border-white/[0.06] space-y-3">
+        <div class="flex items-center justify-between"><h4 class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">PLAYER PROGRESSION</h4><span class="text-[10px] text-[#C4FF1D]">🏆</span></div>
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <div><p class="text-[9px] text-zinc-500">LEVEL</p><p id="view-player-level" class="font-display text-xl">1</p></div>
+          <div><p class="text-[9px] text-zinc-500">COINS</p><p id="view-player-coins" class="font-display text-xl text-[#C4FF1D]">0</p></div>
+          <div><p class="text-[9px] text-zinc-500">XP</p><p id="view-player-xp" class="font-display text-xl">0</p></div>
+          <div><p class="text-[9px] text-zinc-500">BADGES</p><p id="view-player-badges" class="font-display text-xl">0</p></div>
+        </div>
+        <p class="text-[11px] text-zinc-500">Favourite Player <strong id="view-player-favourite" class="text-white ml-1">Not selected</strong></p>
+        <div id="view-player-achievements" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex items-center justify-between text-[10px] text-zinc-500 border-t border-white/[0.06] pt-2"><span>Challenges completed</span><strong id="view-player-challenges" class="text-white">0</strong></div>
+        <div id="view-player-cosmetics" class="flex flex-wrap gap-1.5"></div>
+      </section>
 
       <div class="bg-[#090A0D] p-4 rounded-2xl border border-white/[0.06] text-xs space-y-2">
         <p class="text-zinc-500 flex justify-between">
@@ -1536,6 +1553,25 @@
         {id:'weekly_wins',period:week,label:'Win 3 matches this week',progress:weekWins,target:3,reward:125,kind:'weekly'}
       ];
     }
+    function renderPublicPlayerProgression(player) {
+      const xp=Number(player.xp||0);
+      const earned=Array.isArray(player.achievements)?player.achievements:[];
+      document.getElementById('view-player-level').textContent=progressionLevel(xp);
+      document.getElementById('view-player-coins').textContent=Number(player.coins||0).toLocaleString();
+      document.getElementById('view-player-xp').textContent=xp.toLocaleString();
+      document.getElementById('view-player-badges').textContent=earned.length;
+      document.getElementById('view-player-favourite').textContent=player.favouritePlayer||'Not selected';
+      document.getElementById('view-player-challenges').textContent=Object.keys(player.challengeClaims||{}).length;
+      document.getElementById('view-player-achievements').innerHTML=earned.length
+        ? lifetimeAchievements.filter(a=>earned.includes(a.id)).map(a=>'<span class="rounded-full border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.07] px-2 py-1 text-[9px] text-[#C4FF1D]">'+a.icon+' '+a.title+'</span>').join('')
+        : '<span class="text-[10px] text-zinc-600">No achievements unlocked yet</span>';
+      const equipped=player.equippedCosmetics||{};
+      const cosmetics=progressionShopItems.filter(item=>equipped[item.type]===item.id);
+      document.getElementById('view-player-cosmetics').innerHTML=cosmetics.length
+        ? cosmetics.map(item=>'<span class="rounded-full bg-white/[0.05] border border-white/[0.07] px-2 py-1 text-[9px] text-zinc-300">'+item.icon+' '+item.name+'</span>').join('')
+        : '<span class="text-[10px] text-zinc-600">No cosmetics equipped</span>';
+    }
+
     function renderProgression() {
       if (!currentPlayer) return;
       const coins=Number(currentPlayer.coins||0), xp=Number(currentPlayer.xp||0), level=progressionLevel(xp);
@@ -2138,6 +2174,7 @@
         document.getElementById('view-player-name').textContent = p.displayName || p.username;
         document.getElementById('view-player-handle').textContent = '@' + p.username;
         document.getElementById('view-player-team').textContent = p.favoriteTeam || 'FC 27';
+        renderPublicPlayerProgression(p);
         document.getElementById('view-player-wins').textContent = sum.wins || 0;
         document.getElementById('view-player-draws').textContent = sum.draws || 0;
         document.getElementById('view-player-losses').textContent = sum.losses || 0;
