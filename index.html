@@ -962,7 +962,7 @@
           <div><p class="text-[9px] text-zinc-500">XP</p><p id="view-player-xp" class="font-display text-xl">0</p></div>
           <div><p class="text-[9px] text-zinc-500">BADGES</p><p id="view-player-badges" class="font-display text-xl">0</p></div>
         </div>
-        <div class="flex items-center gap-2"><img id="view-player-favourite-image" class="w-9 h-9 rounded-full object-cover bg-white/[0.06]" alt="Favourite player photo" src="https://placehold.co/72x72/181A20/C4FF1D?text=⚽"><p class="text-[11px] text-zinc-500">Favourite Player <strong id="view-player-favourite" class="text-white ml-1">Not selected</strong></p></div>
+        <div class="flex items-center gap-2"><span class="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center text-lg">⚽</span><p class="text-[11px] text-zinc-500">Favourite Player <strong id="view-player-favourite" class="text-white ml-1">Not selected</strong></p></div>
         <div id="view-player-achievements" class="flex flex-wrap gap-1.5"></div>
         <div class="flex items-center justify-between text-[10px] text-zinc-500 border-t border-white/[0.06] pt-2"><span>Challenges completed</span><strong id="view-player-challenges" class="text-white">0</strong></div>
         <div id="view-player-cosmetics" class="flex flex-wrap gap-1.5"></div>
@@ -1630,7 +1630,6 @@
       document.getElementById('view-player-xp').textContent=xp.toLocaleString();
       document.getElementById('view-player-badges').textContent=earned.length;
       document.getElementById('view-player-favourite').textContent=player.favouritePlayer||'Not selected';
-      document.getElementById('view-player-favourite-image').src=player.favouritePlayerImage||'https://placehold.co/72x72/181A20/C4FF1D?text=⚽';
       document.getElementById('view-player-challenges').textContent=Object.keys(player.challengeClaims||{}).length;
       document.getElementById('view-player-achievements').innerHTML=earned.length
         ? lifetimeAchievements.filter(a=>earned.includes(a.id)).map(a=>'<span class="rounded-full border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.07] px-2 py-1 text-[9px] text-[#C4FF1D]">'+a.icon+' '+a.title+'</span>').join('')
