@@ -7,6 +7,7 @@
   <link rel="icon" type="image/jpeg" href="/rivalry-logo.jpg?v=4">
   <link rel="shortcut icon" type="image/jpeg" href="/rivalry-logo.jpg?v=4">
   <link rel="apple-touch-icon" href="/rivalry-logo.jpg?v=4">
+  <link rel="manifest" href="/manifest.webmanifest">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -116,6 +117,7 @@
 
       <!-- Right User Controls -->
       <div class="flex items-center gap-2.5">
+        <span id="sync-status" role="status" aria-live="polite" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-mono text-zinc-400"><span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span><span id="sync-status-text">CONNECTING</span></span>
         <button id="btn-open-profile" class="flex items-center gap-2.5 py-1 pl-2 pr-1 rounded-full hover:bg-white/[0.04] transition">
           <span id="nav-user-handle" class="text-xs font-semibold text-zinc-400 hidden sm:inline">@username</span>
           <img id="nav-user-avatar" src="" class="w-9 h-9 rounded-full object-cover bg-zinc-900 border-2 border-[#C4FF1D]" alt="Avatar">
@@ -863,10 +865,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { 
-      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, 
-      collection, onSnapshot, getDocs 
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // 1. FIREBASE INITIALIZATION
     const firebaseConfig = {
@@ -881,7 +880,10 @@
     const appId = 'rivalry-track-fc27';
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app);
+    // Persistent IndexedDB cache: Firestore serves cached reads and queues writes while offline.
+    const db = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    });
 
     const getCol = (colName) => collection(db, 'artifacts', appId, 'public', 'data', colName);
     const getDocRef = (colName, docId) => doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
@@ -995,17 +997,16 @@
     }
 
     async function initAuth() {
+      const savedAccountId = localStorage.getItem('rivalry_account_id') || sessionStorage.getItem('rivalry_account_id');
       try {
-        await ensureAuth();
-        const savedAccountId = localStorage.getItem('rivalry_account_id') || sessionStorage.getItem('rivalry_account_id');
-        if (savedAccountId) {
-          await restoreSession(savedAccountId);
-        } else {
-          showView('view-auth');
-        }
+        if (navigator.onLine && !auth.currentUser) await ensureAuth();
+        if (savedAccountId) await restoreSession(savedAccountId);
+        else showView('view-auth');
       } catch (err) {
         console.error("Auth init error:", err);
-        showAlert("Connection error: make sure Anonymous Auth & Firestore Rules are enabled in Firebase.");
+        showAlert(navigator.onLine
+          ? "Connection error: make sure Anonymous Auth & Firestore Rules are enabled in Firebase."
+          : "You are offline. Sign in once while online, then this device can reopen your saved session offline.");
         showView('view-auth');
       }
     }
@@ -1117,6 +1118,10 @@
       }
 
       try {
+        if (!navigator.onLine) {
+          showAlert("Account sign-in and registration need an internet connection. Previously signed-in sessions reopen automatically offline.");
+          return;
+        }
         await ensureAuth();
         const passHash = await hashString(password);
 
@@ -1216,6 +1221,7 @@
         await loadPlayerAndEnter(accountId);
       } catch (err) {
         console.error("Restore session failed", err);
+        if (!navigator.onLine) showAlert("Your saved session could not be read from this device yet. Connect once to load and cache your account data.");
         showView('view-auth');
       }
     }
@@ -2718,6 +2724,29 @@
       if (unsubMatches) unsubMatches();
       showView('view-auth');
     });
+
+    const syncStatusEl = document.getElementById('sync-status');
+    const syncStatusText = document.getElementById('sync-status-text');
+    const syncStatusDot = document.getElementById('sync-status-dot');
+    function setSyncStatus(mode) {
+      if (!syncStatusEl) return;
+      syncStatusEl.classList.remove('hidden');
+      const states = {
+        online: { label: 'ONLINE', dot: 'bg-[#C4FF1D]', text: 'text-[#C4FF1D]' },
+        offline: { label: 'OFFLINE · SAVED DATA', dot: 'bg-amber-400', text: 'text-amber-400' },
+        syncing: { label: 'SYNCING…', dot: 'bg-sky-400', text: 'text-sky-400' }
+      };
+      const state = states[mode] || states.online;
+      syncStatusText.textContent = state.label;
+      syncStatusText.className = state.text;
+      syncStatusDot.className = `w-1.5 h-1.5 rounded-full ${state.dot}`;
+    }
+    window.addEventListener('offline', () => setSyncStatus('offline'));
+    window.addEventListener('online', () => setSyncStatus('syncing'));
+    setSyncStatus(navigator.onLine ? 'online' : 'offline');
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(err => console.warn('Service worker registration failed', err)));
+    }
 
     window.onload = () => {
       initAuth();
