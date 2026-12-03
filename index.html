@@ -840,11 +840,19 @@
   <div id="modal-progression" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <div><h3 class="font-display text-2xl text-white uppercase tracking-wide">MY PROGRESS</h3><p class="text-[10px] text-zinc-500 mt-1">Coins, favourite player and your coin shop</p></div>
+        <div><h3 class="font-display text-2xl text-white uppercase tracking-wide">MY PROGRESS</h3><p class="text-[10px] text-zinc-500 mt-1">Level, XP, coins and favourite player</p></div>
         <button onclick="closeModal('modal-progression')" class="text-zinc-500 hover:text-white p-1" aria-label="Close progression">✕</button>
       </div>
-      <div class="grid grid-cols-1 gap-3 pb-2">
-        <div class="w-full bg-[#090A0D] border border-white/[0.07] rounded-2xl p-4 flex flex-col justify-center">
+      <div class="grid grid-cols-2 gap-2 pb-2">
+        <div class="bg-[#090A0D] border border-white/[0.07] rounded-2xl p-3">
+          <p class="text-[10px] text-zinc-500 font-mono uppercase">PLAYER LEVEL</p>
+          <p id="progress-level" class="font-display text-3xl text-[#C4FF1D] tabular-nums mt-1">1</p>
+        </div>
+        <div class="bg-[#090A0D] border border-white/[0.07] rounded-2xl p-3">
+          <p class="text-[10px] text-zinc-500 font-mono uppercase">TOTAL XP</p>
+          <p id="progress-xp" class="font-display text-3xl text-white tabular-nums mt-1">0</p>
+        </div>
+        <div class="col-span-2 w-full bg-[#090A0D] border border-white/[0.07] rounded-2xl p-4 flex flex-col justify-center">
           <p class="text-[10px] text-zinc-500 font-mono uppercase">COINS BALANCE</p><p id="progress-coins" class="font-display text-5xl text-[#C4FF1D] tabular-nums mt-1">0</p>
           <p class="text-[9px] text-zinc-500 mt-3">Earn coins by completing challenges and achievements.</p>
         </div>
@@ -853,7 +861,6 @@
           <div id="favourite-player-display" class="flex items-center gap-3 mt-2"><div class="w-12 h-12 rounded-full bg-white/[0.06] flex items-center justify-center text-xl">⚽</div><span class="font-display text-lg text-white">Not selected</span></div>
           <div class="mt-4 space-y-2"><input id="favourite-player-input" autocomplete="off" maxlength="60" placeholder="Search a football player..." class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]"><div id="favourite-player-results" class="hidden max-h-48 overflow-y-auto space-y-1"></div><button id="btn-save-favourite-player" type="button" disabled class="w-full px-3 py-2.5 bg-[#C4FF1D] text-black text-[10px] font-bold rounded-full disabled:opacity-40 disabled:cursor-not-allowed">SAVE SELECTED PLAYER</button><p class="text-[9px] text-zinc-600">Search by name, choose the correct player and save their photo to your profile.</p></div>
         </div>
-
       </div>
     </div>
   </div>
@@ -1993,6 +2000,10 @@
       const coins=Number(currentPlayer.coins||0), xp=Number(currentPlayer.xp||0), level=progressionLevel(xp);
       const unlocked=Array.isArray(currentPlayer.achievements)?currentPlayer.achievements:[];
       document.getElementById('progress-coins').textContent=coins.toLocaleString();
+      const progressLevel=document.getElementById('progress-level');
+      const progressXp=document.getElementById('progress-xp');
+      if(progressLevel) progressLevel.textContent=level;
+      if(progressXp) progressXp.textContent=xp.toLocaleString();
       document.getElementById('shop-coins').textContent=coins.toLocaleString();
       const featureLevel=document.getElementById('feature-prog-level');
       const featureXp=document.getElementById('feature-prog-xp');
