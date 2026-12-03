@@ -1816,7 +1816,7 @@
       const xp=Number(player.xp||0);
       const earned=Array.isArray(player.achievements)?player.achievements:[];
       const owned=Array.isArray(player.ownedCosmetics)?player.ownedCosmetics:[];
-      const visibleBadges=Array.isArray(player.publicBadgeIds)?player.publicBadgeIds.filter(id=>earned.includes(id)||(owned.includes(id)&&progressionShopItems.some(item=>item.id===id&&item.type==='Badge'))).slice(0,6):[];
+      const visibleBadges=Array.isArray(player.publicBadgeIds)?player.publicBadgeIds.filter(id=>id!=='badge_winner'&&(earned.includes(id)||(owned.includes(id)&&progressionShopItems.some(item=>item.id===id&&item.type==='Badge')))).slice(0,6):[];
       document.getElementById('view-player-level').textContent=progressionLevel(xp);
       document.getElementById('view-player-coins').textContent=Number(player.coins||0).toLocaleString();
       document.getElementById('view-player-xp').textContent=xp.toLocaleString();
