@@ -955,8 +955,8 @@
 
         <div class="rounded-xl bg-[#090A0D] border border-white/[0.07] p-3">
           <div class="flex items-center justify-between gap-2 mb-2">
-            <div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">Badges</h4><p class="text-[10px] text-zinc-500 mt-1">Choose which earned badges appear on your public player card</p></div>
-            <button type="button" id="btn-select-all-public-badges" class="text-[9px] font-bold text-[#C4FF1D] shrink-0">SELECT ALL</button>
+            <div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">Badges</h4><p class="text-[10px] text-zinc-500 mt-1">Choose up to 6 earned badges for your public player card</p></div>
+            <div class="text-right shrink-0"><p id="profile-public-badges-count" class="text-[9px] font-bold text-[#C4FF1D]">0 / 6 selected</p><button type="button" id="btn-select-all-public-badges" class="text-[9px] text-zinc-500 mt-1">CLEAR ALL</button></div>
           </div>
           <div id="profile-public-badges" class="grid grid-cols-2 gap-2"></div>
           <p id="profile-public-badges-empty" class="hidden text-[10px] text-zinc-500">Unlock badges to choose what appears here.</p>
@@ -1576,16 +1576,32 @@
       const empty = document.getElementById('profile-public-badges-empty');
       if (!container || !currentPlayer) return;
       const earned = Array.isArray(currentPlayer.achievements) ? currentPlayer.achievements : [];
-      const visible = Array.isArray(currentPlayer.publicBadgeIds) ? currentPlayer.publicBadgeIds : earned;
+      const visible = Array.isArray(currentPlayer.publicBadgeIds) ? currentPlayer.publicBadgeIds.slice(0, 6) : [];
       const available = lifetimeAchievements.filter(item => earned.includes(item.id));
       container.innerHTML = available.map(item =>
         '<label class="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#111317] p-2 text-[10px] cursor-pointer"><input type="checkbox" class="stay-checkbox public-badge-choice" value="' + item.id + '"' + (visible.includes(item.id) ? ' checked' : '') + '><span>' + item.icon + ' ' + item.title + '</span></label>'
       ).join('');
+      const count = document.getElementById('profile-public-badges-count');
+      if (count) count.textContent = visible.length + ' / 6 selected';
       empty?.classList.toggle('hidden', available.length > 0);
     }
 
+    document.getElementById('profile-public-badges')?.addEventListener('change', e => {
+      const input = e.target.closest('.public-badge-choice');
+      if (!input) return;
+      const selected = document.querySelectorAll('.public-badge-choice:checked');
+      if (selected.length > 6) {
+        input.checked = false;
+        alert('You can display up to 6 badges only.');
+      }
+      const count = document.getElementById('profile-public-badges-count');
+      if (count) count.textContent = document.querySelectorAll('.public-badge-choice:checked').length + ' / 6 selected';
+    });
+
     document.getElementById('btn-select-all-public-badges')?.addEventListener('click', () => {
-      document.querySelectorAll('.public-badge-choice').forEach(input => { input.checked = true; });
+      document.querySelectorAll('.public-badge-choice').forEach(input => { input.checked = false; });
+      const count = document.getElementById('profile-public-badges-count');
+      if (count) count.textContent = '0 / 6 selected';
     });
 
     function updateProfileUI() {
@@ -1733,7 +1749,7 @@
     function renderPublicPlayerProgression(player) {
       const xp=Number(player.xp||0);
       const earned=Array.isArray(player.achievements)?player.achievements:[];
-      const visibleBadges=Array.isArray(player.publicBadgeIds)?earned.filter(id=>player.publicBadgeIds.includes(id)):earned;
+      const visibleBadges=Array.isArray(player.publicBadgeIds)?earned.filter(id=>player.publicBadgeIds.includes(id)).slice(0,6):[];
       document.getElementById('view-player-level').textContent=progressionLevel(xp);
       document.getElementById('view-player-coins').textContent=Number(player.coins||0).toLocaleString();
       document.getElementById('view-player-xp').textContent=xp.toLocaleString();
@@ -1756,7 +1772,7 @@
         ? lifetimeAchievements.filter(a=>visibleBadges.includes(a.id)).map(a=>'<span class="rounded-full border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.07] px-2 py-1 text-[9px] text-[#C4FF1D]">'+a.icon+' '+a.title+'</span>').join('')
         : '<span class="text-[10px] text-zinc-600">No badges selected to display</span>';
       const equipped=player.equippedCosmetics||{};
-      const cosmetics=progressionShopItems.filter(item=>equipped[item.type]===item.id);
+      const cosmetics=progressionShopItems.filter(item=>item.type!=='Frame' && equipped[item.type]===item.id);
       document.getElementById('view-player-cosmetics').innerHTML=cosmetics.length
         ? cosmetics.map(item=>'<span class="rounded-full bg-white/[0.05] border border-white/[0.07] px-2 py-1 text-[9px] text-zinc-300">'+item.icon+' '+item.name+'</span>').join('')
         : '<span class="text-[10px] text-zinc-600">No cosmetics equipped</span>';
@@ -3285,6 +3301,10 @@
         }
 
         const publicBadgeIds = Array.from(document.querySelectorAll('.public-badge-choice:checked')).map(input => input.value);
+        if (publicBadgeIds.length > 6) {
+          alert('You can display up to 6 badges only.');
+          return;
+        }
         const updatedFields = {
           username: newHandle,
           displayName: newDisplay || newHandle,
