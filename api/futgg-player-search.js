@@ -20,6 +20,13 @@ module.exports = async function handler(req, res) {
     return raw;
   };
 
+  const extractCardImage = html => {
+    if (!html) return '';
+    const source = String(html).replace(/\\u002F/g, '/').replace(/\\\//g, '/').replace(/&amp;/g, '&');
+    const match = source.match(/https?:\\/\\/game-assets\\.fut\\.gg\\/cdn-cgi\\/image\\/[^"'\\s<>]*?\\/\\d{4}\\/futgg-player-item-card\\/[^"'\\s<>]+|\\/cdn-cgi\\/image\\/[^"'\\s<>]*?\\/\\d{4}\\/futgg-player-item-card\\/[^"'\\s<>]+/i);
+    return match ? imageUrl(match[0]) : '';
+  };
+
   try {
     const url = 'https://www.fut.gg/api/fut/players/v2/search/?name=' + encodeURIComponent(query);
     const response = await fetch(url, {
@@ -38,6 +45,8 @@ module.exports = async function handler(req, res) {
       const id = pick(p.id, p.playerId, p.eaId, p.eaid, p.itemId, p.definitionId, index);
       const image = imageUrl(p.playerImageUrl || p.playerImage || p.headshotUrl || p.headshot ||
         p.imageUrl || p.image || p.imagePath || p.itemImageUrl || p.picture || p.artwork);
+      const cardImage = imageUrl(p.playerItemCardImageUrl || p.playerItemCardImage || p.itemCardImageUrl ||
+        p.cardImageUrl || p.cardImage || p.itemImage || p.futggCardImage || p.card?.image);
       return {
         id: String(id),
         name: pick(p.commonName, p.name, p.playerName, 'Unknown player'),
@@ -48,6 +57,7 @@ module.exports = async function handler(req, res) {
         team: pick(p.clubName, p.teamName, p.club?.name, p.team),
         nation: pick(p.nationName, p.nation?.name, p.nationalityName),
         image,
+        cardImage,
         price: pick(p.price),
         isObjective: !!p.isObjective,
         url: pick(p.url, p.playerUrl, p.href)
@@ -57,7 +67,26 @@ module.exports = async function handler(req, res) {
       const rarity = String(p.rarity || '').trim().toLowerCase();
       return (p.name !== 'Unknown player' || p.id !== '0') &&
         quality === 'gold' && (rarity === 'rare' || rarity === 'common');
-    }).slice(0, 30);
+    }).slice(0, 18);
+
+    // Read the real FUT.GG card artwork from the player's own page.
+    await Promise.all(results.map(async player => {
+      if (player.cardImage || !player.url) return;
+      try {
+        const pageUrl = player.url.startsWith('http') ? player.url : 'https://www.fut.gg' + (player.url.startsWith('/') ? '' : '/') + player.url;
+        const pageResponse = await fetch(pageUrl, {
+          headers: {
+            'Accept': 'text/html,application/xhtml+xml',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
+            'Referer': 'https://www.fut.gg/'
+          },
+          signal: AbortSignal.timeout(9000)
+        });
+        if (pageResponse.ok) player.cardImage = extractCardImage(await pageResponse.text());
+      } catch (error) {
+        console.warn('FUT.GG card image lookup failed for', player.id, error?.message || error);
+      }
+    }));
 
     return res.status(200).json({ results, source: 'FUT.GG', filter: 'Gold base cards only' });
   } catch (error) {
