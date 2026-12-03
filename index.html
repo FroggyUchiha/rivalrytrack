@@ -1055,6 +1055,15 @@
           </div>
         </div>
 
+        <!-- Tool 3: Temporary Coin Editor -->
+        <div class="bg-[#090A0D] border border-[#C4FF1D]/20 p-4 rounded-2xl space-y-3">
+          <h4 class="text-[11px] font-mono uppercase tracking-widest text-[#C4FF1D]">🪙 Temporary Coin Editor</h4>
+          <p class="text-[10px] text-zinc-500">Set any player's exact coin balance for testing. Changes are saved to their account.</p>
+          <div id="owner-coins-directory" class="space-y-2 max-h-56 overflow-y-auto scrollbar-none text-xs">
+            <p class="text-zinc-500">Unlock the portal to load accounts.</p>
+          </div>
+        </div>
+
         <!-- Tool 3: All Accounts & Full Deletion -->
         <div class="bg-[#090A0D] border border-white/[0.07] p-4 rounded-2xl space-y-3">
           <h4 class="text-[11px] font-mono uppercase tracking-widest text-[#FF3B5C]">⚡ All Registered Accounts</h4>
@@ -3460,19 +3469,92 @@
 
     async function loadOwnerAccountsDirectory() {
       const container = document.getElementById('owner-accounts-directory');
+      const coinsContainer = document.getElementById('owner-coins-directory');
       if (!container) return;
       container.innerHTML = '<p class="text-zinc-400">Loading directory...</p>';
+      if (coinsContainer) coinsContainer.innerHTML = '<p class="text-zinc-400">Loading player balances...</p>';
 
       try {
         const accsSnap = await getDocs(getCol('accounts'));
         if (accsSnap.empty) {
           container.innerHTML = '<p class="text-zinc-500">No active accounts.</p>';
+          if (coinsContainer) coinsContainer.innerHTML = '<p class="text-zinc-500">No accounts found.</p>';
           return;
         }
 
         container.innerHTML = '';
-        accsSnap.forEach(d => {
+        if (coinsContainer) coinsContainer.innerHTML = '';
+        for (const d of accsSnap.docs) {
           const acc = d.data();
+          const playerSnap = await getDoc(getDocRef('players', acc.accountId));
+          const playerData = playerSnap.exists() ? playerSnap.data() : null;
+          const currentCoins = Math.max(0, Math.floor(Number(playerData?.coins || 0)));
+
+          const coinRow = document.createElement('div');
+          coinRow.className = "bg-[#111317] p-3 rounded-xl border border-white/[0.06] space-y-2";
+          const coinTop = document.createElement('div');
+          coinTop.className = "flex items-center justify-between gap-2";
+          const coinName = document.createElement('span');
+          coinName.className = "font-bold text-white truncate";
+          coinName.textContent = '@' + (acc.username || 'unknown');
+          const coinBalance = document.createElement('span');
+          coinBalance.className = "text-[10px] text-[#C4FF1D] font-mono shrink-0";
+          coinBalance.textContent = currentCoins.toLocaleString() + ' COINS';
+          coinTop.append(coinName, coinBalance);
+          const coinControls = document.createElement('div');
+          coinControls.className = "flex gap-2";
+          const coinInput = document.createElement('input');
+          coinInput.type = 'number';
+          coinInput.min = '0';
+          coinInput.step = '1';
+          coinInput.inputMode = 'numeric';
+          coinInput.value = String(currentCoins);
+          coinInput.setAttribute('aria-label', 'New coin balance for @' + (acc.username || 'unknown'));
+          coinInput.className = "min-w-0 flex-1 bg-[#090A0D] border border-white/[0.1] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#C4FF1D]";
+          const saveCoins = document.createElement('button');
+          saveCoins.type = 'button';
+          saveCoins.textContent = 'SAVE';
+          saveCoins.className = "px-4 py-2 bg-[#C4FF1D] text-black text-[10px] font-bold rounded-full";
+          coinControls.append(coinInput, saveCoins);
+          coinRow.append(coinTop, coinControls);
+          if (!playerData) {
+            coinInput.disabled = true;
+            saveCoins.disabled = true;
+            saveCoins.textContent = 'NO PLAYER CARD';
+            saveCoins.className = "px-3 py-2 bg-white/[0.06] text-zinc-500 text-[9px] font-bold rounded-full";
+          } else {
+            saveCoins.addEventListener('click', async () => {
+              const value = Number(coinInput.value);
+              if (!Number.isSafeInteger(value) || value < 0) {
+                alert('Enter a whole number of 0 or more.');
+                return;
+              }
+              saveCoins.disabled = true;
+              saveCoins.textContent = 'SAVING…';
+              try {
+                await updateDoc(getDocRef('players', acc.accountId), {
+                  coins: value,
+                  updatedAt: new Date().toISOString()
+                });
+                coinBalance.textContent = value.toLocaleString() + ' COINS';
+                if (currentAccount?.accountId === acc.accountId && currentPlayer) {
+                  currentPlayer = { ...currentPlayer, coins: value };
+                  renderProgression();
+                  updateProfileUI();
+                }
+                saveCoins.textContent = 'SAVED ✓';
+                setTimeout(() => { saveCoins.textContent = 'SAVE'; }, 1400);
+              } catch (err) {
+                console.error('Admin coin update failed:', err);
+                alert('Could not update coins: ' + err.message);
+                saveCoins.textContent = 'RETRY';
+              } finally {
+                saveCoins.disabled = false;
+              }
+            });
+          }
+          coinsContainer?.appendChild(coinRow);
+
           const row = document.createElement('div');
           row.className = "bg-[#111317] p-2.5 rounded-xl border border-white/[0.06] flex items-center justify-between";
           row.innerHTML = `
@@ -3493,12 +3575,15 @@
               async () => {
                 await executeAccountDeletion(acc.accountId, acc.username);
                 row.remove();
+                coinRow.remove();
               }
             );
           });
-        });
+        }
       } catch (err) {
         console.error("Directory error", err);
+        container.innerHTML = '<p class="text-[#FF3B5C]">Could not load accounts.</p>';
+        if (coinsContainer) coinsContainer.innerHTML = '<p class="text-[#FF3B5C]">Could not load player balances.</p>';
       }
     }
 
