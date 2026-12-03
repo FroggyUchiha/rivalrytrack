@@ -2,7 +2,7 @@ name: Build Rivalry Tracker APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, apk-build]
   workflow_dispatch:
 
 permissions:
