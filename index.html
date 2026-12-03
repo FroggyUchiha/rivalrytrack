@@ -75,7 +75,7 @@
       <!-- Brand -->
       <button id="btn-nav-home" class="flex items-center gap-2.5 group focus:outline-none">
         <div class="w-9 h-9 rounded-xl bg-transparent flex items-center justify-center group-hover:scale-105 transition">
-          <img src="./rivalry-logo.jpg" alt="Rivalry Tracker" class="w-8 h-8 object-cover rounded-lg">
+          <img src="./rivalry-logo.jpg" alt="Rivalry Tracker" class="w-8 h-8 object-cover rounded-none border-0 outline-none ring-0 shadow-none">
         </div>
         <span class="font-display text-2xl leading-none tracking-wide uppercase">
           <span class="text-white">RIVALRY</span><span class="text-[#C4FF1D]"> TRACKER</span>
@@ -112,7 +112,7 @@
         <!-- Logo Header -->
         <div class="text-center mb-8">
           <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-transparent mb-4">
-            <img src="./rivalry-logo.jpg" alt="Rivalry Tracker" class="w-9 h-9 object-cover rounded-xl">
+            <img src="./rivalry-logo.jpg" alt="Rivalry Tracker" class="w-9 h-9 object-cover rounded-none border-0 outline-none ring-0 shadow-none">
           </div>
           <h2 class="font-display text-4xl tracking-wide uppercase leading-none">
             <span class="text-white">RIVALRY</span><span class="text-[#C4FF1D]"> TRACKER</span>
@@ -161,12 +161,6 @@
           </div>
         </form>
 
-        <!-- Legacy Sign-In Link -->
-        <div class="mt-6 pt-4 border-t border-white/[0.06] text-center">
-          <button id="btn-legacy-signin" class="text-xs font-medium text-zinc-500 hover:text-[#C4FF1D] underline transition">
-            Sign in the old way (Legacy Account)
-          </button>
-        </div>
       </div>
 
       <!-- Owner Portal Discreet Link -->
@@ -817,18 +811,6 @@
     </div>
   </div>
 
-  <!-- LEGACY SIGN-IN MODAL -->
-  <div id="modal-legacy-signin" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
-      <h3 class="font-display text-2xl text-white uppercase tracking-wide">SIGN IN OLD WAY</h3>
-      <p class="text-xs text-zinc-400">If you have an older account handle or device card, enter your handle to restore access.</p>
-      <input type="text" id="legacy-username-input" placeholder="@legacy_username" class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2.5 px-3.5 text-sm font-medium text-white outline-none">
-      <div class="flex justify-end gap-2">
-        <button onclick="closeModal('modal-legacy-signin')" class="px-4 py-2 bg-[#181B22] text-zinc-300 text-xs font-semibold rounded-full">Cancel</button>
-        <button id="btn-legacy-submit" class="px-5 py-2 bg-[#C4FF1D] text-black text-xs font-bold rounded-full hover:bg-[#d2ff4d]">Restore Account</button>
-      </div>
-    </div>
-  </div>
 
   <!-- FIREBASE ENGINE & APPLICATION LOGIC -->
   <script type="module">
@@ -2572,27 +2554,6 @@
       }
     }
 
-    // 19. LEGACY SIGN IN RESTORATION
-    document.getElementById('btn-legacy-signin')?.addEventListener('click', () => openModal('modal-legacy-signin'));
-    document.getElementById('btn-legacy-submit')?.addEventListener('click', async () => {
-      const handle = normalizeHandle(document.getElementById('legacy-username-input').value);
-      if (!handle) return;
-
-      try {
-        await ensureAuth();
-        const uDoc = await getDoc(getDocRef('usernames', handle));
-        if (uDoc.exists()) {
-          const accountId = uDoc.data().accountId;
-          localStorage.setItem('rivalry_account_id', accountId);
-          closeModal('modal-legacy-signin');
-          await restoreSession(accountId);
-        } else {
-          alert("No legacy account found for that handle.");
-        }
-      } catch (err) {
-        console.error("Legacy signin error", err);
-      }
-    });
 
     // 20. CONFIRMATION DIALOG HELPER
     let pendingConfirmAction = null;
