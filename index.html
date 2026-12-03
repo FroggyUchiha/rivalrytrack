@@ -219,6 +219,18 @@
     html.light-theme #streak-alert-banner { background:rgba(128,96,68,.08) !important; border-color:rgba(128,96,68,.28) !important; }
     html.light-theme #active-challenge-banner { background:rgba(56,128,180,.08) !important; border-color:rgba(56,128,180,.25) !important; }
 
+  
+    /* LOCAL DUEL — SAME DEVICE */
+    .local-duel-panel { background:linear-gradient(135deg,rgba(196,255,29,.07),rgba(17,19,23,.98) 48%,rgba(255,59,92,.06)); }
+    .local-duel-player { min-width:0; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.09); border-radius:18px; padding:14px; }
+    .local-duel-player img { width:58px;height:58px;object-fit:cover;border-radius:50%;border:2px solid #C4FF1D; }
+    .local-duel-input { width:100%;background:#090A0D;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:11px 13px;color:white;font-size:13px;outline:none; }
+    .local-duel-input:focus { border-color:#C4FF1D; }
+    html.light-theme .local-duel-panel { background:linear-gradient(135deg,rgba(128,96,68,.08),#FFFCF6 48%,rgba(220,56,84,.05)) !important; }
+    html.light-theme .local-duel-player { background:rgba(128,96,68,.045);border-color:rgba(112,78,51,.18); }
+    html.light-theme .local-duel-input { background:#FFFCF6;color:#382B21;border-color:rgba(112,78,51,.25); }
+    @media(max-width:420px){ .local-duel-player{padding:10px}.local-duel-player img{width:48px;height:48px} }
+
   </style>
 </head>
 <body class="min-h-full bg-[#090A0D] text-white flex flex-col antialiased overflow-x-hidden">
@@ -420,6 +432,16 @@
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
         </span>
       </div>
+
+
+      <!-- LOCAL DUEL — SAME DEVICE -->
+      <button id="btn-open-local-duel" type="button" class="local-duel-panel w-full rounded-2xl border border-[#C4FF1D]/20 p-4 text-left flex items-center justify-between gap-3 transition hover:border-[#C4FF1D]/40 active:scale-[.99]">
+        <span class="flex items-center gap-3 min-w-0">
+          <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 border border-[#C4FF1D]/20 flex items-center justify-center text-2xl shrink-0">⚔️</span>
+          <span class="min-w-0"><strong class="block text-sm font-bold">LOCAL DUEL</strong><span class="block text-[11px] text-zinc-500 mt-1">Two accounts · One phone · Split-screen setup</span></span>
+        </span>
+        <span class="text-[#C4FF1D] text-xl shrink-0">›</span>
+      </button>
 
       <!-- ALL-TIME RECORD HERO CARD -->
       <div class="hero-glow-home border border-white/[0.07] rounded-2xl p-6 sm:p-7 relative overflow-hidden">
@@ -715,6 +737,20 @@
           </button>
         </div>
       </div>
+    </div>
+  </div>
+
+
+  <!-- LOCAL DUEL — SAME DEVICE -->
+  <div id="modal-local-duel" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="local-duel-panel border border-[#C4FF1D]/20 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl relative max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <div><p class="text-[10px] font-mono tracking-[.18em] text-[#C4FF1D]">SAME DEVICE MODE</p><h3 class="font-display text-3xl uppercase mt-1">LOCAL DUEL</h3></div>
+        <button id="btn-close-local-duel" type="button" class="text-zinc-400 hover:text-white p-2" aria-label="Close">✕</button>
+      </div>
+      <p class="text-xs text-zinc-500 mb-5">Save two player accounts on this phone. Each player unlocks their side with their own PIN.</p>
+      <div id="local-duel-content" class="space-y-4"></div>
+      <p class="text-[10px] text-zinc-600 mt-5 leading-relaxed">Device PINs are stored as salted, slow hashes on this device, not as plain text. They are a quick local unlock, not a replacement for your account password or device security.</p>
     </div>
   </div>
 
@@ -3147,6 +3183,170 @@
       if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'Rivalry Tracker Match'});}
       else {const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rivalry-match.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
     }
+
+
+    // LOCAL DUEL — two independently authenticated accounts on one device.
+    const LOCAL_DUEL_STORAGE_KEY = 'rivalry_local_duel_accounts_v1';
+    let localDuelUnlocked = false;
+    let localDuelBusy = false;
+
+    function getLocalDuelAccounts() {
+      try {
+        const value = JSON.parse(localStorage.getItem(LOCAL_DUEL_STORAGE_KEY) || '[]');
+        return Array.isArray(value) ? value.filter(x => x && x.accountId && x.pinHash && x.pinSalt) : [];
+      } catch (_) { return []; }
+    }
+
+    function setLocalDuelAccounts(accounts) {
+      localStorage.setItem(LOCAL_DUEL_STORAGE_KEY, JSON.stringify(accounts.slice(0, 2)));
+    }
+
+    function localDuelSnapshot(account, player) {
+      return {
+        accountId: account.accountId,
+        username: player.username || account.username,
+        displayName: player.displayName || player.username || account.username,
+        avatarDataUrl: player.avatarDataUrl || '',
+        favoriteTeam: player.favoriteTeam || 'FC 27'
+      };
+    }
+
+    function bytesToHex(bytes) {
+      return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function hexToBytes(hex) {
+      return new Uint8Array((hex.match(/.{1,2}/g) || []).map(x => parseInt(x, 16)));
+    }
+
+    async function hashLocalDuelPin(pin, saltHex) {
+      const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({name:'PBKDF2',salt:hexToBytes(saltHex),iterations:150000,hash:'SHA-256'},material,256);
+      return bytesToHex(new Uint8Array(bits));
+    }
+
+    async function makeLocalDuelRecord(account, player, pin) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const saltHex = bytesToHex(salt);
+      return {...localDuelSnapshot(account,player),pinSalt:saltHex,pinHash:await hashLocalDuelPin(pin,saltHex),savedAt:new Date().toISOString()};
+    }
+
+    function localDuelPinValid(pin) { return /^\d{4,8}$/.test(pin); }
+
+    function renderLocalDuelSetup() {
+      const root = document.getElementById('local-duel-content');
+      if (!root || !currentAccount || !currentPlayer) return;
+      const saved = getLocalDuelAccounts();
+      const mine = saved.find(x => x.accountId === currentAccount.accountId);
+      const other = saved.find(x => x.accountId !== currentAccount.accountId);
+      const avatar = x => x.avatarDataUrl || 'https://placehold.co/120x120/181A20/C4FF1D?text='+encodeURIComponent((x.displayName||x.username||'P')[0].toUpperCase());
+      const playerCard = (x,side) => '<div class="local-duel-player"><div class="flex items-center gap-3"><img src="'+avatar(x)+'" alt=""><div class="min-w-0"><p class="text-[9px] font-mono tracking-widest text-zinc-500">PLAYER '+side+'</p><p class="font-bold text-sm truncate">'+escapeFeatureText(x.displayName||x.username)+'</p><p class="text-[10px] text-zinc-500 truncate">@'+escapeFeatureText(x.username)+'</p></div></div><p class="text-[10px] text-zinc-500 mt-3">'+escapeFeatureText(x.favoriteTeam||'FC 27')+'</p></div>';
+      let html = '';
+      if (!mine) {
+        html += '<form id="local-duel-current-form" class="rounded-2xl border border-white/[.08] bg-black/10 p-4 space-y-3"><div><p class="text-[10px] font-mono text-[#C4FF1D]">PLAYER 1 · CURRENT ACCOUNT</p><p class="text-sm font-bold mt-1">'+escapeFeatureText(currentPlayer.displayName||currentPlayer.username)+'</p><p class="text-[10px] text-zinc-500">@'+escapeFeatureText(currentPlayer.username)+'</p></div><p class="text-xs text-zinc-400">Create a 4–8 digit PIN for quick access on this phone.</p><input id="local-duel-current-pin" class="local-duel-input" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="Create PIN" required><input id="local-duel-current-pin-confirm" class="local-duel-input" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="Confirm PIN" required><button class="w-full rounded-full bg-[#C4FF1D] text-black font-bold text-xs py-3">SAVE PLAYER 1 ON THIS DEVICE</button></form>';
+      } else {
+        html += '<div class="rounded-2xl border border-[#C4FF1D]/20 bg-[#C4FF1D]/[.05] p-3 flex items-center justify-between gap-3"><div><p class="text-[10px] font-mono text-[#C4FF1D]">PLAYER 1 SAVED</p><p class="text-sm font-bold">'+escapeFeatureText(mine.displayName||mine.username)+'</p></div><span class="text-[#C4FF1D] text-xs font-bold">✓ READY</span></div>';
+      }
+      if (!other) {
+        html += '<form id="local-duel-add-form" class="rounded-2xl border border-white/[.08] bg-black/10 p-4 space-y-3"><div><p class="text-[10px] font-mono text-[#FF3B5C]">PLAYER 2 · ADD ACCOUNT</p><p class="text-xs text-zinc-500 mt-1">Sign in with the second player’s existing account once, then create their device PIN.</p></div><input id="local-duel-username" class="local-duel-input" autocomplete="username" placeholder="Username" required><input id="local-duel-password" class="local-duel-input" type="password" autocomplete="current-password" placeholder="Account password" required><div class="grid grid-cols-2 gap-2"><input id="local-duel-second-pin" class="local-duel-input" type="password" inputmode="numeric" maxlength="8" placeholder="Create PIN" required><input id="local-duel-second-pin-confirm" class="local-duel-input" type="password" inputmode="numeric" maxlength="8" placeholder="Confirm PIN" required></div><button class="w-full rounded-full border border-[#FF3B5C]/40 bg-[#FF3B5C]/10 text-[#FF8295] font-bold text-xs py-3">VERIFY & SAVE PLAYER 2</button></form>';
+      } else {
+        html += '<div class="rounded-2xl border border-[#FF3B5C]/20 bg-[#FF3B5C]/[.05] p-3 flex items-center justify-between gap-3"><div><p class="text-[10px] font-mono text-[#FF8295]">PLAYER 2 SAVED</p><p class="text-sm font-bold">'+escapeFeatureText(other.displayName||other.username)+'</p></div><span class="text-[#C4FF1D] text-xs font-bold">✓ READY</span></div>';
+      }
+      if (mine && other) {
+        html += '<div class="space-y-3"><p class="text-[10px] font-mono tracking-widest text-zinc-400">UNLOCK BOTH SIDES</p><div class="grid grid-cols-2 gap-3">'+playerCard(mine,'1')+playerCard(other,'2')+'</div><div class="grid grid-cols-2 gap-2"><input id="local-duel-unlock-pin-1" class="local-duel-input" type="password" inputmode="numeric" maxlength="8" placeholder="Player 1 PIN"><input id="local-duel-unlock-pin-2" class="local-duel-input" type="password" inputmode="numeric" maxlength="8" placeholder="Player 2 PIN"></div><button id="btn-local-duel-unlock" type="button" class="w-full rounded-full bg-[#C4FF1D] text-black font-bold text-xs py-3">UNLOCK SPLIT SCREEN</button><p id="local-duel-status" class="text-xs text-center text-zinc-500" aria-live="polite"></p><div id="local-duel-ready" class="hidden space-y-3"><div class="grid grid-cols-2 gap-3">'+playerCard(mine,'1')+playerCard(other,'2')+'</div><p class="text-center text-[10px] font-mono tracking-widest text-[#C4FF1D]">BOTH PLAYERS UNLOCKED · READY TO PLAY</p><button id="btn-local-duel-create-rivalry" type="button" class="w-full rounded-full bg-[#C4FF1D] text-black font-bold text-xs py-3">CREATE SHARED RIVALRY</button></div></div>';
+      }
+      root.innerHTML = html;
+
+      document.getElementById('local-duel-current-form')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const pin=document.getElementById('local-duel-current-pin').value, confirm=document.getElementById('local-duel-current-pin-confirm').value;
+        if(!localDuelPinValid(pin)){alert('PIN must contain 4 to 8 digits.');return;}
+        if(pin!==confirm){alert('The PINs do not match.');return;}
+        try { const record=await makeLocalDuelRecord(currentAccount,currentPlayer,pin);setLocalDuelAccounts([...getLocalDuelAccounts(),record]);renderLocalDuelSetup(); }
+        catch(err){console.error(err);alert('Could not save this device PIN. Make sure you are using a secure browser connection.');}
+      });
+
+      document.getElementById('local-duel-add-form')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        if(localDuelBusy)return;
+        const username=normalizeHandle(document.getElementById('local-duel-username').value);
+        const password=document.getElementById('local-duel-password').value;
+        const pin=document.getElementById('local-duel-second-pin').value;
+        const confirm=document.getElementById('local-duel-second-pin-confirm').value;
+        if(!username||!password){alert('Enter the second account username and password.');return;}
+        if(!localDuelPinValid(pin)){alert('PIN must contain 4 to 8 digits.');return;}
+        if(pin!==confirm){alert('The PINs do not match.');return;}
+        localDuelBusy=true;
+        const submit=e.currentTarget.querySelector('button[type="submit"],button:not([type])');
+        if(submit){submit.disabled=true;submit.textContent='VERIFYING…';}
+        try {
+          if(!navigator.onLine)throw new Error('Connect to the internet once to verify and add the second account.');
+          if(!auth.currentUser)await ensureAuth();
+          const usernameDoc=await getDoc(getDocRef('usernames',username));
+          if(!usernameDoc.exists())throw new Error('No account found with that username.');
+          const accountId=usernameDoc.data().accountId;
+          if(accountId===currentAccount.accountId)throw new Error('Player 2 must use a different account.');
+          const [accountDoc,resetDoc]=await Promise.all([getDoc(getDocRef('accounts',accountId)),getDoc(getDocRef('password_reset_requests',accountId))]);
+          if(!accountDoc.exists())throw new Error('Account data could not be found.');
+          if(resetDoc.exists()&&['pending','approved'].includes(resetDoc.data().status))throw new Error('This account has a password-reset request. Sign in normally and resolve it first.');
+          if(accountDoc.data().passwordHash!==await hashString(password))throw new Error('Incorrect account password.');
+          const playerDoc=await getDoc(getDocRef('players',accountId));
+          if(!playerDoc.exists())throw new Error('Finish setting up this account’s player card before adding it.');
+          const record=await makeLocalDuelRecord(accountDoc.data(),playerDoc.data(),pin);
+          const remaining=getLocalDuelAccounts().filter(x=>x.accountId!==currentAccount.accountId);
+          setLocalDuelAccounts([getLocalDuelAccounts().find(x=>x.accountId===currentAccount.accountId),record].filter(Boolean));
+          renderLocalDuelSetup();
+        } catch(err){alert(err.message||'Could not add the second account.');}
+        finally{localDuelBusy=false;}
+      });
+
+      document.getElementById('btn-local-duel-unlock')?.addEventListener('click', async () => {
+        const p1=document.getElementById('local-duel-unlock-pin-1').value,p2=document.getElementById('local-duel-unlock-pin-2').value;
+        const status=document.getElementById('local-duel-status');
+        const [h1,h2]=await Promise.all([hashLocalDuelPin(p1,mine.pinSalt),hashLocalDuelPin(p2,other.pinSalt)]);
+        if(h1!==mine.pinHash||h2!==other.pinHash){if(status)status.textContent='PIN did not match. Check both entries and try again.';return;}
+        localDuelUnlocked=true;
+        document.getElementById('local-duel-ready')?.classList.remove('hidden');
+        if(status)status.textContent='Both PINs verified on this device.';
+        document.getElementById('btn-local-duel-unlock').disabled=true;
+      });
+
+      document.getElementById('btn-local-duel-create-rivalry')?.addEventListener('click', async () => {
+        if(!localDuelUnlocked||!mine||!other||localDuelBusy)return;
+        localDuelBusy=true;
+        const button=document.getElementById('btn-local-duel-create-rivalry');
+        if(button){button.disabled=true;button.textContent='CREATING…';}
+        try{
+          const first=mine.accountId,second=other.accountId;
+          const sorted=[first,second].sort();
+          const rivalryId='local_duel_'+sorted.join('_');
+          const existing=myRivalries.find(r=>r.mode==='synced'&&[r.playerAId,r.playerBId].sort().join('|')===sorted.join('|'));
+          if(!existing){
+            const currentSnapshot=localDuelSnapshot(currentAccount,currentPlayer);
+            const rivalSnapshot={username:other.username,displayName:other.displayName,avatarDataUrl:other.avatarDataUrl||'',favoriteTeam:other.favoriteTeam||'FC 27'};
+            const rivalry={id:rivalryId,mode:'synced',ownerId:first,playerAId:first,playerBId:second,playerASnapshot:currentSnapshot,playerBSnapshot:rivalSnapshot,opponentSnapshot:rivalSnapshot,source:'local_duel',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+            await setDoc(getDocRef('rivalries',rivalryId),rivalry);
+          }
+          closeModal('modal-local-duel');
+          localDuelUnlocked=false;
+          alert(existing?'This shared rivalry is already set up. Find it in your Rivals list.':'Shared rivalry created! It will appear in your Rivals list and both accounts will share the match history.');
+        }catch(err){console.error('Local Duel setup failed',err);alert('Could not create the shared rivalry: '+err.message);if(button){button.disabled=false;button.textContent='CREATE SHARED RIVALRY';}}
+        finally{localDuelBusy=false;}
+      });
+    }
+
+    document.getElementById('btn-open-local-duel')?.addEventListener('click',()=>{
+      localDuelUnlocked=false;
+      renderLocalDuelSetup();
+      openModal('modal-local-duel');
+    });
+    document.getElementById('btn-close-local-duel')?.addEventListener('click',()=>{
+      localDuelUnlocked=false;
+      closeModal('modal-local-duel');
+    });
+    document.getElementById('modal-local-duel')?.addEventListener('click',e=>{
+      if(e.target.id==='modal-local-duel'){localDuelUnlocked=false;closeModal('modal-local-duel');}
+    });
 
     // 20. CONFIRMATION DIALOG HELPER
     let pendingConfirmAction = null;
