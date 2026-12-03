@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Rivalry Tracker",
+  "short_name": "Rivalry Tracker",
+  "description": "Track your EA FC rivalries and match history.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090A0D",
+  "theme_color": "#090A0D",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/rivalry-logo.jpg",
+      "sizes": "any",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
