@@ -1589,10 +1589,13 @@ remove showcase settings from Account modal        <button type="submit" id="btn
       const empty = document.getElementById('profile-public-badges-empty');
       if (!container || !currentPlayer) return;
       const earned = Array.isArray(currentPlayer.achievements) ? currentPlayer.achievements : [];
+      const owned = Array.isArray(currentPlayer.ownedCosmetics) ? currentPlayer.ownedCosmetics : [];
       const visible = Array.isArray(currentPlayer.publicBadgeIds) ? currentPlayer.publicBadgeIds.slice(0, 6) : [];
-      const available = lifetimeAchievements.filter(item => earned.includes(item.id));
+      const earnedBadges = lifetimeAchievements.filter(item => earned.includes(item.id)).map(item => ({...item, displayName:item.title}));
+      const purchasedBadges = progressionShopItems.filter(item => item.type === 'Badge' && owned.includes(item.id)).map(item => ({...item, displayName:item.name}));
+      const available = [...earnedBadges, ...purchasedBadges];
       container.innerHTML = available.map(item =>
-        '<label class="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#111317] p-2 text-[10px] cursor-pointer"><input type="checkbox" class="stay-checkbox public-badge-choice" value="' + item.id + '"' + (visible.includes(item.id) ? ' checked' : '') + '><span>' + item.icon + ' ' + item.title + '</span></label>'
+        '<label class="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#111317] p-2 text-[10px] cursor-pointer"><input type="checkbox" class="stay-checkbox public-badge-choice" value="' + item.id + '"' + (visible.includes(item.id) ? ' checked' : '') + '><span>' + item.icon + ' ' + item.displayName + '</span></label>'
       ).join('');
       const count = document.getElementById('profile-public-badges-count');
       if (count) count.textContent = visible.length + ' / 6 selected';
@@ -1762,7 +1765,8 @@ remove showcase settings from Account modal        <button type="submit" id="btn
     function renderPublicPlayerProgression(player) {
       const xp=Number(player.xp||0);
       const earned=Array.isArray(player.achievements)?player.achievements:[];
-      const visibleBadges=Array.isArray(player.publicBadgeIds)?earned.filter(id=>player.publicBadgeIds.includes(id)).slice(0,6):[];
+      const owned=Array.isArray(player.ownedCosmetics)?player.ownedCosmetics:[];
+      const visibleBadges=Array.isArray(player.publicBadgeIds)?player.publicBadgeIds.filter(id=>earned.includes(id)||(owned.includes(id)&&progressionShopItems.some(item=>item.id===id&&item.type==='Badge'))).slice(0,6):[];
       document.getElementById('view-player-level').textContent=progressionLevel(xp);
       document.getElementById('view-player-coins').textContent=Number(player.coins||0).toLocaleString();
       document.getElementById('view-player-xp').textContent=xp.toLocaleString();
@@ -1782,7 +1786,7 @@ remove showcase settings from Account modal        <button type="submit" id="btn
         } : null
       );
       document.getElementById('view-player-achievements').innerHTML=visibleBadges.length
-        ? lifetimeAchievements.filter(a=>visibleBadges.includes(a.id)).map(a=>'<span class="rounded-full border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.07] px-2 py-1 text-[9px] text-[#C4FF1D]">'+a.icon+' '+a.title+'</span>').join('')
+        ? visibleBadges.map(id=>{const achievement=lifetimeAchievements.find(a=>a.id===id);const cosmetic=progressionShopItems.find(item=>item.id===id&&item.type==='Badge');const item=achievement||cosmetic;return item?'<span class="rounded-full border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.07] px-2 py-1 text-[9px] text-[#C4FF1D]">'+item.icon+' '+(achievement?achievement.title:item.name)+'</span>':'';}).join('')
         : '<span class="text-[10px] text-zinc-600">No badges selected to display</span>';
       const equipped=player.equippedCosmetics||{};
       const cosmetics=progressionShopItems.filter(item=>item.type!=='Frame' && equipped[item.type]===item.id);
@@ -2072,8 +2076,13 @@ remove showcase settings from Account modal        <button type="submit" id="btn
       const inventoryItems=progressionShopItems.filter(item=>owned.includes(item.id));
       const inventory=document.getElementById('progress-inventory');
       const inventoryCount=document.getElementById('inventory-count');
+      const ownedFrames=inventoryItems.filter(item=>item.type==='Frame');
+      const otherOwnedItems=inventoryItems.filter(item=>item.type!=='Frame');
       if(inventoryCount) inventoryCount.textContent=inventoryItems.length+' ITEMS';
-      if(inventory) inventory.innerHTML=inventoryItems.length?inventoryItems.map(item=>renderCosmeticCard(item,true)).join(''):'<p class="col-span-2 text-center text-[10px] text-zinc-500 py-5">Your inventory is empty. Buy items from the shop to see them here.</p>';
+      const frameUpgradeGroup=ownedFrames.length
+        ? '<div class="col-span-2 rounded-xl border border-white/[0.07] bg-[#090A0D] p-3"><div class="flex items-center justify-between gap-2 mb-2"><div><p class="text-xs font-bold">PROFILE FRAME UPGRADES</p><p class="text-[9px] text-zinc-500">Your unlocked frame tiers — equip any owned level</p></div><span class="text-[9px] text-zinc-500">'+ownedFrames.length+' UNLOCKED</span></div><div class="space-y-2">'+ownedFrames.map(item=>'<div class="flex items-center justify-between gap-3 rounded-lg border border-white/[0.06] bg-[#111317] p-2"><div class="flex items-center gap-2 min-w-0"><span class="text-lg">'+item.icon+'</span><div class="min-w-0"><p class="text-[10px] font-bold truncate">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.effect+'</p></div></div><button type="button" data-inventory-item="'+item.id+'" class="shrink-0 rounded-full px-3 py-1.5 text-[9px] font-bold '+(((currentPlayer.equippedCosmetics||{}).Frame===item.id)?'bg-white/10 text-zinc-400':'bg-[#C4FF1D] text-black')+'">'+(((currentPlayer.equippedCosmetics||{}).Frame===item.id)?'EQUIPPED':'EQUIP')+'</button></div>').join('')+'</div></div>'
+        : '';
+      if(inventory) inventory.innerHTML=inventoryItems.length?frameUpgradeGroup+otherOwnedItems.map(item=>renderCosmeticCard(item,true)).join(''):'<p class="col-span-2 text-center text-[10px] text-zinc-500 py-5">Your inventory is empty. Buy items from the shop to see them here.</p>';
     }
     async function persistProgression(fields) {
       if (!currentAccount || !currentPlayer) return;
