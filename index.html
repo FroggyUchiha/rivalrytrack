@@ -1023,7 +1023,7 @@
           <p id="view-player-cosmetic-title" class="hidden text-[9px] font-mono font-bold tracking-[0.2em] text-[#C4FF1D] mb-0.5">ELITE</p>
           <div class="flex items-center gap-2 flex-wrap"><h3 id="view-player-name" class="text-lg font-bold text-white">Player</h3><span id="view-player-cosmetic-badge" class="hidden text-base" title="Winner Badge">🏅</span></div>
           <p id="view-player-handle" class="text-xs font-semibold text-[#C4FF1D]">@handle</p>
-          <p id="view-player-team" class="text-xs text-zinc-500 mt-0.5">Club</p>
+          <div class="flex items-center gap-1.5 mt-0.5 min-w-0"><img id="view-player-team-logo" src="" alt="" class="hidden w-5 h-5 object-contain shrink-0"><p id="view-player-team" class="text-xs text-zinc-500 truncate">Club</p></div>
         </div>
       </div>
 
@@ -2824,6 +2824,11 @@
         document.getElementById('view-player-name').textContent = p.displayName || p.username;
         document.getElementById('view-player-handle').textContent = '@' + p.username;
         document.getElementById('view-player-team').textContent = p.favoriteTeam || 'FC 27';
+        const viewPlayerTeamLogo = document.getElementById('view-player-team-logo');
+        if (viewPlayerTeamLogo) {
+          viewPlayerTeamLogo.src = p.favoriteTeamLogo || '';
+          viewPlayerTeamLogo.classList.toggle('hidden', !p.favoriteTeamLogo);
+        }
         renderPublicPlayerProgression(p);
         document.getElementById('view-player-wins').textContent = sum.wins || 0;
         document.getElementById('view-player-draws').textContent = sum.draws || 0;
