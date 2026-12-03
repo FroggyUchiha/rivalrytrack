@@ -18,7 +18,7 @@ async function cacheModuleGraph(url, cache, visited = new Set()) {
     if (!response.ok) return;
     await cache.put(url, response.clone());
     const source = await response.clone().text();
-    const imports = [...source.matchAll(/(?:from\\s*|import\\s*)["']([^"']+)["']/g)];
+    const imports = [...source.matchAll(/(?:from\s*|import\s*)["']([^"']+)["']/g)];
     await Promise.all(imports.map(match => {
       const dependency = new URL(match[1], url).href;
       return dependency.startsWith('https://www.gstatic.com/firebasejs/')
