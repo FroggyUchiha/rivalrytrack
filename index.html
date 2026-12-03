@@ -825,10 +825,6 @@
         <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-xl">🛒</span>
         <span class="flex-1"><strong class="block text-sm text-white">Shop</strong><small class="text-[10px] text-zinc-500">Browse and purchase cosmetics</small></span><span class="text-zinc-500">›</span>
       </button>
-      <button id="btn-profile-open-inventory" class="w-full flex items-center gap-3 p-4 mt-2 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
-        <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-xl">🖼️</span>
-        <span class="flex-1"><strong class="block text-sm text-white">Showcase</strong><small class="text-[10px] text-zinc-500">Choose what appears on your Player Card</small></span><span class="text-zinc-500">›</span>
-      </button>
       <button id="btn-profile-open-progress" class="w-full flex items-center gap-3 p-4 mt-2 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
         <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-xl">🏆</span>
         <span class="flex-1"><strong class="block text-sm text-white">Progress</strong><small class="text-[10px] text-zinc-500">Coins, XP and favourite player</small></span><span class="text-zinc-500">›</span>
@@ -974,8 +970,15 @@
           <input type="text" id="profile-edit-displayname" required class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2 px-3.5 text-sm font-medium text-white outline-none">
         </div>
 
-        <div>
-remove showcase settings from Account modal        <button type="submit" id="btn-save-profile" class="w-full py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full transition">
+        <div class="rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4 space-y-3">
+          <div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">CHANGE PASSWORD</h4><p class="text-[10px] text-zinc-500 mt-1">Verify your current password before choosing a new one.</p></div>
+          <input type="password" id="profile-current-password" autocomplete="current-password" placeholder="Current password" class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]">
+          <input type="password" id="profile-new-password" minlength="6" autocomplete="new-password" placeholder="New password (at least 6 characters)" class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]">
+          <input type="password" id="profile-confirm-password" minlength="6" autocomplete="new-password" placeholder="Confirm new password" class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]">
+          <p id="profile-password-feedback" class="hidden text-[10px]"></p>
+          <button type="button" id="btn-change-profile-password" class="w-full py-2.5 bg-white/[0.07] hover:bg-white/[0.12] border border-white/[0.08] text-white font-bold text-xs rounded-full transition">UPDATE PASSWORD</button>
+        </div>
+        <button type="submit" id="btn-save-profile" class="w-full py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full transition">
           Save Changes
         </button>
       </form>
@@ -1703,7 +1706,7 @@ remove showcase settings from Account modal        <button type="submit" id="btn
     ];
     const progressionShopItems = [
       { id: 'frame_bronze', name: 'Bronze Frame', type: 'Frame', price: 250, icon: '🟤', effect: 'A warm bronze ring around your profile picture', frameColor: '#CD7F32', frameGlow: 'rgba(205,127,50,.32)' },
-      { id: 'frame_silver', name: 'Carbon Frame', type: 'Frame', price: 500, icon: '⬛', effect: 'A clean graphite bezel with a subtle lime accent', frameColor: '#343A43', frameGlow: 'rgba(196,255,29,.22)' },
+      { id: 'frame_silver', name: 'Carbon Frame', type: 'Frame', price: 500, icon: '⬛', effect: 'A clean graphite bezel with a subtle lime accent', frameColor: '#343A43', frameGlow: 'rgba(196,255,29,.22)', requires: 'frame_bronze' },
       { id: 'frame_gold', name: 'Gold Frame', type: 'Frame', price: 900, icon: '🟡', effect: 'A premium gold profile ring', frameColor: '#F5C542', frameGlow: 'rgba(245,197,66,.38)', requires: 'frame_silver' },
       { id: 'frame_platinum', name: 'Platinum Frame', type: 'Frame', price: 1500, icon: '💠', effect: 'A bright platinum profile ring', frameColor: '#B9D7E8', frameGlow: 'rgba(185,215,232,.4)', requires: 'frame_gold' },
       { id: 'frame_diamond', name: 'Diamond Frame', type: 'Frame', price: 2500, icon: '💎', effect: 'An icy diamond profile ring', frameColor: '#70DDF5', frameGlow: 'rgba(112,221,245,.45)', requires: 'frame_platinum' },
@@ -2064,15 +2067,19 @@ remove showcase settings from Account modal        <button type="submit" id="btn
       const challengeContainer=document.getElementById('feature-prog-challenges');
       if(challengeContainer) challengeContainer.innerHTML=challengeHtml;
       const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
-      const unlockedItems=progressionShopItems.filter(item=>item.id!=='frame_bronze'&&(!item.requires||owned.includes(item.requires)));
-      const renderCosmeticCard=(item, inInventory)=>{
+      const unlockedItems=progressionShopItems.filter(item=>item.type!=='Frame'&&(!item.requires||owned.includes(item.requires)));
+      const nextFrameUpgrade=progressionShopItems.find(item=>item.type==='Frame'&&!owned.includes(item.id)&&(!item.requires||owned.includes(item.requires)));
+      const renderCosmeticCard=(item, inInventory, extraClass='')=>{
         const has=owned.includes(item.id), equipped=(currentPlayer.equippedCosmetics||{})[item.type]===item.id;
         const preview=item.type==='Frame'
           ? '<div class="flex justify-center py-2"><div class="w-16 h-16 rounded-full flex items-center justify-center" style="padding:5px;background:linear-gradient(145deg,'+(item.id==='frame_silver'?'#59616C, #171B22, #424A55':(item.frameColor||'#343A43')+', #111317, '+(item.frameColor||'#343A43'))+');box-shadow:0 0 0 2px #090A0D,0 0 0 4px '+(item.frameColor||'#343A43')+',0 0 12px '+(item.frameGlow||'rgba(196,255,29,.18)')+'"><div class="w-full h-full rounded-full flex items-center justify-center border border-white/20" style="background:radial-gradient(circle at 35% 25%,#59616C,#171A20 72%)"><span class="text-2xl opacity-90">👤</span></div></div></div>'
           : '<div class="text-xl py-2">'+item.icon+'</div>';
-        return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3">'+preview+'<p class="text-xs font-bold mt-1">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.type+'</p><p class="text-[9px] leading-4 text-zinc-500 mt-1 min-h-8">'+item.effect+'</p><button type="button" '+(inInventory?'data-inventory-item':'data-shop-item')+'="'+item.id+'" class="mt-2 w-full rounded-full py-1.5 text-[10px] font-bold '+(equipped?'bg-white/10 text-zinc-400':'bg-[#C4FF1D] text-black')+'">'+(equipped?'EQUIPPED':inInventory?'EQUIP':has?'OWNED':item.price+' COINS')+'</button></div>';
+        return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3 '+extraClass+'">'+preview+'<p class="text-xs font-bold mt-1">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.type+'</p><p class="text-[9px] leading-4 text-zinc-500 mt-1 min-h-8">'+item.effect+'</p><button type="button" '+(inInventory?'data-inventory-item':'data-shop-item')+'="'+item.id+'" class="mt-2 w-full rounded-full py-1.5 text-[10px] font-bold '+(equipped?'bg-white/10 text-zinc-400':'bg-[#C4FF1D] text-black')+'">'+(equipped?'EQUIPPED':inInventory?'EQUIP':has?'OWNED':item.price+' COINS')+'</button></div>';
       };
-      document.getElementById('progress-shop').innerHTML=unlockedItems.map(item=>renderCosmeticCard(item,false)).join('');
+      const frameUpgradeShopHtml=nextFrameUpgrade
+        ? '<div class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-3"><div class="flex items-center justify-between gap-2 mb-1"><div><p class="text-xs font-bold">FRAME UPGRADES</p><p class="text-[9px] text-zinc-500">One upgrade path · next tier unlocks after purchase</p></div><span class="text-[9px] font-mono text-[#C4FF1D]">'+ownedFrames.length+' / '+progressionShopItems.filter(item=>item.type==='Frame').length+'</span></div>'+renderCosmeticCard(nextFrameUpgrade,false)+'</div>'
+        : '<div class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-4 text-center"><p class="text-xs font-bold text-[#C4FF1D]">ALL FRAME UPGRADES UNLOCKED</p><p class="text-[9px] text-zinc-500 mt-1">You own every profile frame tier.</p></div>';
+      document.getElementById('progress-shop').innerHTML=frameUpgradeShopHtml+unlockedItems.map(item=>renderCosmeticCard(item,false)).join('');
       const inventoryItems=progressionShopItems.filter(item=>owned.includes(item.id));
       const inventory=document.getElementById('progress-inventory');
       const inventoryCount=document.getElementById('inventory-count');
@@ -3298,6 +3305,46 @@ remove showcase settings from Account modal        <button type="submit" id="btn
           document.getElementById('profile-edit-avatar-img').src = dataUrl;
           applyProfileFrame(document.getElementById('profile-edit-avatar-img'), currentPlayer);
         });
+      }
+    });
+
+    document.getElementById('btn-change-profile-password')?.addEventListener('click', async () => {
+      if (!currentAccount) return;
+      const currentPassword = document.getElementById('profile-current-password').value;
+      const newPassword = document.getElementById('profile-new-password').value;
+      const confirmPassword = document.getElementById('profile-confirm-password').value;
+      const feedback = document.getElementById('profile-password-feedback');
+      const button = document.getElementById('btn-change-profile-password');
+      const showFeedback = (message, success=false) => {
+        feedback.textContent = message;
+        feedback.className = 'text-[10px] '+(success?'text-[#C4FF1D]':'text-[#FF3B5C]');
+      };
+      if (!currentPassword || !newPassword || !confirmPassword) { showFeedback('Complete all password fields.'); return; }
+      if (newPassword.length < 6) { showFeedback('New password must be at least 6 characters.'); return; }
+      if (newPassword !== confirmPassword) { showFeedback('New passwords do not match.'); return; }
+      if (currentPassword === newPassword) { showFeedback('Choose a password different from your current one.'); return; }
+      button.disabled = true;
+      button.textContent = 'UPDATING...';
+      feedback.classList.add('hidden');
+      try {
+        const accountRef = getDocRef('accounts', currentAccount.accountId);
+        const accountDoc = await getDoc(accountRef);
+        if (!accountDoc.exists()) throw new Error('Account not found.');
+        const accountData = accountDoc.data();
+        const currentHash = await hashString(currentPassword);
+        if (currentHash !== accountData.passwordHash) throw new Error('Current password is incorrect.');
+        const newHash = await hashString(newPassword);
+        await updateDoc(accountRef, { passwordHash: newHash, passwordUpdatedAt: new Date().toISOString() });
+        currentAccount = { ...currentAccount, passwordHash: newHash };
+        document.getElementById('profile-current-password').value = '';
+        document.getElementById('profile-new-password').value = '';
+        document.getElementById('profile-confirm-password').value = '';
+        showFeedback('Password updated successfully.', true);
+      } catch (err) {
+        showFeedback(err.message || 'Could not update password.');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'UPDATE PASSWORD';
       }
     });
 
