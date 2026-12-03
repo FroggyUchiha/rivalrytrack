@@ -1754,18 +1754,17 @@
       });
       if(chart){
         const width=320,height=112,left=12,right=308,top=16,bottom=82,step=chartResults.length>1?(right-left)/(chartResults.length-1):0;
+        // Plot each match's actual result directly: Win high, Draw slightly lower, Loss low.
+        // Do not use a moving average here; it can make a Draw rise after a Win.
         const values=chartResults.map(item=>item.result==='win'?3:item.result==='draw'?2:0);
-        const smoothed=values.map((value,i)=>{
-          const window=values.slice(Math.max(0,i-2),i+1);
-          return window.reduce((sum,n)=>sum+n,0)/window.length;
-        });
-        const points=smoothed.map((value,i)=>({x:left+i*step,y:bottom-(value/3)*(bottom-top),color:colors[chartResults[i].result]||colors.draw}));
+        const points=values.map((value,i)=>({x:left+i*step,y:bottom-(value/3)*(bottom-top),color:colors[chartResults[i].result]||colors.draw}));
         let path='';
         points.forEach((p,i)=>{
           if(i===0){path='M '+p.x+' '+p.y;return;}
-          const prev=points[i-1],before=points[Math.max(0,i-2)],after=points[Math.min(points.length-1,i+1)];
-          const c1x=prev.x+(p.x-before.x)/6,c1y=prev.y+(p.y-before.y)/6;
-          const c2x=p.x-(after.x-prev.x)/6,c2y=p.y-(after.y-prev.y)/6;
+          const prev=points[i-1],dx=p.x-prev.x,dy=p.y-prev.y;
+          // Rounded, monotonic easing between the real result levels; never overshoots.
+          const c1x=prev.x+dx*0.35,c1y=prev.y+dy*0.2;
+          const c2x=prev.x+dx*0.65,c2y=prev.y+dy*0.8;
           path+=' C '+c1x+' '+c1y+', '+c2x+' '+c2y+', '+p.x+' '+p.y;
         });
         const dots=points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="3.2" fill="'+p.color+'" stroke="#090A0D" stroke-width="1.8"/>').join('');
