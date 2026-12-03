@@ -216,6 +216,9 @@
     html.light-theme .feature-card { background:#FFFCF6 !important; border-color:rgba(112,78,51,.18) !important; }
     html.light-theme #modal-feature-detail > div { background:#FFFCF6 !important; border-color:rgba(112,78,51,.2) !important; }
     html.light-theme #feature-detail-content .feature-stat { background:#E8DED0 !important; }
+    html.light-theme #streak-alert-banner { background:rgba(128,96,68,.08) !important; border-color:rgba(128,96,68,.28) !important; }
+    html.light-theme #active-challenge-banner { background:rgba(56,128,180,.08) !important; border-color:rgba(56,128,180,.25) !important; }
+
   </style>
 </head>
 <body class="min-h-full bg-[#090A0D] text-white flex flex-col antialiased overflow-x-hidden">
@@ -481,14 +484,21 @@
         Counters update the moment either of you logs a match.
       </p>
 
+      <div id="streak-alert-banner" class="hidden mt-5 rounded-2xl border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.07] p-3 text-sm"></div>
+      <div id="active-challenge-banner" class="hidden mt-3 rounded-2xl border border-sky-400/25 bg-sky-400/[0.06] p-3 text-sm"></div>
+
       <!-- FEATURES: horizontally scrollable feature shelf -->
       <section id="features-shelf" class="pt-5 space-y-3">
         <div class="flex items-end justify-between gap-3"><div><h3 class="font-display text-3xl uppercase tracking-wide leading-none">FEATURES</h3><p class="text-xs text-zinc-500 mt-1">Explore your rivalry stats & highlights</p></div><span class="text-[10px] text-zinc-600 font-mono">SWIPE →</span></div>
         <div class="flex gap-3 overflow-x-auto scrollbar-none pb-2 snap-x snap-mandatory" aria-label="Features">
           <button data-feature="graph" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">📈</span><strong class="block text-sm mt-2">Performance</strong><span class="block text-[10px] text-zinc-500 mt-1">Last 10 matches</span></button>
           <button data-feature="hall" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">🏛️</span><strong class="block text-sm mt-2">Hall of Fame</strong><span class="block text-[10px] text-zinc-500 mt-1">All-time records</span></button>
-          <button data-feature="streak" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">🔥</span><strong class="block text-sm mt-2">Win Streak</strong><span class="block text-[10px] text-zinc-500 mt-1">Current run</span></button>
+          <button data-feature="streak" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">🔥</span><strong class="block text-sm mt-2">Win Streak</strong><span class="block text-[10px] text-zinc-500 mt-1">Current record chase</span></button>
           <button data-feature="weekly" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">⭐</span><strong class="block text-sm mt-2">Weekly MVP</strong><span class="block text-[10px] text-zinc-500 mt-1">Last 7 days</span></button>
+          <button data-feature="goal-diff" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">⚔️</span><strong class="block text-sm mt-2">Goal Difference</strong><span class="block text-[10px] text-zinc-500 mt-1">You vs each rival</span></button>
+          <button data-feature="challenge" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">🎲</span><strong class="block text-sm mt-2">Random Challenge</strong><span class="block text-[10px] text-zinc-500 mt-1">Pick your next mission</span></button>
+          <button data-feature="achievements" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">🏅</span><strong class="block text-sm mt-2">Achievements</strong><span class="block text-[10px] text-zinc-500 mt-1">Unlock badges</span></button>
+          <button data-feature="form" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">📊</span><strong class="block text-sm mt-2">Current Form</strong><span class="block text-[10px] text-zinc-500 mt-1">Last 5 results</span></button>
         </div>
       </section>
     </section>
@@ -724,6 +734,7 @@
           <label class="block text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-1.5">Match Date</label>
           <input type="date" id="match-date" required class="w-full bg-[#090A0D] border border-white/[0.08] focus:border-[#C4FF1D] rounded-xl py-2.5 px-3 text-sm font-medium text-white outline-none">
         </div>
+        <div id="active-challenge-note" class="hidden rounded-xl border border-sky-400/25 bg-sky-400/[0.06] p-3 text-xs text-sky-200"></div>
 
         <!-- Score Steppers face-off -->
         <div class="grid grid-cols-2 gap-4 bg-[#090A0D] border border-white/[0.07] rounded-2xl p-4">
@@ -1053,6 +1064,7 @@
     let pendingSyncRivalryId = null;
     let isSavingMatch = false;
     let isConfirmActionRunning = false;
+    let activeMatchChallenge = null;
 
     let unsubRivalries = null;
     let unsubInvites = null;
@@ -1499,6 +1511,7 @@
         allMatchesCache = allM;
         computeAndPublishSummary();
         renderRivalriesList();
+        renderWinStreakAlert();
       }, (err) => console.error("All matches snapshot err", err));
 
       unsubInvites = onSnapshot(getCol('invites'), { includeMetadataChanges: true }, (snapshot) => {
@@ -2188,6 +2201,8 @@
       
       const dateInput = document.getElementById('match-date');
       if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+      const challengeNote=document.getElementById('active-challenge-note');
+      if(challengeNote){challengeNote.classList.toggle('hidden',!activeMatchChallenge);challengeNote.textContent=activeMatchChallenge?'🎲 Active challenge: '+activeMatchChallenge:'';}
 
       updatePkSwitchState();
       openModal('modal-log-match');
@@ -2261,6 +2276,7 @@
         pkA: isPk ? (isPlayerA ? logMyPk : logTheirPk) : 0,
         pkB: isPk ? (isPlayerA ? logTheirPk : logMyPk) : 0,
         date: matchDate || new Date().toISOString().split('T')[0],
+        challenge: activeMatchChallenge || null,
         loggedBy: currentAccount.accountId,
         createdAt: new Date().toISOString()
       };
@@ -2276,6 +2292,7 @@
         // Firestore applies this write to its local cache immediately. Do not wait
         // for the server acknowledgement: it may remain pending for the whole offline session.
         const writePromise = setDoc(getDocRef('rivalry_matches', matchId), matchDoc);
+        if(activeMatchChallenge){activeMatchChallenge=null;renderActiveChallengeBanner();}
         closeModal('modal-log-match');
         writePromise.catch(err => {
           console.error("Save match sync failed", err);
@@ -2910,16 +2927,75 @@
       if (match.isPenalties) return myPk > theirPk ? 'W' : 'L';
       return mine > theirs ? 'W' : mine < theirs ? 'L' : 'D';
     }
+    function getFeatureCreatedAtMs(match) {
+      const value = match?.createdAt;
+      if (value && typeof value.toMillis === 'function') return value.toMillis();
+      if (value && typeof value.seconds === 'number') return value.seconds * 1000;
+      if (typeof value === 'number') return value < 1e12 ? value * 1000 : value;
+      const parsed = value ? Date.parse(value) : NaN;
+      if (Number.isFinite(parsed)) return parsed;
+      const idTime = /^m_(\d+)_/.exec(match?.id || '');
+      return idTime ? Number(idTime[1]) : 0;
+    }
+    function getFeatureDateKey(match) {
+      const raw = String(match?.date || '').trim();
+      const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+      if (parts) {
+        const y=Number(parts[1]),m=Number(parts[2]),d=Number(parts[3]);
+        const check=new Date(Date.UTC(y,m-1,d));
+        if (check.getUTCFullYear()===y && check.getUTCMonth()===m-1 && check.getUTCDate()===d) return Date.UTC(y,m-1,d);
+      }
+      const created=getFeatureCreatedAtMs(match);
+      return created ? Date.UTC(new Date(created).getFullYear(),new Date(created).getMonth(),new Date(created).getDate()) : 0;
+    }
     function getFeatureMatches() {
       return allMatchesCache.map(m => ({...m, rivalry: myRivalries.find(r => r.id === m.rivalryId)}))
         .filter(x => x.rivalry)
-        .sort((a,b) => new Date((a.date||'')+'T00:00:00') - new Date((b.date||'')+'T00:00:00') || new Date(a.createdAt||0)-new Date(b.createdAt||0));
+        .sort((a,b) => getFeatureDateKey(a)-getFeatureDateKey(b) || getFeatureCreatedAtMs(a)-getFeatureCreatedAtMs(b) || String(a.id||'').localeCompare(String(b.id||'')));
+    }
+    function getWinStreakStats(matches) {
+      let current=0,best=0,run=0;
+      matches.forEach(m=>{if(getMyMatchResult(m,m.rivalry)==='W'){run++;best=Math.max(best,run);}else run=0;});
+      for(let i=matches.length-1;i>=0;i--){if(getMyMatchResult(matches[i],matches[i].rivalry)==='W')current++;else break;}
+      return {current,best};
+    }
+    function renderWinStreakAlert() {
+      const el=document.getElementById('streak-alert-banner');
+      if(!el)return;
+      const stats=getWinStreakStats(getFeatureMatches());
+      if(!stats.best || stats.current<Math.max(1,stats.best-2)){el.classList.add('hidden');el.innerHTML='';return;}
+      const message=stats.current>=stats.best
+        ? '🔥 <strong>Record alert:</strong> one more win will set a new personal win-streak record!'
+        : '🔥 <strong>Record chase:</strong> '+(stats.best-stats.current)+' more '+(stats.best-stats.current===1?'win':'wins')+' to break your '+stats.best+'-win record.';
+      el.innerHTML='<div class="flex items-center justify-between gap-2"><span>'+message+'</span><span class="font-mono text-xs text-[#C4FF1D] shrink-0">'+stats.current+'/'+stats.best+'</span></div>';
+      el.classList.remove('hidden');
+    }
+    function renderActiveChallengeBanner() {
+      const el=document.getElementById('active-challenge-banner');
+      if(!el)return;
+      if(!activeMatchChallenge){el.classList.add('hidden');el.innerHTML='';return;}
+      el.innerHTML='<div class="flex items-center justify-between gap-3"><div><p class="text-[10px] uppercase tracking-widest text-sky-300 font-mono">ACTIVE MATCH CHALLENGE</p><p class="font-semibold mt-1">'+activeMatchChallenge.replace(/</g,'&lt;')+'</p></div><button id="btn-clear-active-challenge" type="button" class="text-xs text-zinc-400 underline shrink-0">Clear</button></div>';
+      el.classList.remove('hidden');
+      document.getElementById('btn-clear-active-challenge')?.addEventListener('click',()=>{activeMatchChallenge=null;renderActiveChallengeBanner();});
     }
     function featureStat(label,value,accent='text-white') {
       return '<div class="feature-stat bg-white/[0.04] border border-white/[0.06] rounded-xl p-3"><p class="text-[10px] text-zinc-500 uppercase tracking-wider">'+label+'</p><p class="font-display text-3xl '+accent+' tabular-nums mt-1">'+value+'</p></div>';
     }
+    function escapeFeatureText(value) {
+      return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    const randomMatchChallenges = [
+      'Win by at least 2 goals.',
+      'Score 3 or more goals.',
+      'Keep a clean sheet and win.',
+      'Win by exactly 1 goal.',
+      'Score 4 or more goals.',
+      'Win without taking the match to penalties.',
+      'Win after conceding at least once.',
+      'Hold your rival to 1 goal or fewer and win.'
+    ];
     function openFeature(key) {
-      const title = {graph:'PERFORMANCE GRAPH',hall:'HALL OF FAME',streak:'WIN STREAK',weekly:'WEEKLY MVP'}[key] || 'FEATURE';
+      const title = {graph:'PERFORMANCE GRAPH',hall:'HALL OF FAME',streak:'WIN STREAK',weekly:'WEEKLY MVP','goal-diff':'GOAL DIFFERENCE BATTLE',challenge:'RANDOM CHALLENGE',achievements:'ACHIEVEMENTS & BADGES',form:'CURRENT FORM'}[key] || 'FEATURE';
       const content = document.getElementById('feature-detail-content');
       const matches = getFeatureMatches();
       const wins = matches.filter(m=>getMyMatchResult(m,m.rivalry)==='W').length;
@@ -2934,17 +3010,89 @@
         const x=i=>left+(points.length<=1?(width-left-right)/2:i*(width-left-right)/(points.length-1));
         const y=v=>height-bottom-(v/maxY)*(height-top-bottom);
         const poly=points.map(p=>x(p.i)+','+y(p.value)).join(' ');
-        const dots=points.map(p=>'<circle cx="'+x(p.i)+'" cy="'+y(p.value)+'" r="5" fill="'+(p.result==='W'?'#C4FF1D':p.result==='L'?'#FF3B5C':'#A1A1AA')+'" stroke="#111317" stroke-width="2"><title>'+p.result+' · '+p.date+'</title></circle>').join('');
+        const dots=points.map(p=>'<circle cx="'+x(p.i)+'" cy="'+y(p.value)+'" r="5" fill="'+(p.result==='W'?'#C4FF1D':p.result==='L'?'#FF3B5C':'#A1A1AA')+'" stroke="#111317" stroke-width="2"><title>'+p.result+' · '+escapeFeatureText(p.date)+'</title></circle>').join('');
         const labels=points.map(p=>'<text x="'+x(p.i)+'" y="'+(height-8)+'" fill="#71717A" font-size="10" text-anchor="middle">'+(p.i+1)+'</text>').join('');
         const grid=[0,Math.ceil(maxY/2),maxY].map(v=>'<g><line x1="'+left+'" y1="'+y(v)+'" x2="'+(width-right)+'" y2="'+y(v)+'" stroke="currentColor" opacity=".12" stroke-dasharray="4 5"/><text x="4" y="'+(y(v)+4)+'" fill="#71717A" font-size="10">'+v+'</text></g>').join('');
         html='<p class="text-xs text-zinc-500 mb-3">Cumulative form points · Last '+recent.length+' matches · Win 3, Draw 1, Loss 0.</p><div class="rounded-2xl bg-white/[0.03] border border-white/[0.06] p-3 overflow-hidden"><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Performance line graph" class="w-full h-auto">'+grid+(points.length>1?'<polyline points="'+poly+'" fill="none" stroke="#C4FF1D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':'')+dots+labels+'</svg></div><div class="flex gap-4 text-[10px] text-zinc-500 mt-3"><span class="text-[#C4FF1D]">● Win</span><span class="text-zinc-300">● Draw</span><span class="text-[#FF3B5C]">● Loss</span></div><div class="grid grid-cols-3 gap-2 mt-4">'+featureStat('WINS',wins,'text-[#C4FF1D]')+featureStat('DRAWS',draws,'text-zinc-300')+featureStat('LOSSES',losses,'text-[#FF3B5C]')+'</div>';
       } else if (key === 'streak') {
-        let streak=0, type='W';
-        for(let i=matches.length-1;i>=0;i--){const r=getMyMatchResult(matches[i],matches[i].rivalry);if(i===matches.length-1)type=r;if(r!==type)break;streak++;}
-        html = '<div class="text-center bg-white/[0.04] border border-white/[0.06] rounded-2xl p-7"><div class="text-5xl mb-3">🔥</div><p class="font-display text-6xl '+(type==='W'?'text-[#C4FF1D]':type==='L'?'text-[#FF3B5C]':'text-zinc-300')+'">'+streak+'</p><p class="text-xs text-zinc-400 mt-2 uppercase tracking-widest">'+(type==='W'?'Consecutive wins':type==='L'?'Consecutive losses':matches.length?'Current unbeaten draw run':'No matches yet')+'</p></div><p class="text-[11px] text-zinc-500">Calculated across all your rivalries, from the most recent recorded match.</p>';
+        const stats=getWinStreakStats(matches);
+        const alert=stats.current>=stats.best && stats.best>0
+          ? '<p class="mt-4 text-sm font-semibold text-[#C4FF1D]">One more win sets a new personal record!</p>'
+          : stats.current>=Math.max(1,stats.best-2) && stats.best>0
+            ? '<p class="mt-4 text-sm font-semibold text-[#C4FF1D]">'+(stats.best-stats.current)+' more wins to break your record.</p>'
+            : '';
+        html='<div class="text-center bg-white/[0.04] border border-white/[0.06] rounded-2xl p-7"><div class="text-5xl mb-3">🔥</div><p class="font-display text-6xl text-[#C4FF1D]">'+stats.current+'</p><p class="text-xs text-zinc-400 mt-2 uppercase tracking-widest">Current consecutive wins</p><div class="grid grid-cols-2 gap-2 mt-5">'+featureStat('BEST STREAK',stats.best,'text-[#C4FF1D]')+featureStat('WINS TO RECORD',Math.max(0,stats.best-stats.current+1),'text-white')+'</div>'+alert+'</div><p class="text-[11px] text-zinc-500 mt-3">Matches are ordered by their actual match date. Matches on the same date use their logged time as a tie-breaker. A draw or loss ends the win streak; penalty shootout results decide the winner when enabled.</p>';
+      } else if (key === 'goal-diff') {
+        const rows={};
+        matches.forEach(m=>{
+          const r=m.rivalry,mineIsA=r.playerAId===currentAccount?.accountId||r.mode==='local';
+          const rival=getOpponentInfo(r).name||'Rival',me=currentPlayer?.displayName||currentPlayer?.username||'You';
+          const row=rows[rival]||(rows[rival]={name:rival,for:0,against:0,matches:0});
+          row.for+=Number(mineIsA?m.goalsA:m.goalsB)||0;
+          row.against+=Number(mineIsA?m.goalsB:m.goalsA)||0;
+          row.matches++;
+        });
+        const ranked=Object.values(rows).sort((a,b)=>(b.for-b.against)-(a.for-a.against));
+        html=ranked.length?'<p class="text-xs text-zinc-500 mb-3">Regular-time goals only. Penalty shootout goals are not included.</p>'+ranked.map(row=>{
+          const gd=row.for-row.against,positive=gd>0,negative=gd<0;
+          return '<div class="rounded-xl border border-white/[0.06] bg-white/[0.035] p-3 mb-2"><div class="flex items-center justify-between gap-3"><strong class="text-sm">'+escapeFeatureText(row.name)+'</strong><span class="font-mono text-lg '+(positive?'text-[#C4FF1D]':negative?'text-[#FF3B5C]':'text-zinc-300')+'">'+(gd>0?'+':'')+gd+'</span></div><div class="flex justify-between text-[11px] text-zinc-500 mt-2"><span>YOU '+row.for+' goals</span><span>'+row.matches+' matches</span><span>RIVAL '+row.against+' goals</span></div><div class="h-1.5 rounded-full bg-white/[0.07] mt-3 overflow-hidden"><div class="h-full bg-[#C4FF1D] rounded-full" style="width:'+((row.for+row.against)?(row.for/(row.for+row.against))*100:50)+'%"></div></div></div>';
+        }).join(''):'<p class="text-sm text-zinc-500 text-center py-8">Log matches to compare goal difference.</p>';
+      } else if (key === 'challenge') {
+        let challenge=randomMatchChallenges[Math.floor(Math.random()*randomMatchChallenges.length)];
+        const renderChallenge=()=>'<div class="text-center rounded-2xl border border-white/[0.07] bg-white/[0.04] p-6"><div class="text-5xl mb-3">🎲</div><p class="text-[10px] text-zinc-500 font-mono tracking-widest">YOUR NEXT MATCH MISSION</p><h4 id="random-challenge-text" class="font-display text-3xl mt-3">'+escapeFeatureText(challenge)+'</h4><p class="text-xs text-zinc-500 mt-3">Take this challenge into your next match. It will be attached to the match record when you log the result.</p><div class="grid grid-cols-2 gap-2 mt-6"><button id="btn-reroll-challenge" class="rounded-full border border-white/10 py-2.5 text-xs font-bold">New challenge</button><button id="btn-accept-challenge" class="rounded-full bg-[#C4FF1D] text-black py-2.5 text-xs font-bold">Use challenge</button></div></div>';
+        html=renderChallenge();
+        content.innerHTML=html;
+        const reroll=document.getElementById('btn-reroll-challenge');
+        reroll?.addEventListener('click',()=>{
+          const options=randomMatchChallenges.filter(x=>x!==challenge);
+          challenge=options[Math.floor(Math.random()*options.length)];
+          document.getElementById('random-challenge-text').textContent=challenge;
+        });
+        document.getElementById('btn-accept-challenge')?.addEventListener('click',()=>{
+          activeMatchChallenge=challenge;
+          renderActiveChallengeBanner();
+          closeModal('modal-feature-detail');
+        });
+      } else if (key === 'achievements') {
+        const me=currentPlayer?.displayName||currentPlayer?.username||'You';
+        let goals=0,maxGoals=0,cleanSheets=0,penaltyWins=0,bestUnbeaten=0,unbeatenRun=0,bestStreak=getWinStreakStats(matches).best;
+        matches.forEach(m=>{
+          const r=m.rivalry,mineIsA=r.playerAId===currentAccount?.accountId||r.mode==='local';
+          const mine=Number(mineIsA?m.goalsA:m.goalsB)||0,theirs=Number(mineIsA?m.goalsB:m.goalsA)||0;
+          const result=getMyMatchResult(m,r);
+          goals+=mine;maxGoals=Math.max(maxGoals,mine);
+          if(result==='W'&&theirs===0)cleanSheets++;
+          if(m.isPenalties&&(Number(mineIsA?m.pkA:m.pkB)||0)>(Number(mineIsA?m.pkB:m.pkA)||0))penaltyWins++;
+          if(result!=='L'){unbeatenRun++;bestUnbeaten=Math.max(bestUnbeaten,unbeatenRun);}else unbeatenRun=0;
+        });
+        const badges=[
+          {icon:'🥇',name:'First Victory',desc:'Win your first match',progress:wins+'/1',unlocked:wins>=1},
+          {icon:'🎩',name:'Hat-trick Hero',desc:'Score 3+ goals in one match',progress:maxGoals+'/3',unlocked:maxGoals>=3},
+          {icon:'🧤',name:'Clean Sheet',desc:'Win without conceding',progress:cleanSheets+'/1',unlocked:cleanSheets>=1},
+          {icon:'🔥',name:'Five-Game Streak',desc:'Win 5 matches in a row',progress:bestStreak+'/5',unlocked:bestStreak>=5},
+          {icon:'⚽',name:'Goal Machine',desc:'Score 50 career goals',progress:goals+'/50',unlocked:goals>=50},
+          {icon:'🧊',name:'Penalty Expert',desc:'Win 3 penalty shootouts',progress:penaltyWins+'/3',unlocked:penaltyWins>=3},
+          {icon:'🛡️',name:'Unbeaten Run',desc:'Go 5 matches without a loss',progress:bestUnbeaten+'/5',unlocked:bestUnbeaten>=5},
+          {icon:'🤝',name:'Draw Specialist',desc:'Record 10 draws',progress:draws+'/10',unlocked:draws>=10}
+        ];
+        const unlocked=badges.filter(b=>b.unlocked).length;
+        html='<div class="flex items-center justify-between mb-3"><p class="text-xs text-zinc-500">Badges earned by '+escapeFeatureText(me)+'</p><strong class="font-mono text-[#C4FF1D]">'+unlocked+'/'+badges.length+' UNLOCKED</strong></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+badges.map(b=>'<div class="rounded-xl border p-3 '+(b.unlocked?'border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.06]':'border-white/[0.06] bg-white/[0.025] opacity-65')+'"><div class="flex items-center gap-2"><span class="text-2xl">'+b.icon+'</span><div class="min-w-0"><p class="text-sm font-bold">'+b.name+'</p><p class="text-[10px] text-zinc-500">'+b.desc+'</p></div><span class="ml-auto text-[10px] font-mono '+(b.unlocked?'text-[#C4FF1D]':'text-zinc-500')+'">'+(b.unlocked?'UNLOCKED':'LOCKED')+'</span></div><p class="text-[10px] text-zinc-500 font-mono mt-2">'+b.progress+'</p></div>').join('')+'</div>';
+      } else if (key === 'form') {
+        const me=currentPlayer?.displayName||currentPlayer?.username||'You';
+        const groups={};
+        const addForm=(name,result)=>{const g=groups[name]||(groups[name]=[]);g.push(result);};
+        matches.forEach(m=>{
+          const mineIsA=m.rivalry.playerAId===currentAccount?.accountId||m.rivalry.mode==='local';
+          const mineResult=getMyMatchResult(m,m.rivalry);
+          const rivalName=getOpponentInfo(m.rivalry).name||'Rival';
+          addForm(me,mineResult);
+          addForm(rivalName,mineResult==='W'?'L':mineResult==='L'?'W':'D');
+        });
+        const entries=Object.entries(groups).map(([name,results])=>({name,results:results.slice(-5)}));
+        const badge=result=>'<span title="'+result+'" class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-[10px] font-bold '+(result==='W'?'bg-[#C4FF1D]/15 text-[#C4FF1D]':result==='L'?'bg-[#FF3B5C]/15 text-[#FF3B5C]':'bg-white/10 text-zinc-300')+'">'+result+'</span>';
+        html=entries.length?'<p class="text-xs text-zinc-500 mb-3">Last 5 matches, ordered by match date. Opponent form is grouped by rival.</p>'+entries.map(entry=>'<div class="flex items-center justify-between gap-3 rounded-xl bg-white/[0.035] border border-white/[0.06] p-3 mb-2"><strong class="text-sm truncate">'+escapeFeatureText(entry.name)+'</strong><div class="flex gap-1.5 shrink-0">'+entry.results.map(badge).join('')+'</div></div>').join(''):'<p class="text-sm text-zinc-500 text-center py-8">Log matches to build your current form.</p>';
       } else if (key === 'hall') {
         const records={};
-        const safeName=n=>(n||'Unknown player').replace(/</g,'&lt;').replace(/>/g,'&gt;');
         const ensure=n=>records[n]||(records[n]={wins:0,goals:0,bestStreak:0,run:0});
         let biggestWin={margin:-1,holder:'—',score:''}, highestScore={goals:-1,holder:'—',score:''};
         matches.forEach(m=>{
@@ -2963,24 +3111,23 @@
         const ranked=Object.entries(records);
         const leader=field=>ranked.slice().sort((a,b)=>b[1][field]-a[1][field])[0]||null;
         const winLeader=leader('wins'),goalLeader=leader('goals'),streakLeader=leader('bestStreak');
-        const achievement=(label,value,holder,detail='')=>'<div class="feature-stat bg-white/[0.04] border border-white/[0.06] rounded-xl p-4"><p class="text-[10px] text-zinc-500 uppercase tracking-wider">'+label+'</p><p class="font-display text-3xl text-[#C4FF1D] mt-1">'+value+'</p><p class="text-sm font-semibold text-white mt-2">'+safeName(holder)+'</p>'+(detail?'<p class="text-[10px] text-zinc-500 mt-1">'+detail+'</p>':'')+'</div>';
-        html=ranked.length?'<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+achievement('MOST WINS',winLeader[1].wins,winLeader[0],'Career wins')+achievement('TOP GOALSCORER',goalLeader[1].goals,goalLeader[0],'Goals scored')+achievement('BIGGEST WIN',biggestWin.margin,biggestWin.holder,biggestWin.score+' goal difference')+achievement('LONGEST WIN STREAK',streakLeader[1].bestStreak,streakLeader[0],'Consecutive wins')+achievement('HIGHEST SCORING MATCH',highestScore.goals,highestScore.holder,highestScore.score+' total goals')+'</div>':'<p class="text-sm text-zinc-500 text-center py-8">Log matches to start building your Hall of Fame.</p>';
+        const achievement=(label,value,holder,detail='')=>'<div class="feature-stat bg-white/[0.04] border border-white/[0.06] rounded-xl p-4"><p class="text-[10px] text-zinc-500 uppercase tracking-wider">'+label+'</p><p class="font-display text-3xl text-[#C4FF1D] mt-1">'+value+'</p><p class="text-sm font-semibold text-white mt-2">'+escapeFeatureText(holder)+'</p>'+(detail?'<p class="text-[10px] text-zinc-500 mt-1">'+escapeFeatureText(detail)+'</p>':'')+'</div>';
+        html=ranked.length?'<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+achievement('MOST WINS',winLeader[1].wins,winLeader[0],'Career wins')+achievement('TOP GOALSCORER',leader('goals')[1].goals,leader('goals')[0],'Goals scored')+achievement('BIGGEST WIN',Math.max(0,biggestWin.margin),biggestWin.holder,biggestWin.score+' goal difference')+achievement('LONGEST WIN STREAK',streakLeader[1].bestStreak,streakLeader[0],'Consecutive wins')+achievement('HIGHEST SCORING MATCH',highestScore.goals,highestScore.holder,highestScore.score+' total goals')+'</div>':'<p class="text-sm text-zinc-500 text-center py-8">Log matches to start building your Hall of Fame.</p>';
       } else if (key === 'weekly') {
-        const since=new Date(); since.setDate(since.getDate()-6); since.setHours(0,0,0,0);
-        const week=matches.filter(m=>new Date((m.date||'')+'T00:00:00')>=since);
-        const score={}; const names={}; const add=(name,pts)=>{score[name]=(score[name]||0)+pts;names[name]=name;};
-        week.forEach(m=>{const result=getMyMatchResult(m,m.rivalry), mineIsA=m.rivalry.playerAId===currentAccount?.accountId||m.rivalry.mode==='local'; const mineName=currentPlayer?.displayName||currentPlayer?.username||'You'; const rivalName=getOpponentInfo(m.rivalry).name||'Rival'; add(mineName,result==='W'?3:result==='D'?1:0); add(rivalName,result==='L'?3:result==='D'?1:0);});
+        const now=new Date(),since=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()-6);
+        const week=matches.filter(m=>getFeatureDateKey(m)>=since);
+        const score={}; const add=(name,pts)=>{score[name]=(score[name]||0)+pts;};
+        week.forEach(m=>{const result=getMyMatchResult(m,m.rivalry),mineName=currentPlayer?.displayName||currentPlayer?.username||'You',rivalName=getOpponentInfo(m.rivalry).name||'Rival';add(mineName,result==='W'?3:result==='D'?1:0);add(rivalName,result==='L'?3:result==='D'?1:0);});
         const ranked=Object.keys(score).filter(n=>score[n]>0).sort((a,b)=>score[b]-score[a]);
-        html=ranked.length?'<div class="text-center bg-white/[0.04] border border-white/[0.06] rounded-2xl p-6"><div class="text-5xl mb-3">⭐</div><p class="text-[10px] text-zinc-500 tracking-widest">THIS WEEK’S MVP</p><h4 class="font-display text-3xl mt-2">'+ranked[0].replace(/</g,'&lt;')+'</h4><p class="text-[#C4FF1D] font-mono text-sm mt-2">'+score[ranked[0]]+' POINTS</p><p class="text-[10px] text-zinc-500 mt-2">Last 7 calendar days · Win 3 pts · Draw 1 pt</p></div>'+ranked.slice(1).map((n,i)=>'<div class="flex justify-between bg-white/[0.04] rounded-xl p-3 text-sm"><span>'+(i+2)+'. '+n.replace(/</g,'&lt;')+'</span><strong class="font-mono">'+score[n]+' pts</strong></div>').join(''):'<p class="text-sm text-zinc-500 text-center py-8">No matches recorded in the last 7 days yet.</p>';
+        html=ranked.length?'<div class="text-center bg-white/[0.04] border border-white/[0.06] rounded-2xl p-6"><div class="text-5xl mb-3">⭐</div><p class="text-[10px] text-zinc-500 tracking-widest">THIS WEEK’S MVP</p><h4 class="font-display text-3xl mt-2">'+escapeFeatureText(ranked[0])+'</h4><p class="text-[#C4FF1D] font-mono text-sm mt-2">'+score[ranked[0]]+' POINTS</p><p class="text-[10px] text-zinc-500 mt-2">Last 7 calendar days · Win 3 pts · Draw 1 pt</p></div>'+ranked.slice(1).map((n,i)=>'<div class="flex justify-between bg-white/[0.04] rounded-xl p-3 text-sm"><span>'+(i+2)+'. '+escapeFeatureText(n)+'</span><strong class="font-mono">'+score[n]+' pts</strong></div>').join(''):'<p class="text-sm text-zinc-500 text-center py-8">No matches recorded in the last 7 days yet.</p>';
       }
+      if(key!=='challenge') content.innerHTML=html;
       document.getElementById('feature-detail-title').textContent=title;
-      content.innerHTML=html;
       openModal('modal-feature-detail');
     }
     document.querySelectorAll('[data-feature]').forEach(btn=>btn.addEventListener('click',()=>openFeature(btn.dataset.feature)));
     document.getElementById('btn-close-feature')?.addEventListener('click',()=>closeModal('modal-feature-detail'));
     document.getElementById('modal-feature-detail')?.addEventListener('click',e=>{if(e.target.id==='modal-feature-detail')closeModal('modal-feature-detail');});
-
     async function shareMatchCard(match, rivalry) {
       const mineIsA=rivalry.playerAId===currentAccount?.accountId||rivalry.mode==='local';
       const mine=mineIsA?match.goalsA:match.goalsB, theirs=mineIsA?match.goalsB:match.goalsA;
