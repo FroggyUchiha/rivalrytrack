@@ -481,7 +481,7 @@
           <button id="feature-card-current-form" type="button" class="min-w-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-sky-400/10 flex items-center justify-center text-xl mb-2">📊</span><strong class="block text-xs text-white font-display uppercase">Current Form</strong><span class="block text-[9px] leading-4 text-zinc-500 mt-1">Your last 10 match results</span><div id="feature-form-preview" class="flex gap-1.5 mt-2.5 min-h-6"></div></button>
           <button id="feature-card-random-challenge" type="button" class="min-w-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-amber-400/10 flex items-center justify-center text-xl mb-2">🎲</span><strong class="block text-xs text-white font-display uppercase">Random Challenge</strong><span id="feature-random-preview" class="block text-[9px] leading-4 text-zinc-500 mt-1">Get a challenge for your next match</span></button>
           <button id="feature-card-goal-difference" type="button" class="min-w-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-[#C4FF1D]/10 flex items-center justify-center text-xl mb-2">⚖️</span><strong class="block text-xs text-white font-display uppercase">Goal Difference</strong><span id="feature-goal-diff-preview" class="block text-[9px] leading-4 text-zinc-500 mt-1">Regulation goals only</span></button>
-          <button id="feature-card-local-duel" type="button" class="min-w-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-rose-400/10 flex items-center justify-center text-xl mb-2">🎮</span><strong class="block text-xs text-white font-display uppercase">Local Duel</strong><span class="block text-[9px] leading-4 text-zinc-500 mt-1">Two accounts · one phone · split-screen</span></button>
+          <button id="feature-card-win-streak" type="button" class="min-w-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-rose-400/10 flex items-center justify-center text-xl mb-2">🔥</span><strong class="block text-xs text-white font-display uppercase">Win Streak</strong><span id="feature-win-streak-preview" class="block text-[9px] leading-4 text-zinc-500 mt-1">Track consecutive wins</span></button>
         </div>
         <div id="feature-streak-alert" class="hidden rounded-xl border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.06] px-3 py-2 text-xs text-[#C4FF1D] font-semibold"></div>
       </section>
@@ -872,7 +872,7 @@
   <div id="modal-feature-halloffame" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-5 shadow-2xl relative max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4"><div><h3 class="font-display text-2xl text-white uppercase">HALL OF FAME</h3><p class="text-[10px] text-zinc-500 mt-1">App-wide records and leaderboard achievements</p></div><button onclick="closeModal('modal-feature-halloffame')" class="text-zinc-500 hover:text-white p-1">✕</button></div>
-      <p class="text-[10px] text-zinc-500 mb-3">Every title is earned by a player across the whole app.</p><div id="feature-hof-leaders" class="space-y-2"></div>
+      <p class="text-[10px] text-zinc-500 mb-3">App-wide records. Each achievement shows the player who currently holds it. Minimum match counts apply to averages.</p><div id="feature-hof-leaders" class="space-y-2"></div>
     </div>
   </div>
 
@@ -884,13 +884,6 @@
 
   <!-- GOAL DIFFERENCE MODAL -->
   <div id="modal-goal-difference" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"><div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-sm w-full p-5 shadow-2xl relative"><div class="flex items-center justify-between mb-4"><div><h3 class="font-display text-2xl text-white uppercase">GOAL DIFFERENCE</h3><p class="text-[10px] text-zinc-500 mt-1">Regulation goals only — penalties excluded</p></div><button onclick="closeModal('modal-goal-difference')" class="text-zinc-500 hover:text-white p-1">✕</button></div><div class="rounded-2xl bg-[#090A0D] border border-white/[0.06] p-4 text-center"><p class="text-[9px] font-mono text-zinc-500 uppercase">Your total goal difference</p><p id="feature-goal-difference-value" class="font-display text-6xl text-[#C4FF1D] mt-2">+0</p><p id="feature-goal-difference-average" class="text-xs text-zinc-400 mt-2">0.00 per match</p></div><div class="grid grid-cols-2 gap-2 mt-3"><div class="rounded-xl bg-[#090A0D] p-3"><p class="text-[9px] text-zinc-500">GOALS SCORED</p><p id="feature-goals-for-average" class="font-display text-2xl text-white">0</p><p id="feature-goals-for-per-match" class="text-[9px] text-zinc-500">0.00 / match</p></div><div class="rounded-xl bg-[#090A0D] p-3"><p class="text-[9px] text-zinc-500">GOALS CONCEDED</p><p id="feature-goals-against-average" class="font-display text-2xl text-white">0</p><p id="feature-goals-against-per-match" class="text-[9px] text-zinc-500">0.00 / match</p></div></div></div></div>
-
-  <!-- LOCAL DUEL: TWO SAVED ACCOUNTS ON ONE PHONE -->
-  <div id="modal-local-duel" class="hidden fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3"><div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-4 sm:p-5 shadow-2xl relative max-h-[94dvh] overflow-y-auto"><div class="flex items-center justify-between mb-4"><div><h3 class="font-display text-2xl text-white uppercase">LOCAL DUEL</h3><p class="text-[10px] text-zinc-500 mt-1">Two accounts · one phone · private PIN unlock</p></div><button onclick="closeModal('modal-local-duel')" class="text-zinc-500 hover:text-white p-1">✕</button></div>
-    <div id="local-duel-setup" class="space-y-3"><div class="rounded-xl border border-[#C4FF1D]/20 bg-[#C4FF1D]/[0.05] p-3"><p class="text-[9px] font-mono text-[#C4FF1D] uppercase">Player A · Signed-in account</p><p id="local-duel-account-a" class="text-sm font-bold text-white mt-1">Current account</p><label class="block text-[10px] text-zinc-500 mt-3 mb-1">Set a 4–8 digit PIN</label><input id="local-duel-pin-a" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Player A PIN" class="w-full bg-[#090A0D] border border-white/[0.08] rounded-xl px-3 py-3 text-base tracking-[.35em] text-white"></div><div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3 space-y-2"><p class="text-[9px] font-mono text-rose-300 uppercase">Player B · Add second account</p><input id="local-duel-username-b" autocomplete="username" placeholder="Second account username" class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-3 text-sm text-white"><input id="local-duel-password-b" type="password" autocomplete="current-password" placeholder="Second account password" class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-3 text-sm text-white"><label class="block text-[10px] text-zinc-500 mt-2 mb-1">Player B PIN · 4–8 digits</label><input id="local-duel-pin-b" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Player B PIN" class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-3 text-base tracking-[.35em] text-white"></div><button id="btn-local-duel-save-setup" type="button" class="w-full rounded-full py-3 bg-[#C4FF1D] text-black text-xs font-bold">Save both players on this phone</button><p id="local-duel-setup-error" class="text-[10px] text-rose-400"></p><p class="text-[9px] text-zinc-600 leading-relaxed">The account password is checked once and is not saved. PIN hashes and account IDs stay on this device.</p></div>
-    <div id="local-duel-unlock" class="hidden space-y-3"><div class="grid grid-cols-2 gap-2"><div class="rounded-xl bg-[#090A0D] border border-[#C4FF1D]/20 p-3"><p class="text-[9px] font-mono text-[#C4FF1D]">PLAYER A</p><p id="local-duel-unlock-name-a" class="text-xs font-bold text-white truncate mt-1">Player A</p><input id="local-duel-unlock-pin-a" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" class="w-full mt-3 bg-[#111317] border border-white/[0.08] rounded-lg px-2 py-3 text-center text-base tracking-[.25em] text-white"><button id="btn-local-duel-unlock-a" type="button" class="w-full mt-2 rounded-full py-2 bg-white/[0.08] text-white text-[10px] font-bold">Unlock A</button><p id="local-duel-status-a" class="text-[9px] text-zinc-500 mt-2">Locked</p></div><div class="rounded-xl bg-[#090A0D] border border-rose-400/20 p-3"><p class="text-[9px] font-mono text-rose-300">PLAYER B</p><p id="local-duel-unlock-name-b" class="text-xs font-bold text-white truncate mt-1">Player B</p><input id="local-duel-unlock-pin-b" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" class="w-full mt-3 bg-[#111317] border border-white/[0.08] rounded-lg px-2 py-3 text-center text-base tracking-[.25em] text-white"><button id="btn-local-duel-unlock-b" type="button" class="w-full mt-2 rounded-full py-2 bg-white/[0.08] text-white text-[10px] font-bold">Unlock B</button><p id="local-duel-status-b" class="text-[9px] text-zinc-500 mt-2">Locked</p></div></div><button id="btn-local-duel-reset-setup" type="button" class="text-[10px] text-zinc-500 underline">Change saved accounts / PINs</button></div>
-    <div id="local-duel-play" class="hidden space-y-3"><div class="flex rounded-xl bg-[#090A0D] p-1 border border-white/[0.06]"><button id="btn-local-duel-casual" type="button" class="flex-1 rounded-lg py-2 text-xs font-bold bg-[#1A1D24] text-white">CASUAL</button><button id="btn-local-duel-ranked" type="button" class="flex-1 rounded-lg py-2 text-xs font-bold text-zinc-500">DUEL</button></div><p id="local-duel-mode-hint" class="text-[9px] text-zinc-500 text-center">Casual matches are saved separately and do not change competitive records.</p><div class="grid grid-cols-2 gap-2"><div class="min-w-0 rounded-2xl bg-[#090A0D] border border-[#C4FF1D]/25 p-3 text-center"><img id="local-duel-avatar-a" class="w-11 h-11 mx-auto rounded-full object-cover border border-[#C4FF1D]" alt=""><p id="local-duel-name-a" class="text-xs font-bold text-white truncate mt-2">Player A</p><div class="flex items-center justify-center gap-3 mt-3"><button type="button" id="btn-local-duel-a-minus" class="w-9 h-9 rounded-full bg-white/[0.07] text-white text-lg">−</button><strong id="local-duel-score-a" class="font-display text-4xl text-[#C4FF1D] tabular-nums">0</strong><button type="button" id="btn-local-duel-a-plus" class="w-9 h-9 rounded-full bg-white/[0.07] text-white text-lg">+</button></div></div><div class="min-w-0 rounded-2xl bg-[#090A0D] border border-rose-400/25 p-3 text-center"><img id="local-duel-avatar-b" class="w-11 h-11 mx-auto rounded-full object-cover border border-rose-400" alt=""><p id="local-duel-name-b" class="text-xs font-bold text-white truncate mt-2">Player B</p><div class="flex items-center justify-center gap-3 mt-3"><button type="button" id="btn-local-duel-b-minus" class="w-9 h-9 rounded-full bg-white/[0.07] text-white text-lg">−</button><strong id="local-duel-score-b" class="font-display text-4xl text-rose-300 tabular-nums">0</strong><button type="button" id="btn-local-duel-b-plus" class="w-9 h-9 rounded-full bg-white/[0.07] text-white text-lg">+</button></div></div></div><label class="block text-[10px] text-zinc-400">Match date<input id="local-duel-date" type="date" class="w-full mt-1 bg-[#090A0D] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-white"></label><div class="rounded-xl bg-[#090A0D] border border-white/[0.07] p-3"><div class="flex items-center justify-between gap-2"><div><p class="text-xs font-bold text-white">Decided on penalties — P.K</p><p class="text-[9px] text-zinc-500">Only available when the score is level</p></div><input id="local-duel-pk-toggle" type="checkbox" class="accent-lime-400" disabled></div><div id="local-duel-pk-scores" class="hidden grid grid-cols-2 gap-3 mt-3"><label class="text-[9px] text-zinc-500">PLAYER A P.K<input id="local-duel-pk-a" type="number" min="0" max="30" value="4" class="w-full mt-1 bg-[#111317] border border-white/[0.08] rounded-lg px-2 py-2 text-white"></label><label class="text-[9px] text-zinc-500">PLAYER B P.K<input id="local-duel-pk-b" type="number" min="0" max="30" value="3" class="w-full mt-1 bg-[#111317] border border-white/[0.08] rounded-lg px-2 py-2 text-white"></label></div></div><button id="btn-local-duel-save-match" type="button" class="w-full rounded-full py-3 bg-[#C4FF1D] text-black text-xs font-bold">Save Match</button><p id="local-duel-save-feedback" class="text-[10px] text-center text-zinc-500"></p></div>
-  </div></div>
 
   <!-- MODAL 3: USER PROFILE & SETTINGS / ACCOUNT DELETION -->
   <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1527,6 +1520,8 @@
       document.getElementById('dash-player-handle').textContent = '@' + currentPlayer.username;
       document.getElementById('dash-player-team').textContent = currentPlayer.favoriteTeam || 'FC 27';
       renderProgression();
+      renderDashboardFeatureWidgets();
+      loadPendingRandomChallenge();
     }
 
     // 7. SETUP PLAYER CARD & CLUB CHIPS
@@ -1705,17 +1700,73 @@
         container.appendChild(pill);
       });
     }
-    function renderFeatureHallOfFame() {
-      const stats=getProgressionStats();
-      const losses=Math.max(0,stats.matches-stats.wins-stats.draws);
-      const cards=[['MATCHES',stats.matches],['WINS',stats.wins],['GOALS',stats.goals],['DRAWS',stats.draws],['LOSSES',losses],['BEST WIN STREAK',getWinStreakStats().best]];
-      document.getElementById('feature-hof-stats').innerHTML=cards.map(([label,value])=>'<div class="rounded-xl bg-[#090A0D] border border-white/[0.06] p-3"><p class="text-[9px] text-zinc-500">'+label+'</p><p class="font-display text-2xl text-white mt-1">'+Number(value).toLocaleString()+'</p></div>').join('');
-      const unlocked=Array.isArray(currentPlayer?.achievements)?currentPlayer.achievements:[];
-      const honours=lifetimeAchievements.map(a=>{
-        const done=unlocked.includes(a.id);
-        return '<div class="flex items-center gap-2 rounded-lg border '+(done?'border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.05]':'border-white/[0.06]')+' p-2"><span class="text-lg">'+a.icon+'</span><span class="min-w-0 flex-1"><strong class="block text-[11px] '+(done?'text-[#C4FF1D]':'text-white')+'">'+a.title+'</strong><small class="block text-[9px] text-zinc-500">'+a.detail+'</small></span><span class="text-[9px] '+(done?'text-[#C4FF1D]':'text-zinc-600')+'">'+(done?'UNLOCKED':'LOCKED')+'</span></div>';
-      }).join('');
-      document.getElementById('feature-hof-honours').innerHTML=honours;
+    async function renderFeatureHallOfFame() {
+      const container=document.getElementById('feature-hof-leaders');if(!container)return;
+      container.innerHTML='<p class="text-xs text-zinc-500">Loading app-wide records…</p>';
+      try {
+        const snap=await getDocs(getCol('players')),players=[];
+        snap.forEach(d=>{const p=d.data()||{},v=p.publicSummary||{},matches=Number(v.totalMatches||0);if(matches>0)players.push({name:p.displayName||p.username||'Player',handle:p.username?'@'+p.username:'',matches,wins:Number(v.wins||0),draws:Number(v.draws||0),goalsFor:Number(v.goalsFor||0),goalsAgainst:Number(v.goalsAgainst||0)});});
+        const records=[
+          {title:'MOST WINS',icon:'🏆',min:1,score:p=>p.wins,value:p=>p.wins+' wins',mode:'max'},
+          {title:'MOST GOALS SCORED PER MATCH',icon:'⚽',min:5,score:p=>p.goalsFor/p.matches,value:p=>(p.goalsFor/p.matches).toFixed(2)+' goals / match',mode:'max'},
+          {title:'FEWEST GOALS CONCEDED PER MATCH',icon:'🧤',min:5,score:p=>p.goalsAgainst/p.matches,value:p=>(p.goalsAgainst/p.matches).toFixed(2)+' conceded / match',mode:'min'},
+          {title:'BEST WIN RATE',icon:'📈',min:10,score:p=>p.wins/p.matches,value:p=>(p.wins/p.matches*100).toFixed(1)+'% · '+p.wins+'/'+p.matches+' wins',mode:'max'},
+          {title:'MOST MATCHES PLAYED',icon:'🎮',min:1,score:p=>p.matches,value:p=>p.matches+' matches',mode:'max'},
+          {title:'MOST DRAWS',icon:'🤝',min:1,score:p=>p.draws,value:p=>p.draws+' draws',mode:'max'}
+        ];
+        container.replaceChildren();
+        records.forEach(rec=>{const eligible=players.filter(p=>p.matches>=rec.min),card=document.createElement('div');card.className='rounded-xl border border-white/[0.07] bg-[#090A0D] p-3';const heading=document.createElement('p');heading.className='text-[9px] font-mono uppercase tracking-wider text-zinc-500';heading.textContent=rec.icon+'  '+rec.title;card.appendChild(heading);
+          if(!eligible.length){const e=document.createElement('p');e.className='text-xs text-zinc-500 mt-2';e.textContent='Waiting for '+rec.min+' matches per player';card.appendChild(e);}
+          else{const vals=eligible.map(rec.score),best=rec.mode==='min'?Math.min(...vals):Math.max(...vals),winners=eligible.filter(p=>Math.abs(rec.score(p)-best)<1e-9);const names=document.createElement('p');names.className='text-sm font-bold text-white mt-2';names.textContent=winners.map(p=>p.name).join(' · ');const value=document.createElement('p');value.className='text-[10px] text-[#C4FF1D] mt-1';value.textContent=rec.value(winners[0])+(winners.length>1?' · Tied':'');const handles=document.createElement('p');handles.className='text-[9px] text-zinc-600 mt-1';handles.textContent=winners.map(p=>p.handle).filter(Boolean).join(' · ');card.append(names,value,handles);}
+          container.appendChild(card);
+        });
+        if(!players.length)container.innerHTML='<p class="text-xs text-zinc-500">No public match records yet. Play and log matches to enter the Hall of Fame.</p>';
+      }catch(err){console.error('Hall of Fame load failed',err);container.innerHTML='<p class="text-xs text-amber-400">App-wide records could not load. Check your connection and try again.</p>';}
+    }
+    function renderFeatureCurrentForm(){
+      const results=getMyFeatureMatchResults().slice(-10).reverse(),preview=document.getElementById('feature-form-preview'),list=document.getElementById('feature-current-form-list');
+      if(preview)preview.replaceChildren();if(list)list.replaceChildren();
+      if(!results.length){if(preview){const e=document.createElement('span');e.className='text-[9px] text-zinc-600';e.textContent='No matches yet';preview.appendChild(e);}if(list){const e=document.createElement('p');e.className='text-xs text-zinc-500';e.textContent='Log your first match to build your form.';list.appendChild(e);}return;}
+      results.forEach(({match,result})=>{const color=result==='win'?'#C4FF1D':result==='loss'?'#FF3B5C':'#A1A1AA';if(preview){const pill=document.createElement('span');pill.className='w-5 h-5 rounded-md flex items-center justify-center text-[9px] font-bold';pill.style.background=color+'20';pill.style.color=color;pill.textContent=result==='win'?'W':result==='loss'?'L':'D';preview.appendChild(pill);}
+        if(list){const row=document.createElement('div');row.className='flex items-center justify-between gap-3 rounded-xl bg-[#090A0D] border border-white/[0.06] px-3 py-2.5';const rival=myRivalries.find(r=>r.id===match.rivalryId),left=document.createElement('div');left.className='min-w-0';const name=document.createElement('p');name.className='text-xs font-bold text-white truncate';name.textContent=getOpponentInfo(rival).name;const date=document.createElement('p');date.className='text-[9px] text-zinc-500 mt-0.5';date.textContent=formatMatchDate(match.date);left.append(name,date);const isA=rival?.mode==='local'||rival?.playerAId===currentAccount?.accountId,score=document.createElement('strong');score.className='font-display text-xl text-white tabular-nums';score.textContent=(isA?match.goalsA:match.goalsB)+' – '+(isA?match.goalsB:match.goalsA);const badge=document.createElement('span');badge.className='w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-bold';badge.style.background=color+'20';badge.style.color=color;badge.textContent=result==='win'?'W':result==='loss'?'L':'D';const right=document.createElement('div');right.className='flex items-center gap-2 shrink-0';right.append(score,badge);row.append(left,right);list.appendChild(row);}
+      });
+    }
+    function renderGoalDifference(){
+      const stats=getProgressionStats(),diff=stats.goals-stats.goalsAgainst,m=stats.matches||0,signed=(diff>0?'+':'')+diff,val=document.getElementById('feature-goal-difference-value');
+      if(val){val.textContent=signed;val.className='font-display text-6xl mt-2 '+(diff>0?'text-[#C4FF1D]':diff<0?'text-[#FF3B5C]':'text-white');}
+      const avg=document.getElementById('feature-goal-difference-average');if(avg)avg.textContent=(m?diff/m:0).toFixed(2)+' average goal difference per match';
+      const gf=document.getElementById('feature-goals-for-average'),ga=document.getElementById('feature-goals-against-average');if(gf)gf.textContent=stats.goals;if(ga)ga.textContent=stats.goalsAgainst;
+      const gfp=document.getElementById('feature-goals-for-per-match'),gap=document.getElementById('feature-goals-against-per-match');if(gfp)gfp.textContent=(m?stats.goals/m:0).toFixed(2)+' / match';if(gap)gap.textContent=(m?stats.goalsAgainst/m:0).toFixed(2)+' / match';
+      const p=document.getElementById('feature-goal-diff-preview');if(p)p.textContent=signed+' goal difference · '+(m?diff/m:0).toFixed(2)+' avg';
+    }
+    function renderDashboardFeatureWidgets(){
+      renderFeatureCurrentForm();renderGoalDifference();const st=getWinStreakStats(),a=document.getElementById('feature-streak-alert'),p=document.getElementById('feature-win-streak-preview');
+      if(p)p.textContent=st.current+' current · '+st.best+' best';if(a){if(st.current>=3){a.textContent='🔥 '+st.current+' MATCH WIN STREAK — keep it going!';a.classList.remove('hidden');}else a.classList.add('hidden');}
+    }
+    const randomChallengePool=[
+      {title:'Win by 2+',description:'Win your next match with a two-goal margin.',test:(a,b)=>a-b>=2},
+      {title:'Score 3 goals',description:'Score at least three goals in regulation time.',test:a=>a>=3},
+      {title:'Clean Sheet',description:'Win without conceding a goal.',test:(a,b)=>a>b&&b===0},
+      {title:'Five-star attack',description:'Score at least five goals in regulation time.',test:a=>a>=5},
+      {title:'No defeat',description:'Finish your next match without losing.',test:(a,b)=>a>=b}
+    ];
+    let pendingRandomChallenge=null;
+    function renderRandomChallenge(){
+      const title=document.getElementById('random-challenge-title'),desc=document.getElementById('random-challenge-description'),select=document.getElementById('random-challenge-rival');
+      if(title)title.textContent=pendingRandomChallenge?.title||'Generate your challenge';if(desc)desc.textContent=pendingRandomChallenge?.description||'Pick a challenge, then start a match against a rival.';
+      if(select){select.replaceChildren();myRivalries.forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=getOpponentInfo(r).name;select.appendChild(o);});}
+    }
+    function generateRandomChallenge(){
+      pendingRandomChallenge=randomChallengePool[Math.floor(Math.random()*randomChallengePool.length)];renderRandomChallenge();
+      const f=document.getElementById('random-challenge-feedback');if(f)f.textContent='Challenge ready. Complete it in your next match.';
+      try{localStorage.setItem('rivalry_pending_challenge',pendingRandomChallenge.title);}catch(e){}
+    }
+    function loadPendingRandomChallenge(){try{const title=localStorage.getItem('rivalry_pending_challenge');pendingRandomChallenge=randomChallengePool.find(c=>c.title===title)||null;}catch(e){}}
+    function checkRandomChallenge(match){
+      if(!pendingRandomChallenge)return;const a=activeRivalry?.mode==='local'||activeRivalry?.playerAId===currentAccount?.accountId,mine=Number(a?match.goalsA:match.goalsB),theirs=Number(a?match.goalsB:match.goalsA),ok=pendingRandomChallenge.test(mine,theirs),title=pendingRandomChallenge.title;
+      pendingRandomChallenge=null;try{localStorage.removeItem('rivalry_pending_challenge');}catch(e){}
+      const f=document.getElementById('random-challenge-feedback');if(f)f.textContent=ok?'Challenge completed! Generate another one.':'Challenge missed this time. Generate another when ready.';
+      if(ok)alert('Challenge completed: '+title+'!');
     }
     function renderProgression() {
       if (!currentPlayer) return;
@@ -1902,6 +1953,7 @@
           }
         });
         myRivalries = list;
+        renderDashboardFeatureWidgets();
         evaluateProgression();
         if (activeRivalry) {
           const updated = list.find(r => r.id === activeRivalry.id);
@@ -1916,6 +1968,7 @@
         const allM = [];
         snapshot.forEach(d => allM.push(d.data()));
         allMatchesCache = allM;
+        renderDashboardFeatureWidgets();
         evaluateProgression();
         computeAndPublishSummary();
         renderRivalriesList();
@@ -2692,6 +2745,7 @@
         // Firestore applies this write to its local cache immediately. Do not wait
         // for the server acknowledgement: it may remain pending for the whole offline session.
         const writePromise = setDoc(getDocRef('rivalry_matches', matchId), matchDoc);
+        checkRandomChallenge(matchDoc);
         closeModal('modal-log-match');
         writePromise.catch(err => {
           console.error("Save match sync failed", err);
@@ -2864,6 +2918,17 @@
     document.getElementById('feature-card-halloffame')?.addEventListener('click', () => {
       renderFeatureHallOfFame(); openModal('modal-feature-halloffame');
     });
+    document.getElementById('feature-card-current-form')?.addEventListener('click',()=>{renderFeatureCurrentForm();openModal('modal-feature-current-form');});
+    document.getElementById('feature-card-random-challenge')?.addEventListener('click',()=>{loadPendingRandomChallenge();renderRandomChallenge();openModal('modal-random-challenge');});
+    document.getElementById('btn-generate-random-challenge')?.addEventListener('click',generateRandomChallenge);
+    document.getElementById('btn-start-random-challenge')?.addEventListener('click',()=>{
+      const id=document.getElementById('random-challenge-rival')?.value,rival=myRivalries.find(r=>r.id===id);
+      if(!pendingRandomChallenge){document.getElementById('random-challenge-feedback').textContent='Generate a challenge first.';return;}
+      if(!rival){document.getElementById('random-challenge-feedback').textContent='Add a rival first to start.';return;}
+      closeModal('modal-random-challenge');openRivalPage(rival);document.getElementById('btn-log-match-trigger')?.click();
+    });
+    document.getElementById('feature-card-goal-difference')?.addEventListener('click',()=>{renderGoalDifference();openModal('modal-goal-difference');});
+    document.getElementById('feature-card-win-streak')?.addEventListener('click',()=>{renderFeatureWinStreak();openModal('modal-feature-winstreak');});
 
     document.getElementById('profile-avatar-file')?.addEventListener('change', (e) => {
       const file = e.target.files[0];
