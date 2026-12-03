@@ -35,6 +35,35 @@ jobs:
         run: npm run build:web
       - name: Generate Android project
         run: npx cap add android
+      - name: Apply Rivalry Tracker app icon
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          RES="android/app/src/main/res"
+          mkdir -p "$RES/drawable" "$RES/mipmap-anydpi-v26"
+          for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+            set -- $spec
+            density="$1"
+            size="$2"
+            mkdir -p "$RES/mipmap-$density"
+            convert rivalry-logo.jpg -resize "${size}x${size}^" -gravity center -extent "${size}x${size}" "$RES/mipmap-$density/ic_launcher.png"
+            cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
+          done
+          convert -size 432x432 xc:none \( rivalry-logo.jpg -resize 300x300 \) -gravity center -composite "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png"
+          for density in mdpi hdpi xhdpi xxhdpi; do
+            case "$density" in
+              mdpi) size=108 ;;
+              hdpi) size=162 ;;
+              xhdpi) size=216 ;;
+              xxhdpi) size=324 ;;
+            esac
+            convert -size "${size}x${size}" xc:none \( rivalry-logo.jpg -resize "$((size * 7 / 10))x$((size * 7 / 10))" \) -gravity center -composite "$RES/mipmap-$density/ic_launcher_foreground.png"
+          done
+          cat > "$RES/drawable/ic_launcher_background.xml" <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+            <solid android:color="#090A0D" />
+          </shape>
+          EOF
       - name: Sync Capacitor
         run: npx cap sync android
       - name: Build debug APK
