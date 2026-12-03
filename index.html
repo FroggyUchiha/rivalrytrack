@@ -1754,10 +1754,21 @@
       });
       if(chart){
         const width=320,height=112,left=12,right=308,top=16,bottom=82,step=chartResults.length>1?(right-left)/(chartResults.length-1):0;
-        // Plot each match's actual result directly: Win high, Draw slightly lower, Loss low.
-        // Do not use a moving average here; it can make a Draw rise after a Win.
-        const values=chartResults.map(item=>item.result==='win'?3:item.result==='draw'?2:0);
-        const points=values.map((value,i)=>({x:left+i*step,y:bottom-(value/3)*(bottom-top),color:colors[chartResults[i].result]||colors.draw}));
+        // Exponential moving average: each match contributes, while one loss has a
+        // gradual impact instead of sending the form line straight to the bottom.
+        // Direction guard: wins cannot visually lower form; draws/losses cannot raise it.
+        const values=chartResults.map(item=>item.result==='win'?3:item.result==='draw'?1.5:0);
+        const alpha=0.22;
+        const averages=[];
+        values.forEach((value,i)=>{
+          if(i===0){averages.push(value);return;}
+          const previous=averages[i-1];
+          const average=previous+(value-previous)*alpha;
+          averages.push(chartResults[i].result==='win'
+            ? Math.max(previous,average)
+            : Math.min(previous,average));
+        });
+        const points=averages.map((value,i)=>({x:left+i*step,y:bottom-(value/3)*(bottom-top),color:colors[chartResults[i].result]||colors.draw}));
         let path='';
         points.forEach((p,i)=>{
           if(i===0){path='M '+p.x+' '+p.y;return;}
