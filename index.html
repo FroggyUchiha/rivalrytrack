@@ -153,6 +153,11 @@
             <p id="password-hint" class="text-[11px] text-zinc-500 mt-1 hidden">Minimum 6 characters required</p>
           </div>
 
+          <label id="remember-me-wrap" class="flex items-center gap-2.5 text-xs text-zinc-400 cursor-pointer select-none">
+            <input type="checkbox" id="remember-me" class="w-4 h-4 accent-[#C4FF1D] rounded border-white/20">
+            <span>Stay signed in</span>
+          </label>
+
           <button type="submit" id="btn-auth-submit" class="w-full py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] active:scale-[0.99] text-black font-bold text-sm rounded-full transition mt-2">
             Sign In
           </button>
@@ -960,7 +965,7 @@
     async function initAuth() {
       try {
         await ensureAuth();
-        const savedAccountId = localStorage.getItem('rivalry_account_id');
+        const savedAccountId = localStorage.getItem('rivalry_account_id') || sessionStorage.getItem('rivalry_account_id');
         if (savedAccountId) {
           await restoreSession(savedAccountId);
         } else {
@@ -1046,14 +1051,17 @@
       const btnReg = document.getElementById('tab-auth-register');
       const submitBtn = document.getElementById('btn-auth-submit');
       const hint = document.getElementById('password-hint');
+      const rememberWrap = document.getElementById('remember-me-wrap');
 
       if (mode === 'login') {
+        rememberWrap?.classList.remove('hidden');
         btnLogin.className = "flex-1 py-2 text-xs font-bold rounded-lg transition bg-[#1A1D24] text-white";
         btnReg.className = "flex-1 py-2 text-xs font-bold rounded-lg transition text-zinc-400 hover:text-white";
         submitBtn.textContent = "Sign In";
         hint.classList.add('hidden');
         usernameCheckStatus.classList.add('hidden');
       } else {
+        rememberWrap?.classList.add('hidden');
         btnReg.className = "flex-1 py-2 text-xs font-bold rounded-lg transition bg-[#1A1D24] text-white";
         btnLogin.className = "flex-1 py-2 text-xs font-bold rounded-lg transition text-zinc-400 hover:text-white";
         submitBtn.textContent = "Create Account";
@@ -1103,7 +1111,8 @@
             createdAt: new Date().toISOString()
           });
 
-          localStorage.setItem('rivalry_account_id', accountId);
+          sessionStorage.setItem('rivalry_account_id', accountId);
+          localStorage.removeItem('rivalry_account_id');
           currentAccount = { accountId, username: normalized };
 
           document.getElementById('setup-username').value = '@' + normalized;
@@ -1145,7 +1154,14 @@
             return;
           }
 
-          localStorage.setItem('rivalry_account_id', accountId);
+          const rememberMe = document.getElementById('remember-me')?.checked === true;
+          if (rememberMe) {
+            localStorage.setItem('rivalry_account_id', accountId);
+            sessionStorage.removeItem('rivalry_account_id');
+          } else {
+            sessionStorage.setItem('rivalry_account_id', accountId);
+            localStorage.removeItem('rivalry_account_id');
+          }
           currentAccount = accDoc.data();
           await loadPlayerAndEnter(accountId);
         }
@@ -1160,6 +1176,7 @@
         const accDoc = await getDoc(getDocRef('accounts', accountId));
         if (!accDoc.exists()) {
           localStorage.removeItem('rivalry_account_id');
+          sessionStorage.removeItem('rivalry_account_id');
           showView('view-auth');
           return;
         }
@@ -2377,7 +2394,14 @@
         const newHash = await hashString(password);
         await updateDoc(accountRef, { passwordHash: newHash, passwordUpdatedAt: new Date().toISOString() });
         await deleteDoc(requestRef);
-        localStorage.setItem('rivalry_account_id', accountId);
+        const rememberMe = document.getElementById('remember-me')?.checked === true;
+        if (rememberMe) {
+          localStorage.setItem('rivalry_account_id', accountId);
+          sessionStorage.removeItem('rivalry_account_id');
+        } else {
+          sessionStorage.setItem('rivalry_account_id', accountId);
+          localStorage.removeItem('rivalry_account_id');
+        }
         currentAccount = { ...accountDoc.data(), passwordHash: newHash };
         pendingPasswordResetAccountId = null;
         document.getElementById('modal-password-reset').classList.add('hidden');
@@ -2591,6 +2615,7 @@
     // Logout Action
     document.getElementById('btn-logout')?.addEventListener('click', () => {
       localStorage.removeItem('rivalry_account_id');
+      sessionStorage.removeItem('rivalry_account_id');
       currentAccount = null;
       currentPlayer = null;
       if (unsubRivalries) unsubRivalries();
