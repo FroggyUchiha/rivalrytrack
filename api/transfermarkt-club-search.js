@@ -23,7 +23,7 @@ module.exports = async function handler(req, res) {
     .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
   const attr = (tag, name) => {
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const match = String(tag || '').match(new RegExp("\\\\b" + escaped + "\\\\s*=\\\\s*[\\\"']([^\\\"']*)[\\\"']", 'i'));
+    const match = String(tag || '').match(new RegExp("\\b" + escaped + "\\s*=\\s*[" + '"' + "' + "]([^" + '"' + "' + "]*)[" + '"' + "' + "]", 'i'));
     return match ? decode(match[1]) : '';
   };
   const absolute = value => {
