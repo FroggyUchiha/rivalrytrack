@@ -821,9 +821,17 @@
         <span class="w-11 h-11 rounded-xl bg-white/[0.06] flex items-center justify-center text-xl">👤</span>
         <span class="flex-1"><strong class="block text-sm text-white">Account</strong><small class="text-[10px] text-zinc-500">Name, username, profile picture and account settings</small></span><span class="text-zinc-500">›</span>
       </button>
+      <button id="btn-profile-open-shop" class="w-full flex items-center gap-3 p-4 mt-2 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
+        <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-xl">🛒</span>
+        <span class="flex-1"><strong class="block text-sm text-white">Shop</strong><small class="text-[10px] text-zinc-500">Browse and purchase cosmetics</small></span><span class="text-zinc-500">›</span>
+      </button>
+      <button id="btn-profile-open-inventory" class="w-full flex items-center gap-3 p-4 mt-2 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
+        <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-xl">🎒</span>
+        <span class="flex-1"><strong class="block text-sm text-white">Inventory</strong><small class="text-[10px] text-zinc-500">View and equip everything you own</small></span><span class="text-zinc-500">›</span>
+      </button>
       <button id="btn-profile-open-progress" class="w-full flex items-center gap-3 p-4 mt-2 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
         <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-xl">🏆</span>
-        <span class="flex-1"><strong class="block text-sm text-white">My Progress</strong><small class="text-[10px] text-zinc-500">Coins, favourite player and coin shop</small></span><span class="text-zinc-500">›</span>
+        <span class="flex-1"><strong class="block text-sm text-white">Progress</strong><small class="text-[10px] text-zinc-500">Coins, XP and favourite player</small></span><span class="text-zinc-500">›</span>
       </button>
     </div>
   </div>
@@ -845,17 +853,30 @@
           <div id="favourite-player-display" class="flex items-center gap-3 mt-2"><div class="w-12 h-12 rounded-full bg-white/[0.06] flex items-center justify-center text-xl">⚽</div><span class="font-display text-lg text-white">Not selected</span></div>
           <div class="mt-4 space-y-2"><input id="favourite-player-input" autocomplete="off" maxlength="60" placeholder="Search a football player..." class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]"><div id="favourite-player-results" class="hidden max-h-48 overflow-y-auto space-y-1"></div><button id="btn-save-favourite-player" type="button" disabled class="w-full px-3 py-2.5 bg-[#C4FF1D] text-black text-[10px] font-bold rounded-full disabled:opacity-40 disabled:cursor-not-allowed">SAVE SELECTED PLAYER</button><p class="text-[9px] text-zinc-600">Search by name, choose the correct player and save their photo to your profile.</p></div>
         </div>
-        <div class="w-full bg-[#090A0D] border border-white/[0.07] rounded-2xl p-4">
-          <div class="flex items-center justify-between"><h4 class="font-display text-lg text-white">COIN SHOP</h4><span class="text-[9px] text-[#C4FF1D]"><span id="shop-coins">0</span> COINS</span></div>
-          <div id="progress-shop" class="grid grid-cols-2 gap-2 mt-3"></div>
-        </div>
-        <div class="w-full bg-[#090A0D] border border-white/[0.07] rounded-2xl p-4">
-          <div class="flex items-center justify-between"><h4 class="font-display text-lg text-white">INVENTORY</h4><span id="inventory-count" class="text-[9px] text-zinc-500">0 ITEMS</span></div>
-          <p class="text-[9px] text-zinc-500 mt-1">Everything you own. Equip or switch your cosmetics anytime.</p>
-          <div id="progress-inventory" class="grid grid-cols-2 gap-2 mt-3"></div>
-        </div>
+
       </div>
-      <p class="text-[9px] text-zinc-600 text-center mt-1">Scroll down to explore all progression features</p>
+    </div>
+  </div>
+
+  <!-- PROFILE SHOP -->
+  <div id="modal-profile-shop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4"><div><h3 class="font-display text-2xl text-white uppercase">SHOP</h3><p class="text-[10px] text-zinc-500 mt-1">Spend coins on cosmetics and upgrades</p></div><button onclick="closeModal('modal-profile-shop')" class="text-zinc-500 hover:text-white p-1">✕</button></div>
+      <div class="rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
+        <div class="flex items-center justify-between"><span class="text-[10px] text-zinc-500 font-mono">YOUR BALANCE</span><span class="text-xs text-[#C4FF1D] font-bold"><span id="shop-coins">0</span> COINS</span></div>
+        <div id="progress-shop" class="grid grid-cols-2 gap-2 mt-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE INVENTORY -->
+  <div id="modal-profile-inventory" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4"><div><h3 class="font-display text-2xl text-white uppercase">INVENTORY</h3><p class="text-[10px] text-zinc-500 mt-1">Everything you own. Equip or switch anytime.</p></div><button onclick="closeModal('modal-profile-inventory')" class="text-zinc-500 hover:text-white p-1">✕</button></div>
+      <div class="rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
+        <div class="flex items-center justify-between"><span class="text-[10px] text-zinc-500 font-mono">OWNED ITEMS</span><span id="inventory-count" class="text-[9px] text-zinc-500">0 ITEMS</span></div>
+        <div id="progress-inventory" class="grid grid-cols-2 gap-2 mt-3"></div>
+      </div>
     </div>
   </div>
 
@@ -3182,6 +3203,16 @@
       closeModal('modal-profile-menu');
       renderProgression();
       openModal('modal-progression');
+    });
+    document.getElementById('btn-profile-open-shop')?.addEventListener('click', () => {
+      closeModal('modal-profile-menu');
+      renderProgression();
+      openModal('modal-profile-shop');
+    });
+    document.getElementById('btn-profile-open-inventory')?.addEventListener('click', () => {
+      closeModal('modal-profile-menu');
+      renderProgression();
+      openModal('modal-profile-inventory');
     });
     document.getElementById('feature-card-progression')?.addEventListener('click', () => {
       renderProgression(); openModal('modal-feature-progression');
