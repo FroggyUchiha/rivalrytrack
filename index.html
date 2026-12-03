@@ -1559,8 +1559,8 @@
       }).join('');
       const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
       document.getElementById('progress-shop').innerHTML=progressionShopItems.map(item=>{
-        const has=owned.includes(item.id);
-        return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3"><div class="text-xl">'+item.icon+'</div><p class="text-xs font-bold mt-1">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.type+'</p><button type="button" data-shop-item="'+item.id+'" class="mt-2 w-full rounded-full py-1.5 text-[10px] font-bold '+(has?'bg-white/10 text-zinc-400':'bg-[#C4FF1D] text-black')+'" '+(has?'disabled':'')+'>'+(has?'OWNED':item.price+' COINS')+'</button></div>';
+        const has=owned.includes(item.id), equipped=(currentPlayer.equippedCosmetics||{})[item.type]===item.id;
+        return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3"><div class="text-xl">'+item.icon+'</div><p class="text-xs font-bold mt-1">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.type+'</p><button type="button" data-shop-item="'+item.id+'" class="mt-2 w-full rounded-full py-1.5 text-[10px] font-bold '+(equipped?'bg-white/10 text-zinc-400':'bg-[#C4FF1D] text-black')+'">'+(equipped?'EQUIPPED':has?'EQUIP':item.price+' COINS')+'</button></div>';
       }).join('');
     }
     async function persistProgression(fields) {
@@ -1603,9 +1603,16 @@
       const button=e.target.closest('[data-shop-item]'); if(!button||!currentPlayer)return;
       const item=progressionShopItems.find(x=>x.id===button.dataset.shopItem);
       const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
-      if(!item||owned.includes(item.id))return;
+      if(!item)return;
+      const equipped={...(currentPlayer.equippedCosmetics||{})};
+      if(owned.includes(item.id)){
+        equipped[item.type]=item.id;
+        await persistProgression({equippedCosmetics:equipped});
+        return;
+      }
       if(Number(currentPlayer.coins||0)<item.price){alert('Not enough coins yet. Complete challenges and achievements to earn more.');return;}
-      await persistProgression({coins:Number(currentPlayer.coins||0)-item.price,ownedCosmetics:[...owned,item.id]});
+      equipped[item.type]=item.id;
+      await persistProgression({coins:Number(currentPlayer.coins||0)-item.price,ownedCosmetics:[...owned,item.id],equippedCosmetics:equipped});
     });
 
     // 8. REAL-TIME LISTENERS
@@ -1625,6 +1632,7 @@
           }
         });
         myRivalries = list;
+        evaluateProgression();
         if (activeRivalry) {
           const updated = list.find(r => r.id === activeRivalry.id);
           if (updated) activeRivalry = updated;
