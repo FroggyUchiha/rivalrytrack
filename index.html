@@ -1753,33 +1753,30 @@
         if(list){const pill=document.createElement('span');pill.className='w-10 h-10 rounded-xl flex items-center justify-center text-sm font-display font-bold shrink-0';pill.style.background=color+'18';pill.style.border='1px solid '+color+'55';pill.style.color=color;pill.textContent=letter;list.appendChild(pill);}
       });
       if(chart){
-        const width=320,height=112,left=12,right=308,top=16,bottom=82,step=chartResults.length>1?(right-left)/(chartResults.length-1):0;
-        // Exponential moving average: each match contributes, while one loss has a
-        // gradual impact instead of sending the form line straight to the bottom.
-        // Direction guard: wins cannot visually lower form; draws/losses cannot raise it.
-        const values=chartResults.map(item=>item.result==='win'?3:item.result==='draw'?1.5:0);
-        const alpha=0.22;
-        const averages=[];
-        values.forEach((value,i)=>{
-          if(i===0){averages.push(value);return;}
-          const previous=averages[i-1];
-          const average=previous+(value-previous)*alpha;
-          averages.push(chartResults[i].result==='win'
-            ? Math.max(previous,average)
-            : Math.min(previous,average));
-        });
-        const points=averages.map((value,i)=>({x:left+i*step,y:bottom-(value/3)*(bottom-top),color:colors[chartResults[i].result]||colors.draw}));
-        let path='';
-        points.forEach((p,i)=>{
-          if(i===0){path='M '+p.x+' '+p.y;return;}
-          const prev=points[i-1],dx=p.x-prev.x,dy=p.y-prev.y;
-          // Rounded, monotonic easing between the real result levels; never overshoots.
-          const c1x=prev.x+dx*0.35,c1y=prev.y+dy*0.2;
-          const c2x=prev.x+dx*0.65,c2y=prev.y+dy*0.8;
-          path+=' C '+c1x+' '+c1y+', '+c2x+' '+c2y+', '+p.x+' '+p.y;
-        });
-        const dots=points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="3.2" fill="'+p.color+'" stroke="#090A0D" stroke-width="1.8"/>').join('');
-        chart.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Smoothed last ten match trend" class="w-full h-auto" preserveAspectRatio="xMidYMid meet"><line x1="'+left+'" y1="'+top+'" x2="'+right+'" y2="'+top+'" stroke="white" stroke-opacity=".055"/><line x1="'+left+'" y1="'+((top+bottom)/2)+'" x2="'+right+'" y2="'+((top+bottom)/2)+'" stroke="white" stroke-opacity=".045"/><line x1="'+left+'" y1="'+bottom+'" x2="'+right+'" y2="'+bottom+'" stroke="white" stroke-opacity=".055"/><path d="'+path+'" fill="none" stroke="#C4FF1D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".9" vector-effect="non-scaling-stroke"/>'+dots+'<g fill="#71717A" font-size="8" font-family="monospace"><text x="1" y="'+(top+3)+'">GOOD</text><text x="1" y="'+(bottom+3)+'">LOW</text><text x="'+left+'" y="104">OLD</text><text x="'+right+'" y="104" text-anchor="end">LATEST</text></g></svg>';
+        const width=320,height=112,left=38,right=308,top=15,bottom=82;
+        const score={win:3,draw:1.5,loss:0};
+        const values=chartResults.map(item=>score[item.result]??1.5);
+        const average=values.reduce((sum,value)=>sum+value,0)/values.length;
+        const yFor=value=>bottom-(value/3)*(bottom-top);
+        const avgY=yFor(average);
+        const step=chartResults.length>1?(right-left)/(chartResults.length-1):0;
+        const dots=chartResults.map((item,i)=>{
+          const value=score[item.result]??1.5;
+          const x=chartResults.length===1?(left+right)/2:left+i*step;
+          const y=yFor(value);
+          const color=colors[item.result]||colors.draw;
+          return '<circle cx="'+x+'" cy="'+y+'" r="3.7" fill="'+color+'" stroke="#090A0D" stroke-width="1.8"/>';
+        }).join('');
+        const tier=average>=2.1?'GOOD':average>=1.05?'MID':'LOW';
+        const tierColor=average>=2.1?'#C4FF1D':average>=1.05?'#A1A1AA':'#FF3B5C';
+        chart.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Average performance across the last ten matches: '+tier+'" class="w-full h-auto" preserveAspectRatio="xMidYMid meet">'+
+          '<line x1="'+left+'" y1="'+top+'" x2="'+right+'" y2="'+top+'" stroke="white" stroke-opacity=".07"/>'+
+          '<line x1="'+left+'" y1="'+((top+bottom)/2)+'" x2="'+right+'" y2="'+((top+bottom)/2)+'" stroke="white" stroke-opacity=".07"/>'+
+          '<line x1="'+left+'" y1="'+bottom+'" x2="'+right+'" y2="'+bottom+'" stroke="white" stroke-opacity=".07"/>'+
+          '<line x1="'+left+'" y1="'+avgY+'" x2="'+right+'" y2="'+avgY+'" stroke="'+tierColor+'" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 4" opacity=".95"/>'+
+          dots+
+          '<g fill="#A1A1AA" font-size="8" font-family="monospace"><text x="1" y="'+(top+3)+'">GOOD</text><text x="1" y="'+(((top+bottom)/2)+3)+'">MID</text><text x="1" y="'+(bottom+3)+'">LOW</text><text x="'+left+'" y="104">OLD</text><text x="'+right+'" y="104" text-anchor="end">LATEST</text></g>'+
+          '<text x="'+right+'" y="'+Math.max(9,avgY-6)+'" text-anchor="end" fill="'+tierColor+'" font-size="8" font-family="monospace" font-weight="700">'+tier+' · '+average.toFixed(2)+'/3</text></svg>';
       }
     }
     function renderGoalDifference(){
