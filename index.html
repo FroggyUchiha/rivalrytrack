@@ -1894,22 +1894,26 @@
       if(featureBadges) featureBadges.textContent=unlocked.length;
       const favouriteDisplay=document.getElementById('favourite-player-display');
       const savedFavourite=currentPlayer.favouritePlayer||'';
-      favouriteDisplay.replaceChildren();
-      const favouriteIcon=document.createElement('span');
-      favouriteIcon.className='w-10 h-10 rounded-full bg-white/[0.06] flex items-center justify-center text-xl';
-      favouriteIcon.textContent='⚽';
-      const favouriteName=document.createElement('span');
-      favouriteName.className='font-display text-lg text-white';
-      favouriteName.textContent=savedFavourite||'Not selected';
-      favouriteDisplay.append(favouriteIcon,favouriteName);
+      const savedFavouriteCard={
+        name:savedFavourite,
+        image:currentPlayer.favouritePlayerImage||'',
+        team:currentPlayer.favouritePlayerTeam||'',
+        overall:currentPlayer.favouritePlayerOverall||'',
+        position:currentPlayer.favouritePlayerPosition||'',
+        rarity:currentPlayer.favouritePlayerRarity||''
+      };
+      renderFavouritePlayerCard(favouriteDisplay,savedFavourite?savedFavouriteCard:null);
       document.getElementById('favourite-player-input').value=savedFavourite;
       document.getElementById('favourite-player-results').classList.add('hidden');
       document.getElementById('btn-save-favourite-player').disabled=true;
       selectedFavouritePlayer = currentPlayer.favouritePlayerId ? {
         id:currentPlayer.favouritePlayerId,
         name:savedFavourite,
-        image:'',
-        team:currentPlayer.favouritePlayerTeam||''
+        image:currentPlayer.favouritePlayerImage||'',
+        team:currentPlayer.favouritePlayerTeam||'',
+        overall:currentPlayer.favouritePlayerOverall||'',
+        position:currentPlayer.favouritePlayerPosition||'',
+        rarity:currentPlayer.favouritePlayerRarity||''
       } : null;
       const achievementHtml=lifetimeAchievements.map(a=>{
         const done=unlocked.includes(a.id), value=getProgressionStats()[a.metric]||0;
@@ -1965,6 +1969,41 @@
       toast.className='fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] rounded-full bg-[#C4FF1D] text-black px-5 py-3 text-xs font-bold shadow-2xl';
       document.body.appendChild(toast); setTimeout(()=>toast.remove(),2600);
     }
+    function renderFavouritePlayerCard(container, player) {
+      if (!container) return;
+      container.replaceChildren();
+      if (!player || !player.name) {
+        const empty=document.createElement('div');
+        empty.className='flex items-center gap-3 mt-2';
+        empty.innerHTML='<div class="w-12 h-12 rounded-full bg-white/[0.06] flex items-center justify-center text-xl">⚽</div><span class="font-display text-lg text-white">Not selected</span>';
+        container.appendChild(empty);
+        return;
+      }
+      const card=document.createElement('div');
+      card.className='relative w-full max-w-[260px] min-h-[190px] rounded-2xl overflow-hidden border border-[#C4FF1D]/30 bg-gradient-to-br from-[#26351a] via-[#111b13] to-[#080b09] p-3 flex items-center gap-3 shadow-[0_0_24px_rgba(196,255,29,0.08)]';
+      if (player.image) {
+        const img=document.createElement('img');
+        img.src=player.image; img.alt=player.name+' FUT card'; img.loading='lazy';
+        img.className='w-[104px] h-[150px] object-contain shrink-0 drop-shadow-xl';
+        img.onerror=()=>{img.remove();};
+        card.appendChild(img);
+      } else {
+        const fallback=document.createElement('div');
+        fallback.className='w-[88px] h-[132px] shrink-0 rounded-xl border border-[#C4FF1D]/40 bg-black/30 flex flex-col items-center justify-center text-[#C4FF1D]';
+        const rating=document.createElement('strong'); rating.className='font-display text-3xl'; rating.textContent=player.overall||'FC';
+        const pos=document.createElement('span'); pos.className='text-[10px] font-bold'; pos.textContent=player.position||'PLAYER';
+        fallback.append(rating,pos); card.appendChild(fallback);
+      }
+      const info=document.createElement('div'); info.className='min-w-0 flex-1';
+      const overall=document.createElement('p'); overall.className='font-display text-3xl text-[#C4FF1D]'; overall.textContent=player.overall||'—';
+      const name=document.createElement('p'); name.className='text-sm font-bold text-white leading-tight break-words'; name.textContent=player.name;
+      const position=document.createElement('p'); position.className='text-[10px] text-zinc-300 mt-1'; position.textContent=player.position||'Ultimate Team';
+      const rarity=document.createElement('p'); rarity.className='text-[9px] text-[#C4FF1D] mt-1 uppercase'; rarity.textContent=player.rarity||'FUT CARD';
+      const team=document.createElement('p'); team.className='text-[9px] text-zinc-500 mt-2'; team.textContent=player.team||'FUT.GG';
+      info.append(overall,name,position,rarity,team); card.appendChild(info);
+      container.appendChild(card);
+    }
+
     async function searchFavouritePlayers(query) {
       const results=document.getElementById('favourite-player-results');
       if(!results)return;
@@ -1973,49 +2012,51 @@
       results.classList.remove('hidden');
       const loading=document.createElement('p');
       loading.className='text-[10px] text-zinc-500 p-3';
-      loading.textContent='Searching players…';
+      loading.textContent='Searching FUT.GG cards…';
       results.appendChild(loading);
       try {
-        const response=await fetch('/api/transfermarkt-search?q='+encodeURIComponent(query.trim()),{headers:{'Accept':'application/json'}});
+        const response=await fetch('/api/futgg-player-search?q='+encodeURIComponent(query.trim()),{headers:{'Accept':'application/json'}});
         const data=await response.json().catch(()=>({}));
-        if(!response.ok) throw new Error(data.error||'Transfermarkt search unavailable');
+        if(!response.ok) throw new Error(data.error||'FUT.GG search unavailable');
         const players=data.results||[];
         results.replaceChildren();
         if(!players.length){
-          const empty=document.createElement('div'); empty.className='p-3 space-y-2';
-          const msg=document.createElement('p'); msg.className='text-[10px] text-zinc-400'; msg.textContent='No matching player found on Transfermarkt. Try the full name or a different spelling.';
-          const link=document.createElement('a'); link.className='block text-[10px] text-[#C4FF1D] underline'; link.href='https://www.transfermarkt.com/schnellsuche/ergebnis/schnellsuche?query='+encodeURIComponent(query.trim()); link.target='_blank'; link.rel='noopener noreferrer'; link.textContent='Open this search on Transfermarkt';
-          empty.append(msg,link); results.appendChild(empty); return;
+          const msg=document.createElement('p'); msg.className='text-[10px] text-zinc-400 p-3'; msg.textContent='No FUT.GG cards found. Try another spelling or the full player name.';
+          results.appendChild(msg); return;
         }
-        players.slice(0,8).forEach(player=>{
+        players.slice(0,18).forEach(player=>{
           const option=document.createElement('button');
           option.type='button';
           option.className='w-full flex items-center gap-3 p-2 rounded-xl text-left bg-[#111317] hover:bg-white/[0.06] border border-white/[0.05]';
+          if(player.image){
+            const img=document.createElement('img'); img.src=player.image; img.alt=''; img.loading='lazy'; img.className='w-10 h-14 object-contain shrink-0';
+            img.onerror=()=>img.remove(); option.appendChild(img);
+          } else {
+            const rating=document.createElement('span'); rating.className='w-10 h-14 rounded-lg bg-[#C4FF1D]/10 text-[#C4FF1D] flex items-center justify-center font-display text-lg shrink-0'; rating.textContent=player.overall||'FC'; option.appendChild(rating);
+          }
           const info=document.createElement('span'); info.className='min-w-0 flex-1';
           const name=document.createElement('strong'); name.className='block text-xs text-white'; name.textContent=player.name||'Unknown player';
-          const meta=document.createElement('small'); meta.className='block text-[9px] text-zinc-500'; meta.textContent=[player.team,player.position,player.age].filter(Boolean).join(' · ');
+          const meta=document.createElement('small'); meta.className='block text-[9px] text-zinc-500'; meta.textContent=[player.overall,player.position,player.rarity,player.team].filter(Boolean).join(' · ');
           info.append(name,meta); option.append(info);
           option.addEventListener('click',()=>{
-            selectedFavouritePlayer={id:'tm-'+player.id,name:player.name||query.trim(),image:'',team:player.team||'',url:player.url||''};
+            selectedFavouritePlayer={...player,id:'futgg-'+player.id};
             document.getElementById('favourite-player-input').value=selectedFavouritePlayer.name;
-            results.replaceChildren();
-            results.classList.add('hidden');
+            renderFavouritePlayerCard(document.getElementById('favourite-player-display'),selectedFavouritePlayer);
+            results.replaceChildren(); results.classList.add('hidden');
             const save=document.getElementById('btn-save-favourite-player');
-            save.disabled=false;
-            save.textContent='SAVE '+selectedFavouritePlayer.name.toUpperCase();
+            save.disabled=false; save.textContent='SAVE '+selectedFavouritePlayer.name.toUpperCase();
           });
           results.appendChild(option);
         });
       } catch(error) {
         results.replaceChildren();
-        const failed=document.createElement('div'); failed.className='p-3 space-y-2';
-        const message=document.createElement('p'); message.className='text-[10px] text-amber-400'; message.textContent=error.message||'Could not search Transfermarkt right now.';
-        const link=document.createElement('a'); link.className='block text-[10px] text-[#C4FF1D] underline'; link.href='https://www.transfermarkt.com/schnellsuche/ergebnis/schnellsuche?query='+encodeURIComponent(query.trim()); link.target='_blank'; link.rel='noopener noreferrer'; link.textContent='Open this search on Transfermarkt';
-        failed.append(message,link); results.appendChild(failed);
+        const failed=document.createElement('p'); failed.className='text-[10px] text-amber-400 p-3'; failed.textContent=error.message||'Could not search FUT.GG right now.';
+        results.appendChild(failed);
       }
     }
     document.getElementById('favourite-player-input')?.addEventListener('input',event=>{
       selectedFavouritePlayer=null;
+      renderFavouritePlayerCard(document.getElementById('favourite-player-display'),null);
       const save=document.getElementById('btn-save-favourite-player');
       save.disabled=true; save.textContent='SAVE SELECTED PLAYER';
       clearTimeout(favouritePlayerSearchTimer);
@@ -2023,13 +2064,17 @@
       favouritePlayerSearchTimer=setTimeout(()=>searchFavouritePlayers(query),350);
     });
     document.getElementById('btn-save-favourite-player')?.addEventListener('click',async()=>{
-      if(!selectedFavouritePlayer){alert('Search and select a player first.');return;}
+      if(!selectedFavouritePlayer){alert('Search and select a FUT.GG card first.');return;}
       await persistProgression({
         favouritePlayer:selectedFavouritePlayer.name,
         favouritePlayerId:selectedFavouritePlayer.id,
-        favouritePlayerImage:'',
-        favouritePlayerTeam:selectedFavouritePlayer.team,
-        favouritePlayerUrl:selectedFavouritePlayer.url||''
+        favouritePlayerImage:selectedFavouritePlayer.image||'',
+        favouritePlayerTeam:selectedFavouritePlayer.team||'',
+        favouritePlayerUrl:selectedFavouritePlayer.url||'',
+        favouritePlayerOverall:selectedFavouritePlayer.overall||'',
+        favouritePlayerPosition:selectedFavouritePlayer.position||'',
+        favouritePlayerRarity:selectedFavouritePlayer.rarity||'',
+        favouritePlayerCardId:selectedFavouritePlayer.id
       });
       const save=document.getElementById('btn-save-favourite-player');
       save.textContent='SAVED ✓';
