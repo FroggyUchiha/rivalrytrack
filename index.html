@@ -1930,6 +1930,8 @@
     }
     function renderProgression() {
       if (!currentPlayer) return;
+      applyProfileFrame(document.getElementById('nav-user-avatar'), currentPlayer);
+      applyProfileFrame(document.getElementById('dash-player-avatar'), currentPlayer);
       const coins=Number(currentPlayer.coins||0), xp=Number(currentPlayer.xp||0), level=progressionLevel(xp);
       const unlocked=Array.isArray(currentPlayer.achievements)?currentPlayer.achievements:[];
       document.getElementById('progress-coins').textContent=coins.toLocaleString();
