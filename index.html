@@ -225,25 +225,64 @@
       transform: none;
     }
   
-    /* Animated neon upgrade: a pulsing glow rather than a static green tint. */
-    @keyframes rivalryNeonPulse {
-      0%, 100% {
-        border-color: rgba(196,255,29,.42);
-        box-shadow: 0 0 5px rgba(196,255,29,.20), 0 0 13px rgba(196,255,29,.13), inset 0 0 8px rgba(196,255,29,.04);
-        filter: drop-shadow(0 0 1px rgba(196,255,29,.18));
-      }
-      50% {
-        border-color: rgba(210,255,90,.95);
-        box-shadow: 0 0 11px rgba(196,255,29,.62), 0 0 27px rgba(196,255,29,.38), 0 0 42px rgba(196,255,29,.18), inset 0 0 17px rgba(196,255,29,.12);
-        filter: drop-shadow(0 0 5px rgba(196,255,29,.42));
-      }
+    /* Moving neon rim: a travelling beam continuously sweeps around the public player card. */
+    @keyframes rivalryNeonTravel {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
-    .neon-equipped {
-      animation: rivalryNeonPulse 2.1s ease-in-out infinite;
-      will-change: box-shadow, filter, border-color;
+    @keyframes rivalryNeonBreath {
+      0%, 100% { opacity: .62; filter: blur(7px); }
+      50% { opacity: 1; filter: blur(12px); }
+    }
+    #view-player-card.neon-equipped {
+      position: relative;
+      isolation: isolate;
+      border-color: rgba(196,255,29,.58) !important;
+      box-shadow: 0 0 16px rgba(196,255,29,.18), inset 0 0 18px rgba(196,255,29,.035) !important;
+    }
+    #view-player-card.neon-equipped::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      z-index: -1;
+      border-radius: inherit;
+      padding: 2px;
+      background: conic-gradient(from 0deg, transparent 0deg 245deg, rgba(196,255,29,.08) 265deg, rgba(196,255,29,.95) 300deg, rgba(236,255,170,1) 316deg, rgba(196,255,29,.12) 335deg, transparent 350deg 360deg);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: rivalryNeonTravel 3.2s linear infinite;
+      pointer-events: none;
+    }
+    #view-player-card.neon-equipped::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      z-index: -2;
+      border-radius: inherit;
+      background: conic-gradient(from 0deg, transparent 0deg 250deg, rgba(196,255,29,.38) 300deg, transparent 350deg 360deg);
+      animation: rivalryNeonTravel 3.2s linear infinite, rivalryNeonBreath 1.7s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .neon-equipped:not(#view-player-card) {
+      border-color: rgba(196,255,29,.5) !important;
+      box-shadow: 0 0 9px rgba(196,255,29,.18), inset 0 0 14px rgba(196,255,29,.045);
+    }
+    #view-player-cosmetic-badge.winner-aura-icon {
+      display: inline-flex;
+      align-items: center;
+      color: #C4A3FF;
+      filter: drop-shadow(0 0 3px rgba(167,139,250,.75)) drop-shadow(0 0 8px rgba(139,92,246,.55));
+      animation: winnerAuraGlow 2.2s ease-in-out infinite;
+    }
+    @keyframes winnerAuraGlow {
+      0%, 100% { filter: drop-shadow(0 0 2px rgba(167,139,250,.55)) drop-shadow(0 0 5px rgba(139,92,246,.35)); }
+      50% { filter: drop-shadow(0 0 4px rgba(196,165,255,.95)) drop-shadow(0 0 11px rgba(139,92,246,.72)); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .neon-equipped { animation: none; }
+      #view-player-card.neon-equipped::before,
+      #view-player-card.neon-equipped::after,
+      #view-player-cosmetic-badge.winner-aura-icon { animation: none; }
     }
 
   </style>
@@ -1045,7 +1084,7 @@
         <img id="view-player-avatar" src="" class="w-16 h-16 rounded-full object-cover bg-zinc-900 border-2 border-[#C4FF1D] transition-all duration-300">
         <div class="min-w-0">
           <p id="view-player-cosmetic-title" class="hidden text-[9px] font-mono font-bold tracking-[0.2em] text-[#C4FF1D] mb-0.5">ELITE</p>
-          <div class="flex items-center gap-2 flex-wrap"><h3 id="view-player-name" class="text-lg font-bold text-white">Player</h3><span id="view-player-cosmetic-badge" class="hidden text-sm font-bold text-violet-300" title="Winner Aura" style="text-shadow:0 0 5px rgba(167,139,250,.65),0 0 11px rgba(139,92,246,.45);filter:drop-shadow(0 0 4px rgba(167,139,250,.45))">🏆</span></div>
+          <div class="flex items-center gap-2 flex-wrap"><h3 id="view-player-name" class="text-lg font-bold text-white">Player</h3><span id="view-player-cosmetic-badge" class="hidden winner-aura-icon" title="Winner Aura" aria-label="Winner Aura"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg></span></div>
           <p id="view-player-handle" class="text-xs font-semibold text-[#C4FF1D]">@handle</p>
           <div class="flex items-center gap-1.5 mt-0.5 min-w-0"><img id="view-player-team-logo" src="" alt="" class="hidden w-5 h-5 object-contain shrink-0"><p id="view-player-team" class="text-xs text-zinc-500 truncate">Club</p></div>
         </div>
