@@ -40,7 +40,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           RES="android/app/src/main/res"
-          mkdir -p "$RES/drawable" "$RES/mipmap-anydpi-v26"
+          mkdir -p "$RES/drawable" "$RES/values" "$RES/mipmap-anydpi-v26"
           for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
             set -- $spec
             density="$1"
@@ -63,6 +63,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
             <solid android:color="#090A0D" />
           </shape>
+          EOF
+          cat > "$RES/values/ic_launcher_background.xml" <<'EOF'
+          <resources><color name="ic_launcher_background">#090A0D</color></resources>
           EOF
       - name: Sync Capacitor
         run: npx cap sync android
