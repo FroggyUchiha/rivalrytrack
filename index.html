@@ -412,6 +412,34 @@
         </span>
       </div>
 
+      
+      <!-- PLAYER PROGRESSION HUB -->
+      <section id="progress-hub" class="space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-[#111317] border border-white/[0.07] rounded-xl p-3"><p class="text-[10px] text-zinc-500 font-mono uppercase">COINS</p><p id="progress-coins" class="font-display text-3xl text-[#C4FF1D] tabular-nums">0</p></div>
+          <div class="bg-[#111317] border border-white/[0.07] rounded-xl p-3"><p class="text-[10px] text-zinc-500 font-mono uppercase">LEVEL</p><p id="progress-level" class="font-display text-3xl text-white tabular-nums">1</p></div>
+          <div class="bg-[#111317] border border-white/[0.07] rounded-xl p-3"><p class="text-[10px] text-zinc-500 font-mono uppercase">TOTAL XP</p><p id="progress-xp" class="font-display text-3xl text-white tabular-nums">0</p></div>
+          <div class="bg-[#111317] border border-white/[0.07] rounded-xl p-3"><p class="text-[10px] text-zinc-500 font-mono uppercase">BADGES</p><p id="progress-badges" class="font-display text-3xl text-white tabular-nums">0</p></div>
+        </div>
+        <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-3"><div><p class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">FAVOURITE PLAYER</p><p id="favourite-player-display" class="font-bold text-white mt-1">Not selected</p></div><span class="text-2xl">⚽</span></div>
+          <div class="flex gap-2"><input id="favourite-player-input" maxlength="40" placeholder="Search / enter a player's name" class="min-w-0 flex-1 bg-[#090A0D] border border-white/[0.08] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#C4FF1D]"><button id="btn-save-favourite-player" type="button" class="px-4 py-2 bg-[#C4FF1D] text-black text-xs font-bold rounded-full">SAVE</button></div>
+          <p class="text-[10px] text-zinc-500">Your chosen player appears on your progression card.</p>
+        </div>
+        <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between"><h3 class="font-display text-xl uppercase">CHALLENGES</h3><span class="text-[10px] font-mono text-zinc-500">DAILY + WEEKLY</span></div>
+          <div id="progress-challenges" class="grid sm:grid-cols-2 gap-2"><p class="text-xs text-zinc-500">Loading challenges…</p></div>
+        </div>
+        <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between"><h3 class="font-display text-xl uppercase">ACHIEVEMENTS</h3><span id="achievements-count" class="text-[10px] font-mono text-zinc-500">0 / 8</span></div>
+          <div id="progress-achievements" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+        <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between"><h3 class="font-display text-xl uppercase">COIN SHOP</h3><span class="text-xs font-mono text-[#C4FF1D]"><span id="shop-coins">0</span> COINS</span></div>
+          <div id="progress-shop" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+      </section>
+
       <!-- ALL-TIME RECORD HERO CARD -->
       <div class="hero-glow-home border border-white/[0.07] rounded-2xl p-6 sm:p-7 relative overflow-hidden">
         <div class="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-zinc-500 mb-4">
@@ -1387,6 +1415,7 @@
       document.getElementById('dash-player-name').textContent = currentPlayer.displayName || currentPlayer.username;
       document.getElementById('dash-player-handle').textContent = '@' + currentPlayer.username;
       document.getElementById('dash-player-team').textContent = currentPlayer.favoriteTeam || 'FC 27';
+      renderProgression();
     }
 
     // 7. SETUP PLAYER CARD & CLUB CHIPS
@@ -1442,6 +1471,143 @@
       }
     });
 
+
+    // PLAYER PROGRESSION: offline-first coins, XP, challenges, achievements and cosmetics.
+    const lifetimeAchievements = [
+      { id: 'first_match', title: 'First Kickoff', detail: 'Log your first match', metric: 'matches', target: 1, coins: 50, xp: 30, icon: '⚽' },
+      { id: 'five_matches', title: 'Getting Started', detail: 'Play 5 matches', metric: 'matches', target: 5, coins: 100, xp: 60, icon: '🎮' },
+      { id: 'twentyfive_matches', title: 'Regular Competitor', detail: 'Play 25 matches', metric: 'matches', target: 25, coins: 250, xp: 120, icon: '🏟️' },
+      { id: 'first_win', title: 'First Victory', detail: 'Win your first match', metric: 'wins', target: 1, coins: 50, xp: 40, icon: '🏆' },
+      { id: 'ten_wins', title: 'Winning Habit', detail: 'Win 10 matches', metric: 'wins', target: 10, coins: 200, xp: 100, icon: '🔥' },
+      { id: 'fifty_goals', title: 'Goal Machine', detail: 'Score 50 goals', metric: 'goals', target: 50, coins: 150, xp: 80, icon: '🥅' },
+      { id: 'five_draws', title: 'Too Close to Call', detail: 'Record 5 draws', metric: 'draws', target: 5, coins: 100, xp: 60, icon: '🤝' },
+      { id: 'hundred_goals', title: 'Century Club', detail: 'Score 100 goals', metric: 'goals', target: 100, coins: 300, xp: 150, icon: '💯' }
+    ];
+    const progressionShopItems = [
+      { id: 'frame_bronze', name: 'Bronze Frame', type: 'Frame', price: 250, icon: '🟤' },
+      { id: 'title_elite', name: 'ELITE Title', type: 'Title', price: 150, icon: '✦' },
+      { id: 'badge_winner', name: 'Winner Badge', type: 'Badge', price: 300, icon: '🏅' },
+      { id: 'theme_pitch', name: 'Pitch Theme', type: 'Theme', price: 500, icon: '🌿' },
+      { id: 'match_card', name: 'Match Card', type: 'Card', price: 400, icon: '🃏' },
+      { id: 'neon_effect', name: 'Neon Effect', type: 'Effect', price: 750, icon: '✨' }
+    ];
+    let progressionWritePending = false;
+    const progressionLevel = xp => Math.floor(Math.sqrt(Math.max(0, xp) / 250)) + 1;
+    function getProgressionStats() {
+      const rivalIds = new Set(myRivalries.map(r => r.id));
+      const matches = allMatchesCache.filter(m => rivalIds.has(m.rivalryId));
+      let wins = 0, draws = 0, goals = 0, goalsAgainst = 0;
+      matches.forEach(m => {
+        const rivalry = myRivalries.find(r => r.id === m.rivalryId);
+        if (!rivalry) return;
+        const playerA = rivalry.mode === 'local' || rivalry.playerAId === currentAccount?.accountId;
+        const mine = playerA ? Number(m.goalsA || 0) : Number(m.goalsB || 0);
+        const theirs = playerA ? Number(m.goalsB || 0) : Number(m.goalsA || 0);
+        const myPk = playerA ? Number(m.pkA || 0) : Number(m.pkB || 0);
+        const theirPk = playerA ? Number(m.pkB || 0) : Number(m.pkA || 0);
+        goals += mine; goalsAgainst += theirs;
+        if (mine === theirs && m.isPenalties) { if (myPk > theirPk) wins++; }
+        else if (mine > theirs) wins++;
+        else if (mine === theirs) draws++;
+      });
+      return { matches: matches.length, wins, draws, goals, goalsAgainst };
+    }
+    function getChallengePeriods() {
+      const now = new Date();
+      const day = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+      const monday = new Date(now); monday.setHours(0,0,0,0); monday.setDate(monday.getDate() - ((monday.getDay()+6)%7));
+      const week = monday.getFullYear() + '-' + String(monday.getMonth()+1).padStart(2,'0') + '-' + String(monday.getDate()).padStart(2,'0');
+      return { day, week };
+    }
+    function getChallengeDefinitions(stats) {
+      const {day,week}=getChallengePeriods();
+      const lastMatch = allMatchesCache.filter(m=>myRivalries.some(r=>r.id===m.rivalryId)).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')))[0];
+      const todayMatches = allMatchesCache.filter(m=>myRivalries.some(r=>r.id===m.rivalryId) && String(m.date||'')===day);
+      const todayGoals = todayMatches.reduce((sum,m)=>{ const r=myRivalries.find(x=>x.id===m.rivalryId); if(!r)return sum; const a=r.mode==='local'||r.playerAId===currentAccount?.accountId; return sum+Number(a?m.goalsA:m.goalsB||0); },0);
+      const todayWins = todayMatches.filter(m=>{ const r=myRivalries.find(x=>x.id===m.rivalryId); if(!r)return false; const a=r.mode==='local'||r.playerAId===currentAccount?.accountId; const mine=Number(a?m.goalsA:m.goalsB||0), theirs=Number(a?m.goalsB:m.goalsA||0), mp=Number(a?m.pkA:m.pkB||0), tp=Number(a?m.pkB:m.pkA||0); return mine>theirs || (mine===theirs && m.isPenalties && mp>tp); }).length;
+      const weekStart = new Date(week+'T00:00:00').getTime();
+      const weekMatches = allMatchesCache.filter(m=>myRivalries.some(r=>r.id===m.rivalryId) && new Date((m.date||'')+'T00:00:00').getTime()>=weekStart);
+      const weekWins = weekMatches.filter(m=>{ const r=myRivalries.find(x=>x.id===m.rivalryId); if(!r)return false; const a=r.mode==='local'||r.playerAId===currentAccount?.accountId; const mine=Number(a?m.goalsA:m.goalsB||0), theirs=Number(a?m.goalsB:m.goalsA||0), mp=Number(a?m.pkA:m.pkB||0), tp=Number(a?m.pkB:m.pkA||0); return mine>theirs || (mine===theirs && m.isPenalties && mp>tp); }).length;
+      return [
+        {id:'daily_play',period:day,label:'Play 1 match today',progress:todayMatches.length,target:1,reward:40,kind:'daily'},
+        {id:'daily_goals',period:day,label:'Score 3 goals today',progress:todayGoals,target:3,reward:35,kind:'daily'},
+        {id:'daily_win',period:day,label:'Win 1 match today',progress:todayWins,target:1,reward:50,kind:'daily'},
+        {id:'weekly_play',period:week,label:'Play 5 matches this week',progress:weekMatches.length,target:5,reward:100,kind:'weekly'},
+        {id:'weekly_wins',period:week,label:'Win 3 matches this week',progress:weekWins,target:3,reward:125,kind:'weekly'}
+      ];
+    }
+    function renderProgression() {
+      if (!currentPlayer) return;
+      const coins=Number(currentPlayer.coins||0), xp=Number(currentPlayer.xp||0), level=progressionLevel(xp);
+      const unlocked=Array.isArray(currentPlayer.achievements)?currentPlayer.achievements:[];
+      document.getElementById('progress-coins').textContent=coins.toLocaleString();
+      document.getElementById('shop-coins').textContent=coins.toLocaleString();
+      document.getElementById('progress-level').textContent=level;
+      document.getElementById('progress-xp').textContent=xp.toLocaleString();
+      document.getElementById('progress-badges').textContent=unlocked.length;
+      document.getElementById('favourite-player-display').textContent=currentPlayer.favouritePlayer||'Not selected';
+      document.getElementById('favourite-player-input').value=currentPlayer.favouritePlayer||'';
+      document.getElementById('progress-achievements').innerHTML=lifetimeAchievements.map(a=>{
+        const done=unlocked.includes(a.id), value=getProgressionStats()[a.metric]||0;
+        return '<div class="rounded-xl border '+(done?'border-[#C4FF1D]/35 bg-[#C4FF1D]/[0.06]':'border-white/[0.07] bg-[#090A0D]')+' p-2.5"><div class="text-xl">'+a.icon+'</div><p class="text-[11px] font-bold mt-1 '+(done?'text-[#C4FF1D]':'text-white')+'">'+a.title+'</p><p class="text-[9px] text-zinc-500 mt-0.5">'+a.detail+'</p><p class="text-[9px] font-mono mt-2 '+(done?'text-[#C4FF1D]':'text-zinc-500')+'">'+(done?'UNLOCKED':Math.min(value,a.target)+' / '+a.target)+'</p></div>';
+      }).join('');
+      document.getElementById('achievements-count').textContent=unlocked.length+' / '+lifetimeAchievements.length;
+      const claims=currentPlayer.challengeClaims||{};
+      document.getElementById('progress-challenges').innerHTML=getChallengeDefinitions(getProgressionStats()).map(c=>{
+        const key=c.id+'_'+c.period, done=!!claims[key], pct=Math.min(100,Math.round(c.progress/c.target*100));
+        return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3"><div class="flex justify-between gap-2"><p class="text-xs font-bold">'+c.label+'</p><span class="text-[9px] font-mono text-[#C4FF1D] whitespace-nowrap">+'+c.reward+' COINS</span></div><div class="h-1.5 rounded-full bg-white/10 mt-3 overflow-hidden"><div class="h-full bg-[#C4FF1D] rounded-full" style="width:'+pct+'%"></div></div><div class="flex justify-between mt-1.5 text-[9px] font-mono text-zinc-500"><span>'+Math.min(c.progress,c.target)+' / '+c.target+'</span><span>'+(done?'CLAIMED':c.progress>=c.target?'COMPLETED':'IN PROGRESS')+'</span></div></div>';
+      }).join('');
+      const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
+      document.getElementById('progress-shop').innerHTML=progressionShopItems.map(item=>{
+        const has=owned.includes(item.id);
+        return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3"><div class="text-xl">'+item.icon+'</div><p class="text-xs font-bold mt-1">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.type+'</p><button type="button" data-shop-item="'+item.id+'" class="mt-2 w-full rounded-full py-1.5 text-[10px] font-bold '+(has?'bg-white/10 text-zinc-400':'bg-[#C4FF1D] text-black')+'" '+(has?'disabled':'')+'>'+(has?'OWNED':item.price+' COINS')+'</button></div>';
+      }).join('');
+    }
+    async function persistProgression(fields) {
+      if (!currentAccount || !currentPlayer) return;
+      currentPlayer={...currentPlayer,...fields};
+      renderProgression();
+      try { await updateDoc(getDocRef('players',currentAccount.accountId),{...fields,updatedAt:new Date().toISOString()}); }
+      catch(err) { console.warn('Progression will retry when the player reconnects.',err); }
+    }
+    async function evaluateProgression() {
+      if (!currentAccount || !currentPlayer || progressionWritePending) return;
+      const stats=getProgressionStats(), earned=Array.isArray(currentPlayer.achievements)?[...currentPlayer.achievements]:[];
+      const newAchievements=lifetimeAchievements.filter(a=>!earned.includes(a.id) && stats[a.metric]>=a.target);
+      const claims={...(currentPlayer.challengeClaims||{})};
+      const newChallenges=getChallengeDefinitions(stats).filter(c=>!claims[c.id+'_'+c.period] && c.progress>=c.target);
+      if (!newAchievements.length && !newChallenges.length) { renderProgression(); return; }
+      progressionWritePending=true;
+      newAchievements.forEach(a=>earned.push(a.id));
+      newChallenges.forEach(c=>{claims[c.id+'_'+c.period]=true;});
+      const coinGain=newAchievements.reduce((n,a)=>n+a.coins,0)+newChallenges.reduce((n,c)=>n+c.reward,0);
+      const xpGain=newAchievements.reduce((n,a)=>n+a.xp,0)+newChallenges.reduce((n,c)=>n+Math.round(c.reward*.6),0);
+      const fields={achievements:earned,challengeClaims:claims,coins:Number(currentPlayer.coins||0)+coinGain,xp:Number(currentPlayer.xp||0)+xpGain};
+      try {
+        await persistProgression(fields);
+        if (coinGain) showProgressToast('+'+coinGain+' COINS  ·  +'+xpGain+' XP');
+      } finally { progressionWritePending=false; }
+    }
+    function showProgressToast(message) {
+      const old=document.getElementById('progress-toast'); if(old)old.remove();
+      const toast=document.createElement('div'); toast.id='progress-toast'; toast.textContent=message;
+      toast.className='fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] rounded-full bg-[#C4FF1D] text-black px-5 py-3 text-xs font-bold shadow-2xl';
+      document.body.appendChild(toast); setTimeout(()=>toast.remove(),2600);
+    }
+    document.getElementById('btn-save-favourite-player')?.addEventListener('click',async()=>{
+      const name=document.getElementById('favourite-player-input').value.trim();
+      if(name.length>40){alert('Player name is too long.');return;}
+      await persistProgression({favouritePlayer:name});
+    });
+    document.getElementById('progress-shop')?.addEventListener('click',async e=>{
+      const button=e.target.closest('[data-shop-item]'); if(!button||!currentPlayer)return;
+      const item=progressionShopItems.find(x=>x.id===button.dataset.shopItem);
+      const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
+      if(!item||owned.includes(item.id))return;
+      if(Number(currentPlayer.coins||0)<item.price){alert('Not enough coins yet. Complete challenges and achievements to earn more.');return;}
+      await persistProgression({coins:Number(currentPlayer.coins||0)-item.price,ownedCosmetics:[...owned,item.id]});
+    });
+
     // 8. REAL-TIME LISTENERS
     function startGlobalListeners() {
       if (!currentAccount) return;
@@ -1472,6 +1638,7 @@
         const allM = [];
         snapshot.forEach(d => allM.push(d.data()));
         allMatchesCache = allM;
+        evaluateProgression();
         computeAndPublishSummary();
         renderRivalriesList();
       }, (err) => console.error("All matches snapshot err", err));
