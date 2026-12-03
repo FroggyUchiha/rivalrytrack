@@ -1710,7 +1710,71 @@
         const pDoc = await getDoc(getDocRef('players', opp.accountId));
         if (!pDoc.exists()) return;
         const p = pDoc.data();
-        const sum = p.publicSummary || {};
+        let sum = p.publicSummary || {};
+
+        // Build a fresh profile summary from shared rivalry and match records.
+        const [rivalriesSnap, matchesSnap] = await Promise.all([
+          getDocs(getCol('rivalries')),
+          getDocs(getCol('rivalry_matches'))
+        ]);
+        const profileRivalries = [];
+        let profileWins = 0, profileDraws = 0, profileLosses = 0;
+        let profileGoalsFor = 0, profileGoalsAgainst = 0, profileMatches = 0;
+        let bestRivalName = 'None', bestRivalMatches = 0;
+
+        rivalriesSnap.forEach(rDoc => {
+          const r = rDoc.data();
+          const isPlayerA = r.playerAId === opp.accountId;
+          if (!isPlayerA && r.playerBId !== opp.accountId) return;
+          const rivalryId = r.id || rDoc.id;
+          let rWins = 0, rDraws = 0, rLosses = 0, rMatches = 0;
+
+          matchesSnap.forEach(mDoc => {
+            const m = mDoc.data();
+            if (m.rivalryId !== rivalryId) return;
+            rMatches++;
+            profileMatches++;
+            const goalsFor = Number((isPlayerA ? m.goalsA : m.goalsB) || 0);
+            const goalsAgainst = Number((isPlayerA ? m.goalsB : m.goalsA) || 0);
+            const pkFor = Number((isPlayerA ? m.pkA : m.pkB) || 0);
+            const pkAgainst = Number((isPlayerA ? m.pkB : m.pkA) || 0);
+            profileGoalsFor += goalsFor;
+            profileGoalsAgainst += goalsAgainst;
+
+            if (m.isPenalties) {
+              if (pkFor > pkAgainst) { profileWins++; rWins++; }
+              else { profileLosses++; rLosses++; }
+            } else if (goalsFor > goalsAgainst) {
+              profileWins++; rWins++;
+            } else if (goalsFor < goalsAgainst) {
+              profileLosses++; rLosses++;
+            } else {
+              profileDraws++; rDraws++;
+            }
+          });
+
+          const rivalSnapshot = isPlayerA
+            ? (r.playerBSnapshot || r.opponentSnapshot)
+            : (r.playerASnapshot || r.opponentSnapshot);
+          const rivalName = rivalSnapshot?.displayName || rivalSnapshot?.username || r.localName || 'Rival';
+          profileRivalries.push({ name: rivalName, matches: rMatches, wins: rWins, draws: rDraws, losses: rLosses });
+          if (rMatches > bestRivalMatches) {
+            bestRivalMatches = rMatches;
+            bestRivalName = rivalName;
+          }
+        });
+
+        sum = {
+          ...sum,
+          wins: profileWins,
+          draws: profileDraws,
+          losses: profileLosses,
+          goalsFor: profileGoalsFor,
+          goalsAgainst: profileGoalsAgainst,
+          totalMatches: profileMatches,
+          bestRival: bestRivalName,
+          rivalries: profileRivalries
+        };
 
         document.getElementById('view-player-avatar').src = p.avatarDataUrl || opp.avatar;
         document.getElementById('view-player-name').textContent = p.displayName || p.username;
@@ -2082,9 +2146,7 @@
         document.getElementById('overall-lime-goals').textContent = totGoalsFor;
         document.getElementById('overall-red-goals').textContent = totGoalsAgainst;
 
-        const drawsWrap = document.getElementById('overall-draws-wrap');
         document.getElementById('overall-draws').textContent = totDraws;
-        drawsWrap.classList.remove('hidden');
 
         await updateDoc(getDocRef('players', currentAccount.accountId), {
           publicSummary: {
