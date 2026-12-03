@@ -474,25 +474,20 @@
       <p class="text-center text-[11px] text-zinc-600 pt-4">
         Counters update the moment either of you logs a match.
       </p>
-      <!-- MATCHDAY TOOLS -->
-      <section id="dashboard-matchday-tools" class="space-y-2">
-        <div class="px-1"><h3 class="font-display text-sm uppercase tracking-wider text-zinc-400">MATCHDAY TOOLS</h3></div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="feature-card-current-form" type="button" class="min-w-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-sky-400/10 flex items-center justify-center text-xl mb-2">📊</span><strong class="block text-xs text-white font-display uppercase">Current Form</strong><span class="block text-[9px] leading-4 text-zinc-500 mt-1">Your last 10 match results</span><div id="feature-form-preview" class="flex gap-1.5 mt-2.5 min-h-6"></div></button>
-          <button id="feature-card-random-challenge" type="button" class="min-w-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-amber-400/10 flex items-center justify-center text-xl mb-2">🎲</span><strong class="block text-xs text-white font-display uppercase">Random Challenge</strong><span id="feature-random-preview" class="block text-[9px] leading-4 text-zinc-500 mt-1">Get a challenge for your next match</span></button>
-          <button id="feature-card-goal-difference" type="button" class="min-w-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-[#C4FF1D]/10 flex items-center justify-center text-xl mb-2">⚖️</span><strong class="block text-xs text-white font-display uppercase">Goal Difference</strong><span id="feature-goal-diff-preview" class="block text-[9px] leading-4 text-zinc-500 mt-1">Regulation goals only</span></button>
-          <button id="feature-card-win-streak" type="button" class="min-w-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-rose-400/10 flex items-center justify-center text-xl mb-2">🔥</span><strong class="block text-xs text-white font-display uppercase">Win Streak</strong><span id="feature-win-streak-preview" class="block text-[9px] leading-4 text-zinc-500 mt-1">Track consecutive wins</span></button>
-        </div>
-        <div id="feature-streak-alert" class="hidden rounded-xl border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.06] px-3 py-2 text-xs text-[#C4FF1D] font-semibold"></div>
-      </section>
-
-      <!-- COMPACT FEATURE CAROUSEL -->
+      <!-- ALL FEATURES IN ONE SMOOTH, HORIZONTAL STRIP -->
       <section id="dashboard-feature-strip" class="space-y-2">
         <div class="flex items-center justify-between px-1">
           <h3 class="font-display text-sm uppercase tracking-wider text-zinc-400">FEATURES</h3>
-          <span class="text-[9px] font-mono text-zinc-600">SWIPE</span>
+          <div class="hidden sm:flex items-center gap-1.5">
+            <button type="button" aria-label="Scroll features left" onclick="document.getElementById('feature-carousel-track').scrollBy({left:-220,behavior:'smooth'})" class="w-7 h-7 rounded-full border border-white/10 bg-[#111317] text-zinc-400 hover:text-[#C4FF1D] hover:border-[#C4FF1D]/40 transition flex items-center justify-center text-sm">‹</button>
+            <button type="button" aria-label="Scroll features right" onclick="document.getElementById('feature-carousel-track').scrollBy({left:220,behavior:'smooth'})" class="w-7 h-7 rounded-full border border-white/10 bg-[#111317] text-zinc-400 hover:text-[#C4FF1D] hover:border-[#C4FF1D]/40 transition flex items-center justify-center text-sm">›</button>
+          </div>
         </div>
-        <div class="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1 -mx-1 px-1" style="scrollbar-width:none;">
+        <div id="feature-carousel-track" class="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1" style="scrollbar-width:none;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;">
+          <button id="feature-card-current-form" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-sky-400/10 flex items-center justify-center text-xl mb-2">📊</span><strong class="block text-xs text-white font-display uppercase">Current Form</strong><span class="block text-[9px] leading-4 text-zinc-500 mt-1">Your last 10 match results</span><div id="feature-form-preview" class="flex gap-1.5 mt-2.5 min-h-6"></div></button>
+          <button id="feature-card-random-challenge" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-amber-400/10 flex items-center justify-center text-xl mb-2">🎲</span><strong class="block text-xs text-white font-display uppercase">Random Challenge</strong><span id="feature-random-preview" class="block text-[9px] leading-4 text-zinc-500 mt-1">Get a challenge for your next match</span></button>
+          <button id="feature-card-goal-difference" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-[#C4FF1D]/10 flex items-center justify-center text-xl mb-2">⚖️</span><strong class="block text-xs text-white font-display uppercase">Goal Difference</strong><span id="feature-goal-diff-preview" class="block text-[9px] leading-4 text-zinc-500 mt-1">Regulation goals only</span></button>
+          <button id="feature-card-win-streak" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition"><span class="w-9 h-9 rounded-lg bg-rose-400/10 flex items-center justify-center text-xl mb-2">🔥</span><strong class="block text-xs text-white font-display uppercase">Win Streak</strong><span id="feature-win-streak-preview" class="block text-[9px] leading-4 text-zinc-500 mt-1">Track consecutive wins</span></button>
           <button id="feature-card-progression" type="button" class="min-w-[148px] w-[148px] snap-start shrink-0 text-left rounded-xl border border-white/[0.07] bg-[#111317] p-3 hover:border-[#C4FF1D]/40 transition">
             <span class="w-10 h-10 rounded-lg bg-[#C4FF1D]/10 flex items-center justify-center text-2xl mb-2">📈</span>
             <strong class="block text-xs text-white font-display uppercase">Progression</strong>
@@ -509,6 +504,7 @@
             <span class="block text-[9px] leading-4 text-zinc-500 mt-1">Your records, milestones and honours</span>
           </button>
         </div>
+        <div id="feature-streak-alert" class="hidden rounded-xl border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.06] px-3 py-2 text-xs text-[#C4FF1D] font-semibold"></div>
       </section>
 
       
