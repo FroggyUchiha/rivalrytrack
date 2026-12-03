@@ -1708,8 +1708,9 @@
         snap.forEach(d=>{const p=d.data()||{},v=p.publicSummary||{},matches=Number(v.totalMatches||0);if(matches>0)players.push({name:p.displayName||p.username||'Player',handle:p.username?'@'+p.username:'',matches,wins:Number(v.wins||0),draws:Number(v.draws||0),goalsFor:Number(v.goalsFor||0),goalsAgainst:Number(v.goalsAgainst||0)});});
         const records=[
           {title:'MOST WINS',icon:'🏆',min:1,score:p=>p.wins,value:p=>p.wins+' wins',mode:'max'},
-          {title:'MOST GOALS SCORED PER MATCH',icon:'⚽',min:5,score:p=>p.goalsFor/p.matches,value:p=>(p.goalsFor/p.matches).toFixed(2)+' goals / match',mode:'max'},
+          {title:'MOST GOALS SCORED',icon:'⚽',min:1,score:p=>p.goalsFor,value:p=>p.goalsFor+' goals',mode:'max'},
           {title:'FEWEST GOALS CONCEDED PER MATCH',icon:'🧤',min:5,score:p=>p.goalsAgainst/p.matches,value:p=>(p.goalsAgainst/p.matches).toFixed(2)+' conceded / match',mode:'min'},
+          {title:'HIGHEST SCORING AVERAGE',icon:'🎯',min:5,score:p=>p.goalsFor/p.matches,value:p=>(p.goalsFor/p.matches).toFixed(2)+' goals / match',mode:'max'},
           {title:'BEST WIN RATE',icon:'📈',min:10,score:p=>p.wins/p.matches,value:p=>(p.wins/p.matches*100).toFixed(1)+'% · '+p.wins+'/'+p.matches+' wins',mode:'max'},
           {title:'MOST MATCHES PLAYED',icon:'🎮',min:1,score:p=>p.matches,value:p=>p.matches+' matches',mode:'max'},
           {title:'MOST DRAWS',icon:'🤝',min:1,score:p=>p.draws,value:p=>p.draws+' draws',mode:'max'}
