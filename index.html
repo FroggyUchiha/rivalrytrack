@@ -2017,7 +2017,10 @@
       document.getElementById('h2h-bar-me').style.width = mePercent + '%';
       document.getElementById('h2h-bar-draws').style.width = drawsPercent + '%';
       document.getElementById('h2h-bar-them').style.width = themPercent + '%';
-      document.getElementById('h2h-bar-draw-label').textContent = `DRAWS ${draws}`;
+      const drawLabel = document.getElementById('h2h-bar-draw-label');
+      drawLabel.textContent = `DRAWS ${draws}`;
+      drawLabel.style.left = (myWins + draws > 0 ? mePercent + (drawsPercent / 2) : 50) + '%';
+      drawLabel.style.display = draws > 0 ? 'inline-flex' : 'none';
     }
 
     // 14. LOG MATCH MODAL & PENALTY SHOOTOUT LOGIC
