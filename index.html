@@ -3313,37 +3313,55 @@
       if (!preview || !hint) return;
       const requestId = ++teamSearchRequest;
       const name = query.trim();
-      if (name.length < 3) {
+      if (name.length < 2) {
         preview.dataset.selectedLogo = '';
         preview.removeAttribute('src');
         preview.classList.add('hidden');
-        hint.textContent = 'Type at least 3 letters to find the official team crest.';
+        hint.textContent = 'Type at least 2 letters to search Transfermarkt for the club crest.';
         return;
       }
-      hint.textContent = 'Searching team crests…';
+      hint.textContent = 'Searching Transfermarkt club crests…';
       try {
-        const response = await fetch('https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=' + encodeURIComponent(name));
-        const data = await response.json();
+        const response = await fetch('/api/transfermarkt-club-search?q=' + encodeURIComponent(name), {
+          headers: { 'Accept': 'application/json' }
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'Transfermarkt search unavailable.');
         if (requestId !== teamSearchRequest) return;
-        const teams = Array.isArray(data.teams) ? data.teams : [];
-        const normalized = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const exact = teams.find(team => normalized(team.strTeam) === normalized(name));
+        const teams = Array.isArray(data.results) ? data.results : [];
+        const normalized = value => String(value || '').toLowerCase()
+          .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+        const exact = teams.find(team => normalized(team.name) === normalized(name));
         const team = exact || teams[0];
-        const logo = team?.strBadge || team?.strTeamBadge || team?.strTeamLogo || '';
+        const logo = team?.crest || '';
         if (!logo) {
           preview.dataset.selectedLogo = '';
           preview.removeAttribute('src');
           preview.classList.add('hidden');
-          hint.textContent = 'No crest found. You can still save the club name.';
+          hint.textContent = 'No club crest found on Transfermarkt. You can still save the club name.';
           return;
         }
-        preview.src = logo;
+        preview.onload = () => {
+          if (requestId !== teamSearchRequest) return;
+          preview.classList.remove('hidden');
+          hint.textContent = 'Transfermarkt crest found: ' + (team.name || name);
+        };
+        preview.onerror = () => {
+          if (requestId !== teamSearchRequest) return;
+          preview.dataset.selectedLogo = '';
+          preview.removeAttribute('src');
+          preview.classList.add('hidden');
+          hint.textContent = 'The crest image could not be loaded. Try another club spelling.';
+        };
         preview.dataset.selectedLogo = logo;
-        preview.classList.remove('hidden');
-        hint.textContent = team.strTeam ? 'Crest found: ' + team.strTeam : 'Team crest loaded.';
+        preview.src = logo;
+        if (preview.complete && preview.naturalWidth > 0) {
+          preview.classList.remove('hidden');
+          hint.textContent = 'Transfermarkt crest found: ' + (team.name || name);
+        }
       } catch (error) {
         if (requestId !== teamSearchRequest) return;
-        hint.textContent = 'Could not load the crest right now. You can still save the club name.';
+        hint.textContent = error.message || 'Could not search Transfermarkt right now. You can still save the club name.';
       }
     }
     document.getElementById('showcase-favorite-team')?.addEventListener('input', event => {
