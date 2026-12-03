@@ -1502,6 +1502,7 @@
         }
         computeAndPublishSummary();
         renderRivalriesList();
+        renderWinStreakAlert();
       }, (err) => console.error("Rivalries snapshot err", err));
 
       unsubAllMatches = onSnapshot(getCol('rivalry_matches'), { includeMetadataChanges: true }, (snapshot) => {
@@ -2966,7 +2967,7 @@
       if(!stats.best || stats.current<Math.max(1,stats.best-2)){el.classList.add('hidden');el.innerHTML='';return;}
       const message=stats.current>=stats.best
         ? '🔥 <strong>Record alert:</strong> one more win will set a new personal win-streak record!'
-        : '🔥 <strong>Record chase:</strong> '+(stats.best-stats.current)+' more '+(stats.best-stats.current===1?'win':'wins')+' to break your '+stats.best+'-win record.';
+        : '🔥 <strong>Record chase:</strong> '+(stats.best-stats.current+1)+' more '+(stats.best-stats.current+1===1?'win':'wins')+' to break your '+stats.best+'-win record.';
       el.innerHTML='<div class="flex items-center justify-between gap-2"><span>'+message+'</span><span class="font-mono text-xs text-[#C4FF1D] shrink-0">'+stats.current+'/'+stats.best+'</span></div>';
       el.classList.remove('hidden');
     }
