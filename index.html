@@ -804,7 +804,7 @@
       </button>
       <button id="btn-profile-open-progress" class="w-full flex items-center gap-3 p-4 mt-2 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
         <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-xl">🏆</span>
-        <span class="flex-1"><strong class="block text-sm text-white">My Progress</strong><small class="text-[10px] text-zinc-500">Coins, level, favourite player, challenges and achievements</small></span><span class="text-zinc-500">›</span>
+        <span class="flex-1"><strong class="block text-sm text-white">My Progress</strong><small class="text-[10px] text-zinc-500">Coins, favourite player and coin shop</small></span><span class="text-zinc-500">›</span>
       </button>
     </div>
   </div>
@@ -813,7 +813,7 @@
   <div id="modal-progression" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <div><h3 class="font-display text-2xl text-white uppercase tracking-wide">MY PROGRESS</h3><p class="text-[10px] text-zinc-500 mt-1">Your rewards, milestones and collection</p></div>
+        <div><h3 class="font-display text-2xl text-white uppercase tracking-wide">MY PROGRESS</h3><p class="text-[10px] text-zinc-500 mt-1">Coins, favourite player and your coin shop</p></div>
         <button onclick="closeModal('modal-progression')" class="text-zinc-500 hover:text-white p-1" aria-label="Close progression">✕</button>
       </div>
       <div class="flex gap-2 overflow-x-auto snap-x snap-mandatory pb-3 -mx-1 px-1" style="scrollbar-width:thin;">
@@ -1699,7 +1699,7 @@
       const results=document.getElementById('favourite-player-results');
       if(!results)return;
       results.replaceChildren();
-      if(query.trim().length<3){results.classList.add('hidden');return;}
+      if(query.trim().length<2){results.classList.add('hidden');return;}
       results.classList.remove('hidden');
       const loading=document.createElement('p');
       loading.className='text-[10px] text-zinc-500 p-3';
@@ -1742,7 +1742,10 @@
         });
       } catch(error) {
         results.replaceChildren();
-        const failed=document.createElement('p'); failed.className='text-[10px] text-amber-400 p-3'; failed.textContent='Could not search right now. Check your connection and try again.'; results.appendChild(failed);
+        const failed=document.createElement('div'); failed.className='p-3 space-y-2';
+        const message=document.createElement('p'); message.className='text-[10px] text-amber-400'; message.textContent=error.message||'Could not search Transfermarkt right now.';
+        const link=document.createElement('a'); link.className='block text-[10px] text-[#C4FF1D] underline'; link.href='https://www.transfermarkt.com/schnellsuche/ergebnis/schnellsuche?query='+encodeURIComponent(query.trim()); link.target='_blank'; link.rel='noopener noreferrer'; link.textContent='Open this search on Transfermarkt';
+        failed.append(message,link); results.appendChild(failed);
       }
     }
     document.getElementById('favourite-player-input')?.addEventListener('input',event=>{
