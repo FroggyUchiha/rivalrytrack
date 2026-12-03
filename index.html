@@ -1540,7 +1540,7 @@
 
         let badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider bg-white/[0.04] text-zinc-500 border border-white/[0.06]">Local</span>`;
         if (r.mode === 'synced') {
-          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider bg-[#C4FF1D]/10 text-[#C4FF1D] border border-[#C4FF1D]/25">Live</span>`;
+          badgeHtml = '';
         } else if (r.mode === 'detached') {
           badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/25">Detached</span>`;
         }
@@ -1842,12 +1842,13 @@
 
       const badge = document.getElementById('rival-page-badge');
       if (rivalry.mode === 'synced') {
-        badge.textContent = "Live";
-        badge.className = "px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider bg-[#C4FF1D]/10 text-[#C4FF1D] border border-[#C4FF1D]/25";
+        badge.classList.add('hidden');
       } else if (rivalry.mode === 'detached') {
+        badge.classList.remove('hidden');
         badge.textContent = "Detached";
         badge.className = "px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/25";
       } else {
+        badge.classList.remove('hidden');
         badge.textContent = "Local";
         badge.className = "px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider bg-white/[0.04] text-zinc-500 border border-white/[0.07]";
       }
@@ -2930,7 +2931,7 @@
       syncStatusEl.classList.remove('hidden');
       const states = {
         online: { label: 'ONLINE', dot: 'bg-[#C4FF1D]', text: 'text-[#C4FF1D]' },
-        offline: { label: 'OFFLINE · SAVED DATA', dot: 'bg-amber-400', text: 'text-amber-400' },
+        offline: { label: 'OFFLINE', dot: 'bg-amber-400', text: 'text-amber-400' },
         syncing: { label: 'SYNCING…', dot: 'bg-sky-400', text: 'text-sky-400' }
       };
       const state = states[mode] || states.online;
@@ -2940,7 +2941,7 @@
     }
     window.addEventListener('offline', () => setSyncStatus('offline'));
     window.addEventListener('online', () => setSyncStatus('syncing'));
-    setSyncStatus(navigator.onLine ? 'online' : 'offline');
+    setSyncStatus(navigator.onLine ? 'syncing' : 'offline');
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(err => console.warn('Service worker registration failed', err)));
     }
