@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'rivalry-tracker-shell-v2';
+const CACHE_VERSION = 'rivalry-tracker-shell-v3';
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/rivalry-logo.jpg'];
 const FIREBASE_ENTRYPOINTS = [
   'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js',
@@ -60,6 +60,27 @@ self.addEventListener('fetch', event => {
   const isFirebaseModule = url.origin === 'https://www.gstatic.com' && url.pathname.includes('/firebasejs/');
   const isTailwind = url.hostname === 'cdn.tailwindcss.com';
   const isFontAsset = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+  const isImage = request.destination === 'image' || /\\.(?:png|jpe?g|webp|gif|svg|avif|ico)(?:$|\\?)/i.test(request.url);
+
+  // Cache every image requested by the app, including remote avatars and CDN images.
+  // User-uploaded avatars stored as data URLs are persisted inside cached Firestore documents.
+  if (isImage) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_VERSION);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        if (response.ok || response.type === 'opaque') {
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (error) {
+        return cached || Response.error();
+      }
+    })());
+    return;
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith(
