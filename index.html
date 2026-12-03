@@ -800,8 +800,9 @@
           <p class="text-[9px] text-zinc-500 mt-3"><span id="progress-badges">0</span> BADGES UNLOCKED</p>
         </div>
         <div class="min-w-[82%] sm:min-w-[48%] snap-start bg-[#090A0D] border border-white/[0.07] rounded-2xl p-4">
-          <p class="text-[10px] text-zinc-500 font-mono uppercase">FAVOURITE PLAYER</p><p id="favourite-player-display" class="font-display text-xl text-white mt-2">Not selected</p>
-          <div class="flex gap-2 mt-4"><input id="favourite-player-input" maxlength="40" placeholder="Enter a player's name" class="min-w-0 flex-1 bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#C4FF1D]"><button id="btn-save-favourite-player" type="button" class="px-3 py-2 bg-[#C4FF1D] text-black text-[10px] font-bold rounded-full">SAVE</button></div>
+          <p class="text-[10px] text-zinc-500 font-mono uppercase">FAVOURITE PLAYER</p>
+          <div id="favourite-player-display" class="flex items-center gap-3 mt-2"><div class="w-12 h-12 rounded-full bg-white/[0.06] flex items-center justify-center text-xl">⚽</div><span class="font-display text-lg text-white">Not selected</span></div>
+          <div class="mt-4 space-y-2"><input id="favourite-player-input" autocomplete="off" maxlength="60" placeholder="Search a football player..." class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]"><div id="favourite-player-results" class="hidden max-h-48 overflow-y-auto space-y-1"></div><button id="btn-save-favourite-player" type="button" disabled class="w-full px-3 py-2.5 bg-[#C4FF1D] text-black text-[10px] font-bold rounded-full disabled:opacity-40 disabled:cursor-not-allowed">SAVE SELECTED PLAYER</button><p class="text-[9px] text-zinc-600">Search by name, choose the correct player and save their photo to your profile.</p></div>
         </div>
         <div class="min-w-[82%] sm:min-w-[48%] snap-start bg-[#090A0D] border border-white/[0.07] rounded-2xl p-4">
           <div class="flex items-center justify-between"><h4 class="font-display text-lg text-white">CHALLENGES</h4><span class="text-[9px] text-zinc-500">DAILY + WEEKLY</span></div>
@@ -1531,6 +1532,8 @@
       { id: 'neon_effect', name: 'Neon Effect', type: 'Effect', price: 750, icon: '✨' }
     ];
     let progressionWritePending = false;
+    let selectedFavouritePlayer = null;
+    let favouritePlayerSearchTimer = null;
     const progressionLevel = xp => Math.floor(Math.sqrt(Math.max(0, xp) / 250)) + 1;
     function getProgressionStats() {
       const rivalIds = new Set(myRivalries.map(r => r.id));
@@ -1603,8 +1606,27 @@
       document.getElementById('progress-level').textContent=level;
       document.getElementById('progress-xp').textContent=xp.toLocaleString();
       document.getElementById('progress-badges').textContent=unlocked.length;
-      document.getElementById('favourite-player-display').textContent=currentPlayer.favouritePlayer||'Not selected';
-      document.getElementById('favourite-player-input').value=currentPlayer.favouritePlayer||'';
+      const favouriteDisplay=document.getElementById('favourite-player-display');
+      const savedFavourite=currentPlayer.favouritePlayer||'';
+      const savedFavouriteImage=currentPlayer.favouritePlayerImage||'';
+      favouriteDisplay.replaceChildren();
+      const favouriteAvatar=document.createElement('img');
+      favouriteAvatar.className='w-12 h-12 rounded-full object-cover bg-white/[0.06] border border-white/[0.08]';
+      favouriteAvatar.alt=savedFavourite ? savedFavourite+' photo' : 'Favourite player';
+      favouriteAvatar.src=savedFavouriteImage || 'https://placehold.co/96x96/181A20/C4FF1D?text=⚽';
+      const favouriteName=document.createElement('span');
+      favouriteName.className='font-display text-lg text-white';
+      favouriteName.textContent=savedFavourite||'Not selected';
+      favouriteDisplay.append(favouriteAvatar,favouriteName);
+      document.getElementById('favourite-player-input').value=savedFavourite;
+      document.getElementById('favourite-player-results').classList.add('hidden');
+      document.getElementById('btn-save-favourite-player').disabled=true;
+      selectedFavouritePlayer = currentPlayer.favouritePlayerId ? {
+        id:currentPlayer.favouritePlayerId,
+        name:savedFavourite,
+        image:savedFavouriteImage,
+        team:currentPlayer.favouritePlayerTeam||''
+      } : null;
       document.getElementById('progress-achievements').innerHTML=lifetimeAchievements.map(a=>{
         const done=unlocked.includes(a.id), value=getProgressionStats()[a.metric]||0;
         return '<div class="rounded-xl border '+(done?'border-[#C4FF1D]/35 bg-[#C4FF1D]/[0.06]':'border-white/[0.07] bg-[#090A0D]')+' p-2.5"><div class="text-xl">'+a.icon+'</div><p class="text-[11px] font-bold mt-1 '+(done?'text-[#C4FF1D]':'text-white')+'">'+a.title+'</p><p class="text-[9px] text-zinc-500 mt-0.5">'+a.detail+'</p><p class="text-[9px] font-mono mt-2 '+(done?'text-[#C4FF1D]':'text-zinc-500')+'">'+(done?'UNLOCKED':Math.min(value,a.target)+' / '+a.target)+'</p></div>';
@@ -1652,10 +1674,71 @@
       toast.className='fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] rounded-full bg-[#C4FF1D] text-black px-5 py-3 text-xs font-bold shadow-2xl';
       document.body.appendChild(toast); setTimeout(()=>toast.remove(),2600);
     }
+    async function searchFavouritePlayers(query) {
+      const results=document.getElementById('favourite-player-results');
+      if(!results)return;
+      results.replaceChildren();
+      if(query.trim().length<3){results.classList.add('hidden');return;}
+      results.classList.remove('hidden');
+      const loading=document.createElement('p');
+      loading.className='text-[10px] text-zinc-500 p-3';
+      loading.textContent='Searching players…';
+      results.appendChild(loading);
+      try {
+        const response=await fetch('https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p='+encodeURIComponent(query.trim()));
+        if(!response.ok) throw new Error('Player search unavailable');
+        const data=await response.json();
+        const players=(data.players||[]).filter(player=>(player.strSport||'').toLowerCase()==='soccer');
+        results.replaceChildren();
+        if(!players.length){
+          const empty=document.createElement('p'); empty.className='text-[10px] text-zinc-500 p-3'; empty.textContent='No player found. Try another spelling.'; results.appendChild(empty); return;
+        }
+        players.slice(0,6).forEach(player=>{
+          const option=document.createElement('button');
+          option.type='button';
+          option.className='w-full flex items-center gap-3 p-2 rounded-xl text-left bg-[#111317] hover:bg-white/[0.06] border border-white/[0.05]';
+          const image=document.createElement('img');
+          image.className='w-10 h-10 rounded-full object-cover bg-white/[0.06]';
+          image.alt='';
+          image.src=player.strThumb||player.strCutout||'https://placehold.co/80x80/181A20/C4FF1D?text=⚽';
+          const info=document.createElement('span'); info.className='min-w-0 flex-1';
+          const name=document.createElement('strong'); name.className='block text-xs text-white'; name.textContent=player.strPlayer||'Unknown player';
+          const meta=document.createElement('small'); meta.className='block text-[9px] text-zinc-500'; meta.textContent=[player.strTeam,player.strNationality].filter(Boolean).join(' · ');
+          info.append(name,meta); option.append(image,info);
+          option.addEventListener('click',()=>{
+            selectedFavouritePlayer={id:player.idPlayer,name:player.strPlayer||query.trim(),image:player.strThumb||player.strCutout||'',team:player.strTeam||''};
+            document.getElementById('favourite-player-input').value=selectedFavouritePlayer.name;
+            results.replaceChildren();
+            results.classList.add('hidden');
+            const save=document.getElementById('btn-save-favourite-player');
+            save.disabled=false;
+            save.textContent='SAVE '+selectedFavouritePlayer.name.toUpperCase();
+          });
+          results.appendChild(option);
+        });
+      } catch(error) {
+        results.replaceChildren();
+        const failed=document.createElement('p'); failed.className='text-[10px] text-amber-400 p-3'; failed.textContent='Could not search right now. Check your connection and try again.'; results.appendChild(failed);
+      }
+    }
+    document.getElementById('favourite-player-input')?.addEventListener('input',event=>{
+      selectedFavouritePlayer=null;
+      const save=document.getElementById('btn-save-favourite-player');
+      save.disabled=true; save.textContent='SAVE SELECTED PLAYER';
+      clearTimeout(favouritePlayerSearchTimer);
+      const query=event.target.value.trim();
+      favouritePlayerSearchTimer=setTimeout(()=>searchFavouritePlayers(query),350);
+    });
     document.getElementById('btn-save-favourite-player')?.addEventListener('click',async()=>{
-      const name=document.getElementById('favourite-player-input').value.trim();
-      if(name.length>40){alert('Player name is too long.');return;}
-      await persistProgression({favouritePlayer:name});
+      if(!selectedFavouritePlayer){alert('Search and select a player first.');return;}
+      await persistProgression({
+        favouritePlayer:selectedFavouritePlayer.name,
+        favouritePlayerId:selectedFavouritePlayer.id,
+        favouritePlayerImage:selectedFavouritePlayer.image,
+        favouritePlayerTeam:selectedFavouritePlayer.team
+      });
+      const save=document.getElementById('btn-save-favourite-player');
+      save.textContent='SAVED ✓';
     });
     document.getElementById('progress-shop')?.addEventListener('click',async e=>{
       const button=e.target.closest('[data-shop-item]'); if(!button||!currentPlayer)return;
