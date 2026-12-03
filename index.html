@@ -1980,28 +1980,49 @@
         return;
       }
       const card=document.createElement('div');
-      card.className='relative w-full max-w-[260px] min-h-[190px] rounded-2xl overflow-hidden border border-[#C4FF1D]/30 bg-gradient-to-br from-[#26351a] via-[#111b13] to-[#080b09] p-3 flex items-center gap-3 shadow-[0_0_24px_rgba(196,255,29,0.08)]';
-      if (player.image) {
+      card.className='relative w-[190px] h-[268px] rounded-[18px] overflow-hidden border border-[#f1d88a]/80 shadow-[0_10px_30px_rgba(0,0,0,.45)] bg-[radial-gradient(ellipse_at_50%_32%,#fff4c5_0%,#d7b96b_38%,#98753b_75%,#45331c_100%)] text-[#342714]';
+      const shine=document.createElement('div');
+      shine.className='absolute inset-[5px] rounded-[14px] border border-[#fff4cf]/70 pointer-events-none';
+      card.appendChild(shine);
+      const rating=document.createElement('div');
+      rating.className='absolute z-10 left-4 top-3 font-display text-[34px] leading-none font-bold text-[#342714] drop-shadow-sm';
+      rating.textContent=player.overall||'—';
+      const position=document.createElement('div');
+      position.className='absolute z-10 left-4 top-[48px] text-[12px] font-extrabold tracking-wide';
+      position.textContent=player.position||'';
+      card.append(rating,position);
+      const portrait=document.createElement('div');
+      portrait.className='absolute inset-x-0 top-[12px] bottom-[64px] flex items-center justify-center overflow-hidden';
+      if(player.image){
         const img=document.createElement('img');
-        img.src=player.image; img.alt=player.name+' FUT card'; img.loading='lazy';
-        img.className='w-[104px] h-[150px] object-contain shrink-0 drop-shadow-xl';
+        img.src=player.image; img.alt=player.name; img.loading='lazy';
+        img.className='h-full w-full object-contain object-bottom drop-shadow-[0_5px_7px_rgba(0,0,0,.35)]';
         img.onerror=()=>{img.remove();};
-        card.appendChild(img);
+        portrait.appendChild(img);
       } else {
-        const fallback=document.createElement('div');
-        fallback.className='w-[88px] h-[132px] shrink-0 rounded-xl border border-[#C4FF1D]/40 bg-black/30 flex flex-col items-center justify-center text-[#C4FF1D]';
-        const rating=document.createElement('strong'); rating.className='font-display text-3xl'; rating.textContent=player.overall||'FC';
-        const pos=document.createElement('span'); pos.className='text-[10px] font-bold'; pos.textContent=player.position||'PLAYER';
-        fallback.append(rating,pos); card.appendChild(fallback);
+        const initials=document.createElement('div');
+        initials.className='text-5xl font-display font-bold text-[#6d532b]/60';
+        initials.textContent=(player.name||'').split(/\\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+        portrait.appendChild(initials);
       }
-      const info=document.createElement('div'); info.className='min-w-0 flex-1';
-      const overall=document.createElement('p'); overall.className='font-display text-3xl text-[#C4FF1D]'; overall.textContent=player.overall||'—';
-      const name=document.createElement('p'); name.className='text-sm font-bold text-white leading-tight break-words'; name.textContent=player.name;
-      const position=document.createElement('p'); position.className='text-[10px] text-zinc-300 mt-1'; position.textContent=player.position||'Ultimate Team';
-      const rarity=document.createElement('p'); rarity.className='text-[9px] text-[#C4FF1D] mt-1 uppercase'; rarity.textContent=player.rarity||'FUT CARD';
-      const team=document.createElement('p'); team.className='text-[9px] text-zinc-500 mt-2'; team.textContent=player.team||'FUT.GG';
-      info.append(overall,name,position,rarity,team); card.appendChild(info);
-      container.appendChild(card);
+      card.appendChild(portrait);
+      const footer=document.createElement('div');
+      footer.className='absolute bottom-0 inset-x-0 h-[66px] px-3 pt-2 text-center bg-gradient-to-t from-[#4b371c]/95 via-[#c5a65d]/95 to-transparent';
+      const name=document.createElement('p');
+      name.className='font-display text-[16px] font-bold uppercase leading-tight truncate text-[#2e2111]';
+      name.textContent=player.name;
+      const club=document.createElement('p');
+      club.className='text-[9px] font-semibold mt-1 text-[#3c2c16] truncate';
+      club.textContent=[player.team,player.nation].filter(Boolean).join(' · ')||'GOLD';
+      footer.append(name,club);
+      card.appendChild(footer);
+      const meta=document.createElement('p');
+      meta.className='text-[9px] uppercase tracking-wider text-[#C4FF1D] mt-2 font-bold';
+      meta.textContent='GOLD BASE CARD';
+      const wrap=document.createElement('div');
+      wrap.className='flex flex-col items-center';
+      wrap.append(card,meta);
+      container.appendChild(wrap);
     }
 
     async function searchFavouritePlayers(query) {
@@ -2012,7 +2033,7 @@
       results.classList.remove('hidden');
       const loading=document.createElement('p');
       loading.className='text-[10px] text-zinc-500 p-3';
-      loading.textContent='Searching FUT.GG cards…';
+      loading.textContent='Searching FUT.GG Gold cards…';
       results.appendChild(loading);
       try {
         const response=await fetch('/api/futgg-player-search?q='+encodeURIComponent(query.trim()),{headers:{'Accept':'application/json'}});
@@ -2021,7 +2042,7 @@
         const players=data.results||[];
         results.replaceChildren();
         if(!players.length){
-          const msg=document.createElement('p'); msg.className='text-[10px] text-zinc-400 p-3'; msg.textContent='No FUT.GG cards found. Try another spelling or the full player name.';
+          const msg=document.createElement('p'); msg.className='text-[10px] text-zinc-400 p-3'; msg.textContent='No Gold base card found. Try another spelling or the full player name.';
           results.appendChild(msg); return;
         }
         players.slice(0,18).forEach(player=>{
@@ -2036,7 +2057,7 @@
           }
           const info=document.createElement('span'); info.className='min-w-0 flex-1';
           const name=document.createElement('strong'); name.className='block text-xs text-white'; name.textContent=player.name||'Unknown player';
-          const meta=document.createElement('small'); meta.className='block text-[9px] text-zinc-500'; meta.textContent=[player.overall,player.position,player.rarity,player.team].filter(Boolean).join(' · ');
+          const meta=document.createElement('small'); meta.className='block text-[9px] text-zinc-500'; meta.textContent=[player.overall,player.position,'GOLD',player.rarity,player.team].filter(Boolean).join(' · ');
           info.append(name,meta); option.append(info);
           option.addEventListener('click',()=>{
             selectedFavouritePlayer={...player,id:'futgg-'+player.id};
