@@ -174,6 +174,9 @@
           <button type="submit" id="btn-auth-submit" class="w-full py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] active:scale-[0.99] text-black font-bold text-sm rounded-full transition mt-2">
             Sign In
           </button>
+          <div class="text-center pt-1">
+            <button type="button" id="btn-forgot-password" class="text-xs font-semibold text-zinc-400 hover:text-[#C4FF1D] underline transition">Forgot Password?</button>
+          </div>
         </form>
 
         <!-- Legacy Sign-In Link -->
@@ -752,6 +755,18 @@
 
       <!-- Owner Admin Dashboard -->
       <div id="owner-tools-box" class="hidden space-y-5">
+        <!-- Password Reset Requests -->
+        <div class="bg-[#090A0D] border border-[#C4FF1D]/20 p-4 rounded-2xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-[11px] font-mono uppercase tracking-widest text-[#C4FF1D]">🔐 Password Reset Requests</h4>
+            <button id="btn-refresh-reset-requests" class="text-[11px] font-semibold px-3 py-1 bg-[#181B22] text-zinc-300 rounded-full border border-white/[0.07]">Refresh</button>
+          </div>
+          <p class="text-xs text-zinc-500">Approve a request to let that user set a new password on their next sign-in.</p>
+          <div id="owner-reset-requests" class="space-y-2 max-h-48 overflow-y-auto scrollbar-none text-xs">
+            <p class="text-zinc-600 italic">No requests loaded yet.</p>
+          </div>
+        </div>
+
         <!-- Tool 1: Release Stuck Username -->
         <div class="bg-[#090A0D] border border-white/[0.07] p-4 rounded-2xl space-y-3">
           <h4 class="text-[11px] font-mono uppercase tracking-widest text-[#C4FF1D]">🔓 Release Stuck Username</h4>
@@ -783,6 +798,24 @@
           <h4 class="text-[11px] font-mono uppercase tracking-widest text-[#FF3B5C]">⚡ All Registered Accounts</h4>
           <div id="owner-accounts-directory" class="space-y-2 max-h-48 overflow-y-auto scrollbar-none text-xs"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN-APPROVED PASSWORD RESET MODAL -->
+  <div id="modal-password-reset" class="hidden fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111317] border border-[#C4FF1D]/30 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div>
+        <p class="text-[10px] font-mono uppercase tracking-widest text-[#C4FF1D]">Admin approved</p>
+        <h3 class="font-display text-2xl text-white uppercase tracking-wide mt-1">Set New Password</h3>
+        <p class="text-xs text-zinc-400 mt-2">Your request was approved. Choose a new password to access your account.</p>
+      </div>
+      <input type="password" id="reset-new-password" minlength="6" autocomplete="new-password" placeholder="New password (at least 6 characters)" class="w-full bg-[#090A0D] border border-white/[0.08] rounded-xl py-2.5 px-3.5 text-sm text-white outline-none">
+      <input type="password" id="reset-confirm-password" minlength="6" autocomplete="new-password" placeholder="Confirm new password" class="w-full bg-[#090A0D] border border-white/[0.08] rounded-xl py-2.5 px-3.5 text-sm text-white outline-none">
+      <p id="reset-password-error" class="hidden text-xs text-[#FF3B5C]"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btn-cancel-password-reset" class="px-4 py-2 bg-[#181B22] text-zinc-300 text-xs font-semibold rounded-full">Cancel</button>
+        <button type="button" id="btn-save-password-reset" class="px-5 py-2 bg-[#C4FF1D] text-black text-xs font-bold rounded-full">Save Password</button>
       </div>
     </div>
   </div>
@@ -1113,7 +1146,27 @@
           const accountId = uDoc.data().accountId;
           const accDoc = await getDoc(getDocRef('accounts', accountId));
 
-          if (!accDoc.exists() || accDoc.data().passwordHash !== passHash) {
+          if (!accDoc.exists()) {
+            showAlert("Account data not found. Please contact the app owner.");
+            return;
+          }
+
+          // An owner-approved reset is presented before validating the old password.
+          const resetDoc = await getDoc(getDocRef('password_reset_requests', accountId));
+          if (resetDoc.exists() && resetDoc.data().status === 'approved') {
+            pendingPasswordResetAccountId = accountId;
+            document.getElementById('reset-new-password').value = '';
+            document.getElementById('reset-confirm-password').value = '';
+            document.getElementById('reset-password-error').classList.add('hidden');
+            document.getElementById('modal-password-reset').classList.remove('hidden');
+            return;
+          }
+          if (resetDoc.exists() && resetDoc.data().status === 'pending') {
+            showAlert("Your password reset request is waiting for owner approval.");
+            return;
+          }
+
+          if (accDoc.data().passwordHash !== passHash) {
             showAlert("Invalid password. Please try again.");
             return;
           }
@@ -2264,6 +2317,172 @@
       document.getElementById('owner-auth-box').classList.add('hidden');
       document.getElementById('owner-tools-box').classList.remove('hidden');
       loadOwnerAccountsDirectory();
+      loadOwnerPasswordResetRequests();
+    }
+
+    // Forgot Password: user requests approval; only the owner can approve it.
+    let pendingPasswordResetAccountId = null;
+
+    document.getElementById('btn-forgot-password')?.addEventListener('click', async () => {
+      const handle = normalizeHandle(document.getElementById('auth-username').value);
+      if (!handle) {
+        showAlert("Enter your username first, then click Forgot Password.");
+        document.getElementById('auth-username').focus();
+        return;
+      }
+      try {
+        await ensureAuth();
+        const userDoc = await getDoc(getDocRef('usernames', handle));
+        if (!userDoc.exists()) {
+          showAlert("No account found with that username.");
+          return;
+        }
+        const accountId = userDoc.data().accountId;
+        const requestRef = getDocRef('password_reset_requests', accountId);
+        const existing = await getDoc(requestRef);
+        if (existing.exists() && existing.data().status === 'approved') {
+          showAlert("Your request is already approved. Sign in again to set a new password.", false);
+          return;
+        }
+        if (existing.exists() && existing.data().status === 'pending') {
+          showAlert("Your request is already waiting for owner approval.", false);
+          return;
+        }
+        await setDoc(requestRef, {
+          accountId,
+          username: handle,
+          status: 'pending',
+          requestedAt: new Date().toISOString()
+        });
+        showAlert("Password reset request sent to the app owner.", false);
+      } catch (err) {
+        console.error("Forgot password request failed:", err);
+        showAlert("Could not send reset request: " + err.message);
+      }
+    });
+
+    document.getElementById('btn-cancel-password-reset')?.addEventListener('click', () => {
+      pendingPasswordResetAccountId = null;
+      document.getElementById('modal-password-reset').classList.add('hidden');
+    });
+
+    document.getElementById('btn-save-password-reset')?.addEventListener('click', async () => {
+      const password = document.getElementById('reset-new-password').value;
+      const confirm = document.getElementById('reset-confirm-password').value;
+      const error = document.getElementById('reset-password-error');
+      error.classList.add('hidden');
+      if (!pendingPasswordResetAccountId) return;
+      if (password.length < 6) {
+        error.textContent = "Password must be at least 6 characters.";
+        error.classList.remove('hidden');
+        return;
+      }
+      if (password !== confirm) {
+        error.textContent = "Passwords do not match.";
+        error.classList.remove('hidden');
+        return;
+      }
+      const accountId = pendingPasswordResetAccountId;
+      const button = document.getElementById('btn-save-password-reset');
+      button.disabled = true;
+      button.textContent = "Saving...";
+      try {
+        await ensureAuth();
+        const requestRef = getDocRef('password_reset_requests', accountId);
+        const requestDoc = await getDoc(requestRef);
+        if (!requestDoc.exists() || requestDoc.data().status !== 'approved') {
+          throw new Error("The approval is no longer available. Contact the app owner.");
+        }
+        const accountRef = getDocRef('accounts', accountId);
+        const accountDoc = await getDoc(accountRef);
+        if (!accountDoc.exists()) throw new Error("Account not found.");
+        const newHash = await hashString(password);
+        await updateDoc(accountRef, { passwordHash: newHash, passwordUpdatedAt: new Date().toISOString() });
+        await deleteDoc(requestRef);
+        localStorage.setItem('rivalry_account_id', accountId);
+        currentAccount = { ...accountDoc.data(), passwordHash: newHash };
+        pendingPasswordResetAccountId = null;
+        document.getElementById('modal-password-reset').classList.add('hidden');
+        await loadPlayerAndEnter(accountId);
+      } catch (err) {
+        console.error("Password reset failed:", err);
+        error.textContent = "Could not reset password: " + err.message;
+        error.classList.remove('hidden');
+      } finally {
+        button.disabled = false;
+        button.textContent = "Save Password";
+      }
+    });
+
+    document.getElementById('btn-refresh-reset-requests')?.addEventListener('click', loadOwnerPasswordResetRequests);
+
+    async function loadOwnerPasswordResetRequests() {
+      const container = document.getElementById('owner-reset-requests');
+      if (!container) return;
+      container.innerHTML = '<p class="text-zinc-400">Loading requests...</p>';
+      try {
+        const snapshot = await getDocs(getCol('password_reset_requests'));
+        const requests = [];
+        snapshot.forEach(docSnap => {
+          const data = docSnap.data();
+          if (data.status === 'pending') requests.push({ id: docSnap.id, ...data });
+        });
+        requests.sort((a, b) => new Date(a.requestedAt || 0) - new Date(b.requestedAt || 0));
+        container.innerHTML = '';
+        if (!requests.length) {
+          container.innerHTML = '<p class="text-zinc-500 italic">No pending password reset requests.</p>';
+          return;
+        }
+        requests.forEach(request => {
+          const row = document.createElement('div');
+          row.className = "bg-[#111317] border border-white/[0.07] p-3 rounded-xl space-y-2";
+          const username = document.createElement('div');
+          username.className = "font-bold text-white";
+          username.textContent = "@" + (request.username || "unknown");
+          const date = document.createElement('div');
+          date.className = "text-[10px] text-zinc-500";
+          date.textContent = request.requestedAt ? new Date(request.requestedAt).toLocaleString() : "Date unavailable";
+          const actions = document.createElement('div');
+          actions.className = "flex gap-2";
+          const approve = document.createElement('button');
+          approve.className = "px-3 py-1.5 bg-[#C4FF1D] text-black font-bold text-[10px] rounded-full";
+          approve.textContent = "Approve";
+          approve.addEventListener('click', async () => {
+            approve.disabled = true;
+            try {
+              await updateDoc(getDocRef('password_reset_requests', request.id), {
+                status: 'approved',
+                reviewedAt: new Date().toISOString()
+              });
+              row.remove();
+              if (!container.children.length) container.innerHTML = '<p class="text-zinc-500 italic">No pending password reset requests.</p>';
+            } catch (err) {
+              approve.disabled = false;
+              alert("Could not approve request: " + err.message);
+            }
+          });
+          const reject = document.createElement('button');
+          reject.className = "px-3 py-1.5 bg-[#FF3B5C]/15 text-[#FF3B5C] border border-[#FF3B5C]/30 font-bold text-[10px] rounded-full";
+          reject.textContent = "Reject";
+          reject.addEventListener('click', async () => {
+            reject.disabled = true;
+            try {
+              await deleteDoc(getDocRef('password_reset_requests', request.id));
+              row.remove();
+              if (!container.children.length) container.innerHTML = '<p class="text-zinc-500 italic">No pending password reset requests.</p>';
+            } catch (err) {
+              reject.disabled = false;
+              alert("Could not reject request: " + err.message);
+            }
+          });
+          actions.append(approve, reject);
+          row.append(username, date, actions);
+          container.appendChild(row);
+        });
+      } catch (err) {
+        console.error("Could not load reset requests:", err);
+        container.innerHTML = '<p class="text-[#FF3B5C]">Could not load requests: ' + err.message + '</p>';
+      }
     }
 
     document.getElementById('btn-owner-release-handle')?.addEventListener('click', async () => {
