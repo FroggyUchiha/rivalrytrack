@@ -98,6 +98,41 @@
       outline: 2px solid rgba(196, 255, 29, .45);
       outline-offset: 3px;
     }
+  
+    /* Mobile layout: respect narrow screens and Android safe areas. */
+    @media (max-width: 640px) {
+      html, body { width: 100%; min-height: 100%; overflow-x: hidden; }
+      body { min-height: 100dvh; }
+      #top-nav > div { min-height: 58px; height: auto; padding: 6px 12px; gap: 8px; }
+      #top-nav .font-display { font-size: 1.15rem; letter-spacing: .01em; }
+      #top-nav > div > button:first-child { min-width: 0; gap: 7px; }
+      #top-nav > div > button:first-child > div { width: 38px; height: 38px; }
+      #top-nav > div > button:first-child img { width: 34px; height: 34px; }
+      #top-nav > div > div:last-child { gap: 5px; }
+      #top-nav #btn-owner-portal, #top-nav #btn-logout { width: 30px; height: 34px; }
+      main { padding: 14px 12px calc(84px + env(safe-area-inset-bottom)); }
+      #view-dashboard, #view-rivals, #view-matches, #view-profile { min-width: 0; }
+      #rivals-list { width: 100%; min-width: 0; }
+      #rivals-list > div { min-width: 0; padding: 12px; gap: 9px; }
+      #rivals-list > div > div:first-child { min-width: 0; gap: 9px; }
+      #rivals-list > div > div:first-child img { width: 38px; height: 38px; }
+      #rivals-list h4 { max-width: 42vw; font-size: 13px; }
+      #rivals-list > div > div:last-child { gap: 5px; }
+      #rivals-list > div > div:last-child span { font-size: 1.45rem; }
+      input, select, textarea, button { max-width: 100%; }
+      .overflow-x-auto { overscroll-behavior-x: contain; }
+      [id^="modal-"] { padding: 12px; }
+      [id^="modal-"] > div { max-height: calc(100dvh - 24px - env(safe-area-inset-top)); overflow-y: auto; }
+      img { max-width: 100%; }
+    }
+    @media (max-width: 380px) {
+      #top-nav .font-display { font-size: 1rem; }
+      #top-nav > div { padding-inline: 9px; }
+      #rivals-list h4 { max-width: 36vw; }
+      #rivals-list > div > div:last-child span { font-size: 1.3rem; }
+      main { padding-inline: 10px; }
+    }
+
   </style>
 </head>
 <body class="min-h-full bg-[#090A0D] text-white flex flex-col antialiased overflow-x-hidden">
@@ -1442,9 +1477,10 @@
               <p class="text-xs text-zinc-500 truncate mt-0.5">${opp.handle} · ${stats.played} ${stats.played === 1 ? 'match' : 'matches'}</p>
             </div>
           </div>
-          <div class="flex items-baseline gap-1.5 shrink-0">
+          <div class="flex items-baseline gap-1.5 shrink-0 whitespace-nowrap">
             <span class="font-display text-3xl leading-none text-[#C4FF1D] tabular-nums">${stats.myWins}</span>
-            <span class="text-zinc-600 text-sm">–</span>
+            { /* DRAW COUNT IS SHOWN ONLY WHEN NONZERO */ }
+            ${stats.draws > 0 ? `<span class="text-zinc-300 font-display text-2xl leading-none tabular-nums">${stats.draws}</span>` : ''}
             <span class="font-display text-3xl leading-none text-[#FF3B5C] tabular-nums">${stats.theirWins}</span>
           </div>
         `;
