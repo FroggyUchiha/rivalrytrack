@@ -289,7 +289,7 @@
           <span><strong id="overall-lime-goals" class="text-white font-bold tabular-nums">0</strong> goals scored</span>
           <span><strong id="overall-red-goals" class="text-white font-bold tabular-nums">0</strong> conceded</span>
           <span><span id="overall-matches" class="tabular-nums">0</span> matches logged</span>
-          <span id="overall-draws-wrap" class="hidden"><span id="overall-draws" class="tabular-nums">0</span> draws</span>
+          <span id="overall-draws-wrap"><span id="overall-draws" class="tabular-nums">0</span> draws</span>
         </div>
       </div>
 
@@ -383,8 +383,8 @@
         </div>
       </div>
 
-      <!-- 4 LIVE DERIVED COUNTERS -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <!-- 5 LIVE DERIVED COUNTERS -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 sm:p-5">
           <p class="text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-500 truncate">MATCHES I WON</p>
           <p id="cnt-my-wins" class="font-display text-4xl sm:text-5xl text-[#C4FF1D] tabular-nums mt-2 leading-none">0</p>
@@ -392,6 +392,10 @@
         <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 sm:p-5">
           <p id="cnt-their-wins-label" class="text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-500 truncate">RIVAL WON</p>
           <p id="cnt-their-wins" class="font-display text-4xl sm:text-5xl text-[#FF3B5C] tabular-nums mt-2 leading-none">0</p>
+        </div>
+        <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 sm:p-5">
+          <p class="text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-500 truncate">DRAWS</p>
+          <p id="cnt-draws" class="font-display text-4xl sm:text-5xl text-zinc-300 tabular-nums mt-2 leading-none">0</p>
         </div>
         <div class="bg-[#111317] border border-white/[0.07] rounded-2xl p-4 sm:p-5">
           <p class="text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-500 truncate">MY GOALS</p>
@@ -1827,6 +1831,7 @@
 
       document.getElementById('cnt-my-wins').textContent = myWins;
       document.getElementById('cnt-their-wins').textContent = theirWins;
+      document.getElementById('cnt-draws').textContent = draws;
       document.getElementById('cnt-my-goals').textContent = myGoals;
       document.getElementById('cnt-their-goals').textContent = theirGoals;
 
@@ -2053,7 +2058,7 @@
 
         const drawsWrap = document.getElementById('overall-draws-wrap');
         document.getElementById('overall-draws').textContent = totDraws;
-        drawsWrap.classList.toggle('hidden', totDraws === 0);
+        drawsWrap.classList.remove('hidden');
 
         await updateDoc(getDocRef('players', currentAccount.accountId), {
           publicSummary: {
