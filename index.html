@@ -892,7 +892,7 @@
         </section>
         <section data-showcase-panel="cosmetics" class="showcase-panel hidden rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
           <div class="flex items-center justify-between"><div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">COSMETICS & UPGRADES</h4><p class="text-[10px] text-zinc-500 mt-1">Choose what appears publicly, then equip items below.</p></div><span id="inventory-count" class="text-[9px] text-zinc-500">0 ITEMS</span></div>
-          <div class="mt-3 mb-4 rounded-xl border border-white/[0.07] p-3"><div class="flex items-center justify-between gap-2 mb-2"><div><h5 class="text-[10px] font-mono uppercase tracking-widest text-zinc-300">DISPLAYED COSMETICS</h5><p class="text-[9px] text-zinc-500 mt-1">Select up to 6 cosmetics for your Player Card.</p></div><div class="text-right shrink-0"><p id="profile-public-cosmetics-count" class="text-[9px] font-bold text-[#C4FF1D]">0 / 6 selected</p><button type="button" id="btn-clear-public-cosmetics" class="text-[9px] text-zinc-500 mt-1">CLEAR ALL</button></div></div><div id="profile-public-cosmetics" class="grid grid-cols-2 gap-2"></div><p id="profile-public-cosmetics-empty" class="hidden text-[10px] text-zinc-500">Buy cosmetics to choose what appears here.</p></div>
+          <div class="mt-3 mb-4 rounded-xl border border-white/[0.07] p-3"><div class="flex items-center justify-between gap-2 mb-2"><div><h5 class="text-[10px] font-mono uppercase tracking-widest text-zinc-300">DISPLAYED COSMETICS</h5><p class="text-[9px] text-zinc-500 mt-1">Select up to 6 cosmetics for your Player Card.</p></div><div class="text-right shrink-0"><p id="profile-public-cosmetics-count" class="text-[9px] font-bold text-[#C4FF1D]">0 / 6 selected</p><button type="button" id="btn-clear-public-cosmetics" class="text-[9px] text-zinc-500 mt-1">CLEAR ALL</button></div></div><div id="profile-public-cosmetics" class="grid grid-cols-2 gap-2"></div><p id="profile-public-cosmetics-empty" class="hidden text-[10px] text-zinc-500">Buy cosmetics to choose what appears here.</p></div><div class="mt-3 rounded-xl border border-white/[0.07] p-3"><div class="mb-2"><h5 class="text-[10px] font-mono uppercase tracking-widest text-zinc-300">DISPLAYED FRAME</h5><p class="text-[9px] text-zinc-500 mt-1">Choose the frame shown around your public Player Card avatar.</p></div><div id="profile-public-frames" class="grid grid-cols-2 gap-2"></div><p id="profile-public-frames-empty" class="hidden text-[10px] text-zinc-500">Unlock a frame to display it here.</p></div>
           <div id="progress-inventory" class="grid grid-cols-2 gap-2 mt-3"></div>
         </section>
         <section data-showcase-panel="player-team" class="showcase-panel hidden rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4 space-y-5">
@@ -908,10 +908,11 @@
               <div class="w-14 h-14 shrink-0 rounded-xl bg-white/[0.04] border border-white/[0.07] flex items-center justify-center overflow-hidden"><img id="showcase-team-logo" src="" alt="Team crest" class="hidden w-11 h-11 object-contain"></div>
               <div class="min-w-0 flex-1"><label for="showcase-favorite-team" class="block text-[10px] font-mono uppercase tracking-widest text-zinc-400 mb-1">Club name</label><input type="text" id="showcase-favorite-team" maxlength="40" placeholder="e.g. Real Madrid" autocomplete="off" class="w-full bg-[#090A0D] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]"><div id="showcase-team-results" class="hidden mt-2 max-h-56 overflow-y-auto rounded-xl border border-white/[0.08] bg-[#090A0D] divide-y divide-white/[0.06]"></div><p id="showcase-team-hint" class="text-[9px] text-zinc-500 mt-1">Start typing to find the official team crest.</p></div>
             </div>
-            <button type="button" id="btn-save-showcase" class="w-full mt-3 py-2.5 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full">SAVE PLAYER, TEAM & BADGES</button>
+            
           </div>
         </section>
       </div>
+      <button type="button" id="btn-save-showcase" class="w-full mt-4 py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full sticky bottom-0 shadow-lg">SAVE SHOWCASE</button>
     </div>
   </div>
 
@@ -1621,6 +1622,12 @@
       const cosmeticEmpty = document.getElementById('profile-public-cosmetics-empty');
       const visibleCosmetics = Array.isArray(currentPlayer.publicCosmeticIds) ? currentPlayer.publicCosmeticIds.slice(0, 6) : [];
       const availableCosmetics = progressionShopItems.filter(item => item.type !== 'Frame' && (item.type !== 'Badge' || item.id === 'badge_winner') && owned.includes(item.id));
+      const frameContainer = document.getElementById('profile-public-frames');
+      const frameEmpty = document.getElementById('profile-public-frames-empty');
+      const availableFrames = progressionShopItems.filter(item => item.type === 'Frame' && owned.includes(item.id));
+      const selectedFrameId = currentPlayer.publicFrameId || '';
+      if (frameContainer) frameContainer.innerHTML = '<label class="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#111317] p-2 text-[10px] cursor-pointer"><input type="radio" name="public-frame-choice" class="public-frame-choice" value=""' + (!selectedFrameId ? ' checked' : '') + '><span>No displayed frame</span></label>' + availableFrames.map(item => '<label class="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#111317] p-2 text-[10px] cursor-pointer"><input type="radio" name="public-frame-choice" class="public-frame-choice" value="' + item.id + '"' + (selectedFrameId === item.id ? ' checked' : '') + '><span>' + item.icon + ' ' + item.name + '</span></label>').join('');
+      frameEmpty?.classList.toggle('hidden', availableFrames.length > 0);
       if (cosmeticContainer) cosmeticContainer.innerHTML = availableCosmetics.map(item =>
         '<label class="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#111317] p-2 text-[10px] cursor-pointer"><input type="checkbox" class="stay-checkbox public-cosmetic-choice" value="' + item.id + '"' + (visibleCosmetics.includes(item.id) ? ' checked' : '') + '><span>' + item.icon + ' ' + item.name + '</span></label>'
       ).join('');
@@ -1855,7 +1862,7 @@
       const activeFrame=cosmetics.find(item=>item.type==='Frame');
       if(title){title.textContent=has('title_elite')?'ELITE':'';title.classList.toggle('hidden',!has('title_elite'));}
       if(badge){badge.classList.toggle('hidden',!has('badge_winner'));}
-      if(avatar) applyProfileFrame(avatar, player);
+      if(avatar) applyProfileFrame(avatar, {...player, equippedCosmetics: {...(player.equippedCosmetics || {}), Frame: player.publicFrameId || player.equippedCosmetics?.Frame}});
       if(progression){
         progression.style.background=has('theme_pitch')?'linear-gradient(145deg,rgba(22,101,52,.28),#090A0D 72%)':'#090A0D';
         progression.style.borderColor=has('theme_pitch')?'rgba(74,222,128,.35)':'rgba(255,255,255,.06)';
@@ -3451,13 +3458,14 @@
       if (!currentPlayer || !currentAccount) return;
       const publicBadgeIds = Array.from(document.querySelectorAll('.public-badge-choice:checked')).map(input => input.value);
       const publicCosmeticIds = Array.from(document.querySelectorAll('.public-cosmetic-choice:checked')).map(input => input.value);
+      const publicFrameId = document.querySelector('.public-frame-choice:checked')?.value || '';
       if (publicBadgeIds.length > 6 || publicCosmeticIds.length > 6) {
         alert('You can display up to 6 badges and 6 cosmetics.');
         return;
       }
       const favoriteTeam = document.getElementById('showcase-favorite-team').value.trim() || 'FC 27';
       const favoriteTeamLogo = document.getElementById('showcase-team-logo')?.dataset.selectedLogo || '';
-      await persistProgression({ favoriteTeam, favoriteTeamLogo, publicBadgeIds, publicCosmeticIds });
+      await persistProgression({ favoriteTeam, favoriteTeamLogo, publicBadgeIds, publicCosmeticIds, publicFrameId });
       updateProfileUI();
       const button = document.getElementById('btn-save-showcase');
       if (button) button.textContent = 'SAVED ✓';
