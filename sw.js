@@ -60,7 +60,7 @@ self.addEventListener('fetch', event => {
   const isFirebaseModule = url.origin === 'https://www.gstatic.com' && url.pathname.includes('/firebasejs/');
   const isTailwind = url.hostname === 'cdn.tailwindcss.com';
   const isFontAsset = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
-  const isImage = request.destination === 'image' || /\\.(?:png|jpe?g|webp|gif|svg|avif|ico)(?:$|\\?)/i.test(request.url);
+  const isImage = request.destination === 'image' || /\.(?:png|jpe?g|webp|gif|svg|avif|ico)(?:$|\?)/i.test(request.url);
 
   // Cache every image requested by the app, including remote avatars and CDN images.
   // User-uploaded avatars stored as data URLs are persisted inside cached Firestore documents.
