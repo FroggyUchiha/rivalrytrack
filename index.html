@@ -1754,29 +1754,47 @@
       });
       if(chart){
         const width=320,height=112,left=38,right=308,top=15,bottom=82;
-        const score={win:3,draw:1.5,loss:0};
-        const values=chartResults.map(item=>score[item.result]??1.5);
-        const average=values.reduce((sum,value)=>sum+value,0)/values.length;
+        // Running arithmetic average across the last ten matches.
+        // Win = 3 points, Draw = 1 point, Loss = 0 points.
+        const score={win:3,draw:1,loss:0};
+        let total=0;
+        const averages=chartResults.map((item,i)=>{
+          total+=score[item.result]??1;
+          return total/(i+1);
+        });
+        const finalAverage=averages[averages.length-1]||0;
         const yFor=value=>bottom-(value/3)*(bottom-top);
-        const avgY=yFor(average);
         const step=chartResults.length>1?(right-left)/(chartResults.length-1):0;
-        const dots=chartResults.map((item,i)=>{
-          const value=score[item.result]??1.5;
-          const x=chartResults.length===1?(left+right)/2:left+i*step;
-          const y=yFor(value);
-          const color=colors[item.result]||colors.draw;
-          return '<circle cx="'+x+'" cy="'+y+'" r="3.7" fill="'+color+'" stroke="#090A0D" stroke-width="1.8"/>';
-        }).join('');
-        const tier=average>=2.1?'GOOD':average>=1.05?'MID':'LOW';
-        const tierColor=average>=2.1?'#C4FF1D':average>=1.05?'#A1A1AA':'#FF3B5C';
-        chart.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Average performance across the last ten matches: '+tier+'" class="w-full h-auto" preserveAspectRatio="xMidYMid meet">'+
+        const points=averages.map((value,i)=>({
+          x:chartResults.length===1?(left+right)/2:left+i*step,
+          y:yFor(value),
+          color:colors[chartResults[i].result]||colors.draw
+        }));
+        let path='';
+        if(points.length===1){
+          path='M '+points[0].x+' '+points[0].y;
+        }else{
+          path='M '+points[0].x+' '+points[0].y;
+          for(let i=0;i<points.length-1;i++){
+            const p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(points.length-1,i+2)];
+            const dx=(p2.x-p0.x)/6;
+            const c1x=p1.x+dx,c1y=p1.y+(p2.y-p0.y)/6;
+            const c2x=p2.x-dx,c2y=p2.y-(p3.y-p1.y)/6;
+            path+=' C '+c1x+' '+c1y+', '+c2x+' '+c2y+', '+p2.x+' '+p2.y;
+          }
+        }
+        const dots=points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="3.4" fill="'+p.color+'" stroke="#090A0D" stroke-width="1.8"/>').join('');
+        const tier=finalAverage>=2?'GOOD':finalAverage>=1?'MID':'LOW';
+        const tierColor=finalAverage>=2?'#C4FF1D':finalAverage>=1?'#A1A1AA':'#FF3B5C';
+        const avgY=yFor(finalAverage);
+        chart.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Running average across the last ten matches: '+tier+'" class="w-full h-auto" preserveAspectRatio="xMidYMid meet">'+
           '<line x1="'+left+'" y1="'+top+'" x2="'+right+'" y2="'+top+'" stroke="white" stroke-opacity=".07"/>'+
           '<line x1="'+left+'" y1="'+((top+bottom)/2)+'" x2="'+right+'" y2="'+((top+bottom)/2)+'" stroke="white" stroke-opacity=".07"/>'+
           '<line x1="'+left+'" y1="'+bottom+'" x2="'+right+'" y2="'+bottom+'" stroke="white" stroke-opacity=".07"/>'+
-          '<line x1="'+left+'" y1="'+avgY+'" x2="'+right+'" y2="'+avgY+'" stroke="'+tierColor+'" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 4" opacity=".95"/>'+
+          '<path d="'+path+'" fill="none" stroke="#C4FF1D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".92" vector-effect="non-scaling-stroke"/>'+
           dots+
           '<g fill="#A1A1AA" font-size="8" font-family="monospace"><text x="1" y="'+(top+3)+'">GOOD</text><text x="1" y="'+(((top+bottom)/2)+3)+'">MID</text><text x="1" y="'+(bottom+3)+'">LOW</text><text x="'+left+'" y="104">OLD</text><text x="'+right+'" y="104" text-anchor="end">LATEST</text></g>'+
-          '<text x="'+right+'" y="'+Math.max(9,avgY-6)+'" text-anchor="end" fill="'+tierColor+'" font-size="8" font-family="monospace" font-weight="700">'+tier+' · '+average.toFixed(2)+'/3</text></svg>';
+          '<text x="'+right+'" y="'+Math.max(9,avgY-6)+'" text-anchor="end" fill="'+tierColor+'" font-size="8" font-family="monospace" font-weight="700">'+tier+' · '+finalAverage.toFixed(2)+'/3</text></svg>';
       }
     }
     function renderGoalDifference(){
