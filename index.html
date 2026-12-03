@@ -3343,7 +3343,7 @@
         const match={id:matchId,rivalryId,goalsA:localDuelGoalsA,goalsB:localDuelGoalsB,isPenalties:isPk,pkA:isPk?pkA:0,pkB:isPk?pkB:0,date:document.getElementById('local-duel-date').value||new Date().toISOString().split('T')[0],challenge:null,loggedBy:first,createdAt:new Date().toISOString(),source:'local_duel'};
         try{
           const rivalryWrite=existing?Promise.resolve():setDoc(getDocRef('rivalries',rivalryId),rivalry);
-          const matchWrite=rivalryWrite.then(()=>setDoc(getDocRef('rivalry_matches',matchId),match));
+          const matchWrite=setDoc(getDocRef('rivalry_matches',matchId),match);
           closeModal('modal-local-duel');
           localDuelUnlocked=false;
           matchWrite.catch(err=>{console.error('Local Duel match sync failed',err);if(navigator.onLine)alert('Match could not sync: '+err.message);});
@@ -3351,28 +3351,7 @@
         }catch(err){console.error('Local Duel match save failed',err);alert('Could not save match: '+err.message);if(button){button.disabled=false;button.textContent='SAVE MATCH RESULT';}}
         finally{localDuelBusy=false;}
       });
-      document.getElementById('btn-local-duel-create-rivalry')?.addEventListener('click', async () => {
-        if(!localDuelUnlocked||!mine||!other||localDuelBusy)return;
-        localDuelBusy=true;
-        const button=document.getElementById('btn-local-duel-create-rivalry');
-        if(button){button.disabled=true;button.textContent='CREATING…';}
-        try{
-          const first=mine.accountId,second=other.accountId;
-          const sorted=[first,second].sort();
-          const rivalryId='local_duel_'+sorted.join('_');
-          const existing=myRivalries.find(r=>r.mode==='synced'&&[r.playerAId,r.playerBId].sort().join('|')===sorted.join('|'));
-          if(!existing){
-            const currentSnapshot=localDuelSnapshot(currentAccount,currentPlayer);
-            const rivalSnapshot={username:other.username,displayName:other.displayName,avatarDataUrl:other.avatarDataUrl||'',favoriteTeam:other.favoriteTeam||'FC 27'};
-            const rivalry={id:rivalryId,mode:'synced',ownerId:first,playerAId:first,playerBId:second,playerASnapshot:currentSnapshot,playerBSnapshot:rivalSnapshot,opponentSnapshot:rivalSnapshot,source:'local_duel',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
-            await setDoc(getDocRef('rivalries',rivalryId),rivalry);
-          }
-          closeModal('modal-local-duel');
-          localDuelUnlocked=false;
-          alert(existing?'This shared rivalry is already set up. Find it in your Rivals list.':'Shared rivalry created! It will appear in your Rivals list and both accounts will share the match history.');
-        }catch(err){console.error('Local Duel setup failed',err);alert('Could not create the shared rivalry: '+err.message);if(button){button.disabled=false;button.textContent='CREATE SHARED RIVALRY';}}
-        finally{localDuelBusy=false;}
-      });
+
     }
 
     document.getElementById('btn-open-local-duel')?.addEventListener('click',()=>{
