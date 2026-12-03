@@ -22,9 +22,19 @@ module.exports = async function handler(req, res) {
 
   const extractCardImage = html => {
     if (!html) return '';
-    const source = String(html).replace(/\\u002F/g, '/').replace(/\\\//g, '/').replace(/&amp;/g, '&');
-    const match = source.match(/https?:\\/\\/game-assets\\.fut\\.gg\\/cdn-cgi\\/image\\/[^"'\\s<>]*?\\/\\d{4}\\/futgg-player-item-card\\/[^"'\\s<>]+|\\/cdn-cgi\\/image\\/[^"'\\s<>]*?\\/\\d{4}\\/futgg-player-item-card\\/[^"'\\s<>]+/i);
-    return match ? imageUrl(match[0]) : '';
+    const source = String(html)
+      .split('\\u002F').join('/')
+      .split('\\/').join('/')
+      .replace(/&amp;/g, '&');
+    const marker = 'futgg-player-item-card/';
+    const markerAt = source.indexOf(marker);
+    if (markerAt < 0) return '';
+    let urlStart = source.lastIndexOf('https://game-assets.fut.gg/', markerAt);
+    if (urlStart < 0) urlStart = source.lastIndexOf('/cdn-cgi/image/', markerAt);
+    if (urlStart < 0) return '';
+    let urlEnd = markerAt + marker.length;
+    while (urlEnd < source.length && !/[\\s"'<>\\\\]/.test(source[urlEnd])) urlEnd++;
+    return imageUrl(source.slice(urlStart, urlEnd));
   };
 
   try {
