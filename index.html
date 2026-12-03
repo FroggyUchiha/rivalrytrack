@@ -99,6 +99,55 @@
       outline-offset: 3px;
     }
   
+    /* Optional warm light theme. Dark theme remains the default and unchanged. */
+    html.light-theme, html.light-theme body {
+      background-color: #F4EFE6 !important;
+      color: #382B21 !important;
+      color-scheme: light;
+    }
+    html.light-theme #top-nav {
+      background: rgba(244,239,230,.94) !important;
+      border-color: rgba(112,78,51,.16) !important;
+    }
+    html.light-theme [class*="bg-[#090A0D]"] { background-color: #EEE7DC !important; }
+    html.light-theme [class*="bg-[#111317]"] { background-color: #FFFCF6 !important; }
+    html.light-theme [class*="bg-[#15181E]"],
+    html.light-theme [class*="bg-[#161920]"],
+    html.light-theme [class*="bg-[#181B22]"],
+    html.light-theme [class*="bg-[#1A1D24]"] { background-color: #E8DED0 !important; }
+    html.light-theme [class*="bg-zinc-800"] { background-color: #E4D9CA !important; }
+    html.light-theme [class*="text-white"]:not([class*="text-[#C4FF1D]"]):not([class*="text-[#FF3B5C]"]) { color: #382B21 !important; }
+    html.light-theme [class*="text-zinc-300"] { color: #66513F !important; }
+    html.light-theme [class*="text-zinc-400"],
+    html.light-theme [class*="text-zinc-500"],
+    html.light-theme [class*="text-zinc-600"] { color: #806C5A !important; }
+    html.light-theme [class*="border-white/"] { border-color: rgba(112,78,51,.18) !important; }
+    html.light-theme [class*="placeholder-zinc-"]::placeholder { color: #A08B77 !important; }
+    html.light-theme input:not([type="checkbox"]),
+    html.light-theme select,
+    html.light-theme textarea {
+      background-color: #FFFCF6 !important;
+      color: #382B21 !important;
+      border-color: rgba(112,78,51,.25) !important;
+    }
+    html.light-theme button[class*="bg-[#C4FF1D]"] {
+      background-color: #806044 !important;
+      color: #FFF9F0 !important;
+    }
+    html.light-theme button[class*="bg-[#C4FF1D]"]:hover { background-color: #6D5039 !important; }
+    html.light-theme [class*="text-[#C4FF1D]"] { color: #806044 !important; }
+    html.light-theme #rivals-list .record-win { color: #16A34A !important; }
+    html.light-theme [class*="text-[#FF3B5C]"] { color: #DC3854 !important; }
+    html.light-theme .stay-checkbox { border-color: #9A8877; }
+    html.light-theme .stay-checkbox:checked { border-color: #806044; }
+    html.light-theme #btn-theme-toggle { color: #806044 !important; }
+    html.light-theme .hero-glow-home {
+      background: radial-gradient(circle at 86% 28%, rgba(128,96,68,.10), transparent 52%), #FFFCF6 !important;
+    }
+    html.light-theme .hero-glow-h2h {
+      background: radial-gradient(circle at 12% 35%, rgba(128,96,68,.10), transparent 45%), radial-gradient(circle at 88% 35%, rgba(220,56,84,.07), transparent 45%), #FFFCF6 !important;
+    }
+
     /* Mobile layout: respect narrow screens and Android safe areas. */
     @media (max-width: 640px) {
       html, body { width: 100%; min-height: 100%; overflow-x: hidden; }
@@ -157,6 +206,8 @@
           <span id="nav-user-handle" class="text-xs font-semibold text-zinc-400 hidden sm:inline">@username</span>
           <img id="nav-user-avatar" src="" class="w-9 h-9 rounded-full object-cover bg-zinc-900 border-2 border-[#C4FF1D]" alt="Avatar">
         </button>
+
+        <button id="btn-theme-toggle" type="button" title="Switch to light theme" aria-label="Switch to light theme" class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-[#C4FF1D] hover:bg-white/[0.05] transition text-lg" aria-pressed="false">☼</button>
 
         <button id="btn-owner-portal" title="Owner Admin Portal" class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-500 hover:text-[#C4FF1D] hover:bg-white/[0.05] transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
@@ -1477,10 +1528,12 @@
               <p class="text-xs text-zinc-500 truncate mt-0.5">${opp.handle} · ${stats.played} ${stats.played === 1 ? 'match' : 'matches'}</p>
             </div>
           </div>
-          <div class="flex items-baseline gap-1.5 shrink-0 whitespace-nowrap">
-            <span class="font-display text-3xl leading-none text-[#C4FF1D] tabular-nums">${stats.myWins}</span>
-            <span class="text-zinc-300 font-display text-2xl leading-none tabular-nums">${stats.draws}</span>
-            <span class="font-display text-3xl leading-none text-[#FF3B5C] tabular-nums">${stats.theirWins}</span>
+          <div class="flex items-baseline gap-1.5 shrink-0 whitespace-nowrap" aria-label="Wins, draws, losses">
+            <span class="record-win font-display text-3xl leading-none text-[#C4FF1D] tabular-nums">${stats.myWins}</span>
+            <span class="record-separator text-zinc-500 font-mono text-sm leading-none">-</span>
+            <span class="record-draw font-display text-2xl leading-none text-zinc-300 tabular-nums">${stats.draws}</span>
+            <span class="record-separator text-zinc-500 font-mono text-sm leading-none">-</span>
+            <span class="record-loss font-display text-3xl leading-none text-[#FF3B5C] tabular-nums">${stats.theirWins}</span>
           </div>
         `;
 
@@ -2863,6 +2916,26 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(err => console.warn('Service worker registration failed', err)));
     }
+
+    // Theme preference is shared by the web app and the Capacitor APK.
+    const themeToggleButton = document.getElementById('btn-theme-toggle');
+    function applyTheme(theme) {
+      const light = theme === 'light';
+      document.documentElement.classList.toggle('light-theme', light);
+      if (themeToggleButton) {
+        themeToggleButton.textContent = light ? '☾' : '☼';
+        themeToggleButton.title = light ? 'Switch to dark theme' : 'Switch to light theme';
+        themeToggleButton.setAttribute('aria-label', themeToggleButton.title);
+        themeToggleButton.setAttribute('aria-pressed', String(light));
+      }
+      try { localStorage.setItem('rivalry_theme', light ? 'light' : 'dark'); } catch (_) {}
+    }
+    let savedTheme = 'dark';
+    try { savedTheme = localStorage.getItem('rivalry_theme') === 'light' ? 'light' : 'dark'; } catch (_) {}
+    applyTheme(savedTheme);
+    themeToggleButton?.addEventListener('click', () => {
+      applyTheme(document.documentElement.classList.contains('light-theme') ? 'dark' : 'light');
+    });
 
     window.onload = () => {
       initAuth();
