@@ -210,6 +210,12 @@
       opacity: 1;
       transform: none;
     }
+
+    .feature-card { scroll-margin-inline: 12px; }
+    .feature-card:active { transform: scale(.98); }
+    html.light-theme .feature-card { background:#FFFCF6 !important; border-color:rgba(112,78,51,.18) !important; }
+    html.light-theme #modal-feature-detail > div { background:#FFFCF6 !important; border-color:rgba(112,78,51,.2) !important; }
+    html.light-theme #feature-detail-content .feature-stat { background:#E8DED0 !important; }
   </style>
 </head>
 <body class="min-h-full bg-[#090A0D] text-white flex flex-col antialiased overflow-x-hidden">
@@ -474,6 +480,18 @@
       <p class="text-center text-[11px] text-zinc-600 pt-4">
         Counters update the moment either of you logs a match.
       </p>
+
+      <!-- FEATURES: horizontally scrollable feature shelf -->
+      <section id="features-shelf" class="pt-5 space-y-3">
+        <div class="flex items-end justify-between gap-3"><div><h3 class="font-display text-3xl uppercase tracking-wide leading-none">FEATURES</h3><p class="text-xs text-zinc-500 mt-1">Explore your rivalry stats & highlights</p></div><span class="text-[10px] text-zinc-600 font-mono">SWIPE →</span></div>
+        <div class="flex gap-3 overflow-x-auto scrollbar-none pb-2 snap-x snap-mandatory" aria-label="Features">
+          <button data-feature="h2h" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">⚔️</span><strong class="block text-sm mt-2">Head-to-Head</strong><span class="block text-[10px] text-zinc-500 mt-1">Rivalry breakdown</span></button>
+          <button data-feature="graph" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">📈</span><strong class="block text-sm mt-2">Performance</strong><span class="block text-[10px] text-zinc-500 mt-1">Last 10 matches</span></button>
+          <button data-feature="hall" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">🏛️</span><strong class="block text-sm mt-2">Hall of Fame</strong><span class="block text-[10px] text-zinc-500 mt-1">All-time records</span></button>
+          <button data-feature="streak" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">🔥</span><strong class="block text-sm mt-2">Win Streak</strong><span class="block text-[10px] text-zinc-500 mt-1">Current run</span></button>
+          <button data-feature="weekly" class="feature-card snap-start shrink-0 w-40 min-h-[112px] text-left rounded-2xl border border-white/[0.08] bg-[#111317] p-4 hover:border-[#C4FF1D]/40 transition"><span class="text-2xl">⭐</span><strong class="block text-sm mt-2">Weekly MVP</strong><span class="block text-[10px] text-zinc-500 mt-1">Last 7 days</span></button>
+        </div>
+      </section>
     </section>
 
     <!-- VIEW 4: RIVAL DEDICATED PAGE -->
@@ -608,6 +626,14 @@
 
   </main>
 
+
+  <!-- FEATURE DETAIL MODAL -->
+  <div id="modal-feature-detail" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-xl w-full max-h-[86dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 mb-5"><div><p class="text-[10px] text-[#C4FF1D] font-mono tracking-[.18em]">RIVALRY TRACKER / FEATURES</p><h3 id="feature-detail-title" class="font-display text-3xl uppercase mt-1">FEATURE</h3></div><button id="btn-close-feature" class="w-9 h-9 rounded-full bg-white/[0.06] text-zinc-400 hover:text-white">✕</button></div>
+      <div id="feature-detail-content" class="space-y-3"></div>
+    </div>
+  </div>
   <!-- MODAL 1: ADD RIVAL MODAL -->
   <div id="modal-add-rival" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
@@ -2074,6 +2100,7 @@
           </div>
           <div class="flex items-center gap-3">
             <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">${formatMatchDate(m.date)}</span>
+            <button id="btn-share-match-${m.id}" title="Share match card" class="text-zinc-500 hover:text-[#C4FF1D] p-1.5 transition rounded-lg hover:bg-white/[0.04]">↗</button>
             <button id="btn-del-match-${m.id}" title="Delete match" class="text-zinc-600 hover:text-[#FF3B5C] p-1.5 transition rounded-lg hover:bg-white/[0.04]">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             </button>
@@ -2081,6 +2108,10 @@
         `;
 
         listContainer.appendChild(row);
+
+        document.getElementById(`btn-share-match-${m.id}`)?.addEventListener('click', async () => {
+          try { await shareMatchCard(m, activeRivalry); } catch (err) { if (err.name !== 'AbortError') alert('Could not share match card: ' + err.message); }
+        });
 
         document.getElementById(`btn-del-match-${m.id}`)?.addEventListener('click', () => {
           confirmAction(
@@ -2868,6 +2899,85 @@
       }
     }
 
+
+
+    // FEATURES: all calculations use the same local-first match cache as the dashboard.
+    function getMyMatchResult(match, rivalry) {
+      const mineIsA = rivalry.playerAId === currentAccount?.accountId || rivalry.mode === 'local';
+      const mine = mineIsA ? (Number(match.goalsA)||0) : (Number(match.goalsB)||0);
+      const theirs = mineIsA ? (Number(match.goalsB)||0) : (Number(match.goalsA)||0);
+      const myPk = mineIsA ? (Number(match.pkA)||0) : (Number(match.pkB)||0);
+      const theirPk = mineIsA ? (Number(match.pkB)||0) : (Number(match.pkA)||0);
+      if (match.isPenalties) return myPk > theirPk ? 'W' : 'L';
+      return mine > theirs ? 'W' : mine < theirs ? 'L' : 'D';
+    }
+    function getFeatureMatches() {
+      return allMatchesCache.map(m => ({...m, rivalry: myRivalries.find(r => r.id === m.rivalryId)}))
+        .filter(x => x.rivalry)
+        .sort((a,b) => new Date((a.date||'')+'T00:00:00') - new Date((b.date||'')+'T00:00:00') || new Date(a.createdAt||0)-new Date(b.createdAt||0));
+    }
+    function featureStat(label,value,accent='text-white') {
+      return '<div class="feature-stat bg-white/[0.04] border border-white/[0.06] rounded-xl p-3"><p class="text-[10px] text-zinc-500 uppercase tracking-wider">'+label+'</p><p class="font-display text-3xl '+accent+' tabular-nums mt-1">'+value+'</p></div>';
+    }
+    function openFeature(key) {
+      const title = {h2h:'HEAD-TO-HEAD',graph:'PERFORMANCE',hall:'HALL OF FAME',streak:'WIN STREAK',weekly:'WEEKLY MVP'}[key] || 'FEATURE';
+      const content = document.getElementById('feature-detail-content');
+      const matches = getFeatureMatches();
+      const wins = matches.filter(m=>getMyMatchResult(m,m.rivalry)==='W').length;
+      const losses = matches.filter(m=>getMyMatchResult(m,m.rivalry)==='L').length;
+      const draws = matches.filter(m=>getMyMatchResult(m,m.rivalry)==='D').length;
+      let html = '';
+      if (key === 'h2h') {
+        html = myRivalries.map(r => {
+          const list=matches.filter(m=>m.rivalryId===r.id), w=list.filter(m=>getMyMatchResult(m,r)==='W').length, d=list.filter(m=>getMyMatchResult(m,r)==='D').length, l=list.length-w-d;
+          return '<div class="bg-white/[0.04] border border-white/[0.06] rounded-xl p-4"><div class="flex justify-between gap-3"><strong>'+((getOpponentInfo(r).name||'Rival').replace(/</g,'&lt;'))+'</strong><span class="text-[10px] text-zinc-500">'+list.length+' MATCHES</span></div><div class="flex gap-5 mt-3 text-sm font-mono"><span class="text-green-400">'+w+' W</span><span class="text-zinc-300">'+d+' D</span><span class="text-[#FF3B5C]">'+l+' L</span></div></div>';
+        }).join('') || '<p class="text-sm text-zinc-500">Add a rival to start comparing records.</p>';
+      } else if (key === 'graph') {
+        const recent=matches.slice(-10), max=Math.max(1,...recent.map(m=>Math.max(Number(m.goalsA)||0,Number(m.goalsB)||0)));
+        html = '<p class="text-xs text-zinc-500 mb-3">Your last '+recent.length+' recorded matches, oldest to newest.</p><div class="flex items-end gap-2 h-40 border-b border-white/10 pb-2">'+recent.map((m,i)=>{const result=getMyMatchResult(m,m.rivalry), mine=m.rivalry.playerAId===currentAccount?.accountId||m.rivalry.mode==='local'?Number(m.goalsA)||0:Number(m.goalsB)||0; const height=Math.max(12,(mine/max)*100); const color=result==='W'?'#C4FF1D':result==='L'?'#FF3B5C':'#A1A1AA';return '<div class="flex-1 min-w-0 flex flex-col items-center justify-end h-full gap-1"><span class="text-[9px] text-zinc-400">'+mine+'</span><div title="'+result+' · '+(m.date||'')+'" style="height:'+height+'%;background:'+color+'" class="w-full rounded-t-md min-h-[8px]"></div><span class="text-[9px] font-mono text-zinc-500">'+(i+1)+'</span></div>';}).join('')+'</div><div class="flex gap-4 text-[10px] text-zinc-500 mt-3"><span class="text-[#C4FF1D]">■ Win</span><span class="text-zinc-300">■ Draw</span><span class="text-[#FF3B5C]">■ Loss</span></div><div class="grid grid-cols-3 gap-2 mt-4">'+featureStat('WINS',wins,'text-[#C4FF1D]')+featureStat('DRAWS',draws,'text-zinc-300')+featureStat('LOSSES',losses,'text-[#FF3B5C]')+'</div>';
+      } else if (key === 'streak') {
+        let streak=0, type='W';
+        for(let i=matches.length-1;i>=0;i--){const r=getMyMatchResult(matches[i],matches[i].rivalry);if(i===matches.length-1)type=r;if(r!==type)break;streak++;}
+        html = '<div class="text-center bg-white/[0.04] border border-white/[0.06] rounded-2xl p-7"><div class="text-5xl mb-3">🔥</div><p class="font-display text-6xl '+(type==='W'?'text-[#C4FF1D]':type==='L'?'text-[#FF3B5C]':'text-zinc-300')+'">'+streak+'</p><p class="text-xs text-zinc-400 mt-2 uppercase tracking-widest">'+(type==='W'?'Consecutive wins':type==='L'?'Consecutive losses':matches.length?'Current unbeaten draw run':'No matches yet')+'</p></div><p class="text-[11px] text-zinc-500">Calculated across all your rivalries, from the most recent recorded match.</p>';
+      } else if (key === 'hall') {
+        const goals=matches.reduce((sum,m)=>sum+(Number(m.goalsA)||0)+(Number(m.goalsB)||0),0);
+        const biggest=matches.reduce((best,m)=>Math.max(best,Math.abs((Number(m.goalsA)||0)-(Number(m.goalsB)||0))),0);
+        const longest=(()=>{let best=0,run=0;for(const m of matches){if(getMyMatchResult(m,m.rivalry)==='W'){run++;best=Math.max(best,run)}else run=0;}return best;})();
+        html='<div class="grid grid-cols-2 gap-2">'+featureStat('MATCHES PLAYED',matches.length)+featureStat('TOTAL GOALS',goals,'text-[#C4FF1D]')+featureStat('BIGGEST GOAL GAP',biggest)+featureStat('BEST WIN STREAK',longest,'text-[#C4FF1D]')+featureStat('TOTAL WINS',wins,'text-[#C4FF1D]')+featureStat('TOTAL DRAWS',draws,'text-zinc-300')+'</div><p class="text-[10px] text-zinc-500">Records are based on the match history currently synced to this account.</p>';
+      } else if (key === 'weekly') {
+        const since=new Date(); since.setDate(since.getDate()-6); since.setHours(0,0,0,0);
+        const week=matches.filter(m=>new Date((m.date||'')+'T00:00:00')>=since);
+        const score={}; const names={}; const add=(name,pts)=>{score[name]=(score[name]||0)+pts;names[name]=name;};
+        week.forEach(m=>{const result=getMyMatchResult(m,m.rivalry), mineIsA=m.rivalry.playerAId===currentAccount?.accountId||m.rivalry.mode==='local'; const mineName=currentPlayer?.displayName||currentPlayer?.username||'You'; const rivalName=getOpponentInfo(m.rivalry).name||'Rival'; add(mineName,result==='W'?3:result==='D'?1:0); add(rivalName,result==='L'?3:result==='D'?1:0);});
+        const ranked=Object.keys(score).filter(n=>score[n]>0).sort((a,b)=>score[b]-score[a]);
+        html=ranked.length?'<div class="text-center bg-white/[0.04] border border-white/[0.06] rounded-2xl p-6"><div class="text-5xl mb-3">⭐</div><p class="text-[10px] text-zinc-500 tracking-widest">THIS WEEK’S MVP</p><h4 class="font-display text-3xl mt-2">'+ranked[0].replace(/</g,'&lt;')+'</h4><p class="text-[#C4FF1D] font-mono text-sm mt-2">'+score[ranked[0]]+' POINTS</p><p class="text-[10px] text-zinc-500 mt-2">Last 7 calendar days · Win 3 pts · Draw 1 pt</p></div>'+ranked.slice(1).map((n,i)=>'<div class="flex justify-between bg-white/[0.04] rounded-xl p-3 text-sm"><span>'+(i+2)+'. '+n.replace(/</g,'&lt;')+'</span><strong class="font-mono">'+score[n]+' pts</strong></div>').join(''):'<p class="text-sm text-zinc-500 text-center py-8">No matches recorded in the last 7 days yet.</p>';
+      }
+      document.getElementById('feature-detail-title').textContent=title;
+      content.innerHTML=html;
+      openModal('modal-feature-detail');
+    }
+    document.querySelectorAll('[data-feature]').forEach(btn=>btn.addEventListener('click',()=>openFeature(btn.dataset.feature)));
+    document.getElementById('btn-close-feature')?.addEventListener('click',()=>closeModal('modal-feature-detail'));
+    document.getElementById('modal-feature-detail')?.addEventListener('click',e=>{if(e.target.id==='modal-feature-detail')closeModal('modal-feature-detail');});
+
+    async function shareMatchCard(match, rivalry) {
+      const mineIsA=rivalry.playerAId===currentAccount?.accountId||rivalry.mode==='local';
+      const mine=mineIsA?match.goalsA:match.goalsB, theirs=mineIsA?match.goalsB:match.goalsA;
+      const rival=getOpponentInfo(rivalry).name||'Rival', me=currentPlayer?.displayName||currentPlayer?.username||'You';
+      const canvas=document.createElement('canvas'); canvas.width=1200; canvas.height=675;
+      const ctx=canvas.getContext('2d'); const grad=ctx.createLinearGradient(0,0,1200,675);grad.addColorStop(0,'#090A0D');grad.addColorStop(1,'#20251A');ctx.fillStyle=grad;ctx.fillRect(0,0,1200,675);
+      ctx.fillStyle='#C4FF1D';ctx.font='bold 30px Arial';ctx.fillText('RIVALRY TRACKER',72,86);
+      ctx.fillStyle='#888';ctx.font='24px Arial';ctx.fillText((match.date||'').toUpperCase(),74,135);
+      ctx.fillStyle='#fff';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.fillText(me,330,300);ctx.fillText(rival,870,300);
+      ctx.fillStyle='#C4FF1D';ctx.font='bold 112px Arial';ctx.fillText(mine+'  -  '+theirs,600,450);
+      ctx.fillStyle='#888';ctx.font='22px Arial';ctx.fillText('MATCH RESULT',600,520);
+      if(match.isPenalties){ctx.fillStyle='#C4FF1D';ctx.font='bold 24px Arial';ctx.fillText('P.K '+(mineIsA?match.pkA:match.pkB)+' - '+(mineIsA?match.pkB:match.pkA),600,570);}
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+      if(!blob)throw new Error('Could not create match image');
+      const file=new File([blob],'rivalry-match.png',{type:'image/png'});
+      if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'Rivalry Tracker Match'});}
+      else {const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rivalry-match.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+    }
 
     // 20. CONFIRMATION DIALOG HELPER
     let pendingConfirmAction = null;
