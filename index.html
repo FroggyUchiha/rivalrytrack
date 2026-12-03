@@ -865,7 +865,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // 1. FIREBASE INITIALIZATION
     const firebaseConfig = {
@@ -881,9 +881,15 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     // Persistent IndexedDB cache: Firestore serves cached reads and queues writes while offline.
-    const db = initializeFirestore(app, {
-      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
-    });
+    let db;
+    try {
+      db = initializeFirestore(app, {
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+      });
+    } catch (cacheError) {
+      console.warn("Persistent offline cache unavailable; falling back to Firestore default cache.", cacheError);
+      db = getFirestore(app);
+    }
 
     const getCol = (colName) => collection(db, 'artifacts', appId, 'public', 'data', colName);
     const getDocRef = (colName, docId) => doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
