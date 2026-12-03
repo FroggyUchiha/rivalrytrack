@@ -1581,7 +1581,13 @@
       { id: 'hundred_goals', title: 'Century Club', detail: 'Score 100 goals', metric: 'goals', target: 100, coins: 300, xp: 150, icon: '💯' }
     ];
     const progressionShopItems = [
-      { id: 'frame_bronze', name: 'Bronze Frame', type: 'Frame', price: 250, icon: '🟤', effect: 'Adds a bronze ring around your profile picture' },
+      { id: 'frame_bronze', name: 'Bronze Frame', type: 'Frame', price: 250, icon: '🟤', effect: 'A warm bronze ring around your profile picture', frameColor: '#CD7F32', frameGlow: 'rgba(205,127,50,.32)' },
+      { id: 'frame_silver', name: 'Silver Frame', type: 'Frame', price: 500, icon: '⚪', effect: 'A polished silver profile ring', frameColor: '#C0C7D1', frameGlow: 'rgba(192,199,209,.35)', requires: 'frame_bronze' },
+      { id: 'frame_gold', name: 'Gold Frame', type: 'Frame', price: 900, icon: '🟡', effect: 'A premium gold profile ring', frameColor: '#F5C542', frameGlow: 'rgba(245,197,66,.38)', requires: 'frame_silver' },
+      { id: 'frame_platinum', name: 'Platinum Frame', type: 'Frame', price: 1500, icon: '💠', effect: 'A bright platinum profile ring', frameColor: '#B9D7E8', frameGlow: 'rgba(185,215,232,.4)', requires: 'frame_gold' },
+      { id: 'frame_diamond', name: 'Diamond Frame', type: 'Frame', price: 2500, icon: '💎', effect: 'An icy diamond profile ring', frameColor: '#70DDF5', frameGlow: 'rgba(112,221,245,.45)', requires: 'frame_platinum' },
+      { id: 'frame_ruby', name: 'Ruby Frame', type: 'Frame', price: 4000, icon: '♦️', effect: 'A vivid ruby-red profile ring', frameColor: '#E0115F', frameGlow: 'rgba(224,17,95,.45)', requires: 'frame_diamond' },
+      { id: 'frame_obsidian', name: 'Obsidian Frame', type: 'Frame', price: 6500, icon: '⬛', effect: 'A rare obsidian ring with a deep crimson glow', frameColor: '#6D263F', frameGlow: 'rgba(109,38,63,.55)', requires: 'frame_ruby' },
       { id: 'title_elite', name: 'ELITE Title', type: 'Title', price: 150, icon: '✦', effect: 'Displays ELITE above your player name' },
       { id: 'badge_winner', name: 'Winner Badge', type: 'Badge', price: 300, icon: '🏅', effect: 'Shows a winner badge beside your name' },
       { id: 'theme_pitch', name: 'Pitch Theme', type: 'Theme', price: 500, icon: '🌿', effect: 'Applies a pitch-inspired profile theme' },
@@ -1660,12 +1666,13 @@
       const title=document.getElementById('view-player-cosmetic-title');
       const badge=document.getElementById('view-player-cosmetic-badge');
       const has=(id)=>cosmetics.some(item=>item.id===id);
+      const activeFrame=cosmetics.find(item=>item.type==='Frame');
       if(title){title.textContent=has('title_elite')?'ELITE':'';title.classList.toggle('hidden',!has('title_elite'));}
       if(badge){badge.classList.toggle('hidden',!has('badge_winner'));}
       if(avatar){
-        avatar.style.borderColor=has('frame_bronze')?'#CD7F32':'#C4FF1D';
-        avatar.style.borderWidth=has('frame_bronze')?'4px':'2px';
-        avatar.style.boxShadow=has('frame_bronze')?'0 0 0 2px rgba(205,127,50,.22)':'none';
+        avatar.style.borderColor=activeFrame?.frameColor||'#C4FF1D';
+        avatar.style.borderWidth=activeFrame?'4px':'2px';
+        avatar.style.boxShadow=activeFrame?'0 0 0 2px '+(activeFrame.frameGlow||'rgba(196,255,29,.22)')+', 0 0 14px '+(activeFrame.frameGlow||'rgba(196,255,29,.22)'):'none';
       }
       if(progression){
         progression.style.background=has('theme_pitch')?'linear-gradient(145deg,rgba(22,101,52,.28),#090A0D 72%)':'#090A0D';
@@ -1817,8 +1824,6 @@
         const dots=points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="3.4" fill="'+p.color+'" stroke="#090A0D" stroke-width="1.8"/>').join('');
         const tier=finalAverage>=2?'GOOD':finalAverage>=1?'MID':'LOW';
         const tierColor=finalAverage>=2?'#C4FF1D':finalAverage>=1?'#A1A1AA':'#FF3B5C';
-        const displayedTier=tier==='MID'?'':tier;
-        const avgY=yFor(finalAverage);
         chart.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Running average across the last ten matches: '+tier+'" class="w-full h-auto" preserveAspectRatio="xMidYMid meet">'+
           '<line x1="'+left+'" y1="'+top+'" x2="'+right+'" y2="'+top+'" stroke="white" stroke-opacity=".07"/>'+
           '<line x1="'+left+'" y1="'+((top+bottom)/2)+'" x2="'+right+'" y2="'+((top+bottom)/2)+'" stroke="white" stroke-opacity=".07"/>'+
@@ -1826,7 +1831,7 @@
           '<path d="'+path+'" fill="none" stroke="#C4FF1D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".92" vector-effect="non-scaling-stroke"/>'+
           dots+
           '<g fill="#A1A1AA" font-size="8" font-family="monospace"><text x="1" y="'+(top+3)+'">GOOD</text><text x="1" y="'+(bottom+3)+'">LOW</text><text x="'+left+'" y="104">OLD</text><text x="'+right+'" y="104" text-anchor="end">LATEST</text></g>'+
-          '<text x="'+right+'" y="'+Math.max(9,avgY-6)+'" text-anchor="end" fill="'+tierColor+'" font-size="8" font-family="monospace" font-weight="700">'+(displayedTier?displayedTier+' · ':'')+finalAverage.toFixed(2)+'/3</text></svg>';
+          '</svg>';
       }
     }
     function renderGoalDifference(){
@@ -1913,8 +1918,10 @@
       const challengeContainer=document.getElementById('feature-prog-challenges');
       if(challengeContainer) challengeContainer.innerHTML=challengeHtml;
       const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
-      document.getElementById('progress-shop').innerHTML=progressionShopItems.map(item=>{
+      const unlockedItems=progressionShopItems.filter(item=>!item.requires||owned.includes(item.requires));
+      document.getElementById('progress-shop').innerHTML=unlockedItems.map(item=>{
         const has=owned.includes(item.id), equipped=(currentPlayer.equippedCosmetics||{})[item.type]===item.id;
+        const lockedFrame= item.type==='Frame' && !has && Number(currentPlayer.coins||0)<item.price;
         return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3"><div class="text-xl">'+item.icon+'</div><p class="text-xs font-bold mt-1">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.type+'</p><p class="text-[9px] leading-4 text-zinc-500 mt-1 min-h-8">'+item.effect+'</p><button type="button" data-shop-item="'+item.id+'" class="mt-2 w-full rounded-full py-1.5 text-[10px] font-bold '+(equipped?'bg-white/10 text-zinc-400':'bg-[#C4FF1D] text-black')+'">'+(equipped?'EQUIPPED':has?'EQUIP':item.price+' COINS')+'</button></div>';
       }).join('');
     }
@@ -2023,6 +2030,7 @@
       const item=progressionShopItems.find(x=>x.id===button.dataset.shopItem);
       const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
       if(!item)return;
+      if(item.requires&&!owned.includes(item.requires)){alert('Unlock the previous frame first.');return;}
       const equipped={...(currentPlayer.equippedCosmetics||{})};
       if(owned.includes(item.id)){
         equipped[item.type]=item.id;
