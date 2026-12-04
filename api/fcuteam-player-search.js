@@ -47,9 +47,9 @@ module.exports = async function handler(req, res) {
       let value = null;
       for (const label of labels) {
         const patterns = [
-          new RegExp('["\\\\']' + label + '["\\\\']\\\\s*:\\\\s*["\\\\']?(\\\\d{1,3})', 'i'),
-          new RegExp('\\\\b' + label + '\\\\b(?:\\\\s|<[^>]*>){0,5}(\\\\d{1,3})\\\\b', 'i'),
-          new RegExp('(\\\\d{1,3})\\\\s*(?:<[^>]*>\\\\s*){0,3}\\\\b' + label + '\\\\b', 'i')
+          new RegExp("\\b" + label + "\\b\\s*[:=]?\\s*(\\d{1,3})", "i"),
+          new RegExp("\\b" + label + "\\b[^0-9]{0,30}(\\d{1,3})", "i"),
+          new RegExp("(\\d{1,3})[^A-Za-z0-9]{0,10}\\b" + label + "\\b", "i")
         ];
         for (const pattern of patterns) {
           const match = source.match(pattern) || plain.match(pattern);
