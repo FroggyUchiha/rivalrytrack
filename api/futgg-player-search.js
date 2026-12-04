@@ -20,21 +20,33 @@ module.exports = async function handler(req, res) {
     return raw;
   };
 
-  const isFc27Card = player => {
+  const isExplicitlyNotFc27 = player => {
     const urls = [player.url, player.playerUrl, player.href, player.cardUrl, player.itemUrl]
       .filter(Boolean).map(value => String(value).toLowerCase());
-    // FUT.GG card routes encode the game edition as /27-<card-id>/.
-    if (urls.some(value => /(?:^|\/)27-\d+(?:\/|$|[?#])/.test(value))) return true;
+    // Older FUT.GG archive routes explicitly start with their game number.
+    if (urls.some(value => /(?:^|\\/)(?:23|24|25|26)-\\d+(?:\\/|$|[?#])/.test(value))) return true;
 
-    // Accept explicit edition metadata only when it unambiguously identifies FC 27.
     const editionValues = [
       player.game, player.gameName, player.gameVersion, player.edition,
-      player.futVersion, player.version, player.season
+      player.futVersion, player.version, player.season, player.gameYear
     ].filter(value => value !== undefined && value !== null).map(value => String(value).toLowerCase().trim());
     return editionValues.some(value =>
-      /^(?:ea sports fc\s*)?27$/.test(value) ||
-      /^(?:fc|fut)[\s_-]*27(?:[\s_-]|$)/.test(value)
+      /^(?:(?:ea sports )?fc\\s*)?(?:23|24|25|26)$/.test(value) ||
+      /^(?:fc|fut)[\\s_-]*(?:23|24|25|26)(?:[\\s_-]|$)/.test(value)
     );
+  };
+
+  const isBaseGoldCard = player => {
+    const quality = String(pick(player.quality, player.qualityName, player.cardQuality, '')).trim().toLowerCase();
+    const rarity = String(pick(player.rarityName, player.rarity, player.cardTypeName, player.versionName, player.cardType, '')).trim().toLowerCase();
+    const explicitGold = player.isGold === true || player.gold === true ||
+      /^(?:gold|gold rare|gold common)$/.test(quality) ||
+      /^(?:gold rare|gold common)$/.test(rarity);
+    const hasCardClassification = Boolean(quality || rarity || player.isGold !== undefined || player.gold !== undefined);
+    if (!hasCardClassification) return true; // Search endpoint returns current-game base player records without card metadata.
+    if (!explicitGold && quality !== 'gold') return false;
+    if (/special|promo|inform|totw|icon|hero|evolution|sbc|objective|moments|birthday|festival|showdown|flashback/i.test(rarity)) return false;
+    return !rarity || /^(?:rare|common|gold rare|gold common|gold)$/.test(rarity) || quality === 'gold';
   };
 
   const extractCardImage = html => {
@@ -87,19 +99,22 @@ module.exports = async function handler(req, res) {
         cardImage,
         price: pick(p.price),
         isObjective: !!p.isObjective,
-        url: pick(p.url, p.playerUrl, p.href)
+        url: pick(p.url, p.playerUrl, p.href),
+        game: pick(p.game, p.gameName, p.gameVersion, p.edition, p.futVersion, p.version, p.season, p.gameYear),
+        qualityRaw: pick(p.quality, p.qualityName, p.cardQuality),
+        rarityRaw: pick(p.rarityName, p.rarity, p.cardTypeName, p.versionName, p.cardType)
       };
     }).filter(p => {
       const quality = String(p.quality || '').trim().toLowerCase();
       const rarity = String(p.rarity || '').trim().toLowerCase();
       const valid = p.name !== 'Unknown player' || p.id !== '0';
-      // Fail closed: only cards positively identified as FC 27 by their card URL
-      // or explicit edition metadata are allowed into the app.
-      const isFc27 = isFc27Card(p);
-      const isBaseGold = (quality === 'gold' && (rarity === 'rare' || rarity === 'common')) ||
-        rarity === 'gold rare' || rarity === 'gold common';
-      if (String(req.query?.nextUpgrade || '') === '1' || String(req.query?.allCards || '') === '1') return valid && isFc27;
-      return valid && isFc27 && isBaseGold;
+      // This FUT.GG v2 search endpoint is scoped to the site's currently selected game.
+      // Reject only records explicitly tagged as an older game; do not require a
+      // particular card URL shape because search records often omit card URLs.
+      const currentGame = !isExplicitlyNotFc27(p);
+      const isBaseGold = isBaseGoldCard(p);
+      if (String(req.query?.nextUpgrade || '') === '1' || String(req.query?.allCards || '') === '1') return valid && currentGame;
+      return valid && currentGame && isBaseGold;
     }).sort((a,b)=>Number(a.overall||0)-Number(b.overall||0));
     if (String(req.query?.nextUpgrade || '') === '1') {
       const after = Number(req.query?.afterOverall || 0);
