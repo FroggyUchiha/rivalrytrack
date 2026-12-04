@@ -1367,6 +1367,13 @@
 
     window.openModal = (id) => {
       document.getElementById(id)?.classList.remove('hidden');
+      if (id === 'modal-profile-inventory') {
+        const showcaseButton = document.getElementById('btn-save-showcase');
+        if (showcaseButton) {
+          showcaseButton.disabled = false;
+          showcaseButton.textContent = 'SAVE SHOWCASE';
+        }
+      }
       if (id === 'modal-log-match') {
         isSavingMatch = false;
         const saveButton = document.getElementById('btn-save-match');
