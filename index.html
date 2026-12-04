@@ -873,13 +873,13 @@
 
   <!-- PROFILE MENU -->
   <div id="modal-profile-menu" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-sm w-full p-5 shadow-2xl">
+    <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-sm w-full p-5 shadow-2xl relative overflow-hidden">
       <div class="flex items-center justify-between mb-4">
         <div><h3 class="font-display text-2xl text-white uppercase">MY PROFILE</h3><p class="text-[11px] text-zinc-500 mt-1">Choose what you want to open</p></div>
         <button onclick="closeModal('modal-profile-menu')" class="text-zinc-500 hover:text-white p-1" aria-label="Close profile menu">✕</button>
       </div>
       <button id="btn-profile-open-account" class="w-full flex items-center gap-3 p-4 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
-        <span class="w-11 h-11 rounded-xl bg-white/[0.06] flex items-center justify-center text-xl">👤</span>
+        <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 text-[#C4FF1D] flex items-center justify-center" aria-hidden="true"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.5 3.2-5.5 7-5.5s6.3 2 7 5.5"></path></svg></span>
         <span class="flex-1"><strong class="block text-sm text-white">Account</strong><small class="text-[10px] text-zinc-500">Name, username, profile picture and account settings</small></span><span class="text-zinc-500">›</span>
       </button>
       <button id="btn-profile-open-inventory" class="w-full flex items-center gap-3 p-4 mt-2 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
@@ -887,11 +887,11 @@
         <span class="flex-1"><strong class="block text-sm text-white">Showcase</strong><small class="text-[10px] text-zinc-500">Customize badges, cosmetics, player and team details</small></span><span class="text-zinc-500">›</span>
       </button>
       <button id="btn-profile-open-shop" class="w-full flex items-center gap-3 p-4 mt-2 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
-        <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-xl">🛒</span>
+        <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 text-[#C4FF1D] flex items-center justify-center" aria-hidden="true"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L22 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle><path d="M9 11h10M10 14h8"></path></svg></span>
         <span class="flex-1"><strong class="block text-sm text-white">Shop</strong><small class="text-[10px] text-zinc-500">Browse and purchase cosmetics</small></span><span class="text-zinc-500">›</span>
       </button>
       <button id="btn-profile-open-progress" class="w-full flex items-center gap-3 p-4 mt-2 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
-        <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-xl">🏆</span>
+        <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 text-[#C4FF1D] flex items-center justify-center" aria-hidden="true"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"></path><path d="M8 6H5v2a4 4 0 0 0 4 4M16 6h3v2a4 4 0 0 1-4 4M12 12v5M8 20h8M10 17h4"></path></svg></span>
         <span class="flex-1"><strong class="block text-sm text-white">Progress</strong><small class="text-[10px] text-zinc-500">Coins, XP and favourite player</small></span><span class="text-zinc-500">›</span>
       </button>
     </div>
@@ -2445,7 +2445,7 @@
         const players=data.results||[];
         results.replaceChildren();
         if(!players.length){
-          const msg=document.createElement('p'); msg.className='text-[10px] text-zinc-400 p-3'; msg.textContent='No FC 27 Gold base card found. Try another spelling or the full player name.';
+          const msg=document.createElement('p'); msg.className='text-[10px] text-zinc-400 p-3'; msg.textContent=data.error||'FUT.GG returned no matching FC 27 Gold base cards. Try the player’s full name.';
           results.appendChild(msg); return;
         }
         players.slice(0,18).forEach(player=>{
