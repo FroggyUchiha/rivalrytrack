@@ -38,6 +38,33 @@ module.exports = async function handler(req, res) {
     }
     return [...found.values()];
   };
+  const extractFaceStats = html => {
+    const source = String(html || '');
+    const plain = strip(source);
+    const stats = {};
+    const keys = { pace:['pace','PAC'], shooting:['shooting','SHO'], passing:['passing','PAS'], dribbling:['dribbling','DRI'], defending:['defending','DEF'], physical:['physical','PHY'] };
+    for (const [key, labels] of Object.entries(keys)) {
+      let value = null;
+      for (const label of labels) {
+        const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\  const fetchHtml = async url => {');
+        const patterns = [
+          new RegExp('["\\']' + escaped + '["\\']\\s*:\\s*["\\']?(\\d{1,3})', 'i'),
+          new RegExp('\\b' + escaped + '\\b(?:\\s|<[^>]*>){0,5}(\\d{1,3})\\b', 'i'),
+          new RegExp('(\\d{1,3})\\s*(?:<[^>]*>\\s*){0,3}\\b' + escaped + '\\b', 'i')
+        ];
+        for (const pattern of patterns) {
+          const match = source.match(pattern) || plain.match(pattern);
+          if (match) {
+            const candidate = Number(match[1]);
+            if (candidate >= 20 && candidate <= 99) { value = candidate; break; }
+          }
+        }
+        if (value !== null) break;
+      }
+      if (value !== null) stats[key] = value;
+    }
+    return Object.keys(stats).length >= 4 ? stats : null;
+  };
   const fetchHtml = async url => {
     const response = await fetch(url, {
       headers: { 'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en;q=0.9', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36', 'Referer': 'https://fcuteam.com/en/players' },
@@ -88,13 +115,13 @@ module.exports = async function handler(req, res) {
         try {
           const detailHtml = card.id === cards[0]?.id ? firstDetailHtml : await fetchHtml(card.url);
           const ogImage = detailHtml.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] || '';
-          return { ...card, cardImage: absolute(ogImage) };
+          return { ...card, cardImage: '', stats: extractFaceStats(detailHtml) };
         } catch (error) {
           return { ...card, cardImage: '' };
         }
       }));
     }
-    cards = cards.map(card => ({ ...card, cardImage: card.cardImage || '', image: card.image || '' }));
+    cards = cards.map(card => ({ ...card, cardImage: '', image: card.image || '', stats: card.stats || null }));
     const allCards = String(req.query?.allCards || '') === '1';
     if (!allCards) cards = cards.filter(card => /^(rare|common|gold rare|gold common)$/i.test(String(card.rarity || '')));
     cards.sort((a, b) => Number(b.overall || 0) - Number(a.overall || 0));
