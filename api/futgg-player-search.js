@@ -76,19 +76,27 @@ module.exports = async function handler(req, res) {
       const quality = String(p.quality || '').trim().toLowerCase();
       const rarity = String(p.rarity || '').trim().toLowerCase();
       const valid = p.name !== 'Unknown player' || p.id !== '0';
-      if (String(req.query?.nextUpgrade || '') === '1' || String(req.query?.allCards || '') === '1') return valid;
-      return valid && quality === 'gold' && (rarity === 'rare' || rarity === 'common');
+      // FUT.GG FC27 card detail URLs encode the game year in the item route (e.g. /27-84163723/).
+      // Fail closed so unversioned and FC25/FC26 results cannot leak into the app.
+      const isFc27 = /\\/27-\\d+(?:\\/|[?#]|$)/i.test(String(p.url || ''));
+      const isBaseGold = (quality === 'gold' && (rarity === 'rare' || rarity === 'common')) ||
+        rarity === 'gold rare' || rarity === 'gold common';
+      if (String(req.query?.nextUpgrade || '') === '1' || String(req.query?.allCards || '') === '1') return valid && isFc27;
+      return valid && isFc27 && isBaseGold;
     }).sort((a,b)=>Number(a.overall||0)-Number(b.overall||0));
     if (String(req.query?.nextUpgrade || '') === '1') {
       const after = Number(req.query?.afterOverall || 0);
       const excluded = new Set(String(req.query?.exclude || '').split(',').filter(Boolean));
-      const baseCard = p => /^(gold|rare|common|gold rare|gold common)$/i.test(String(p.rarity || '').trim()) ||
-        (/^(gold|rare|common)$/i.test(String(p.quality || '').trim()) && !/inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback|ultimate scream|winter wildcard|future stars|fantasy|centurions|thunderstruck|trophy titans|evolution/i.test(String(p.rarity || '')));
-      const special = results.filter(p => Number(p.overall || 0) > after && !excluded.has(String(p.id)) && !baseCard(p) &&
-        /inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback|ultimate scream|winter wildcard|future stars|fantasy|centurions|thunderstruck|trophy titans|evolution|birthday|record breaker|rulebreakers|showdown|path to glory|road to the final|team of the season|tots|player of the month|potm|end of an era|shapeshifters|future stars|captains|out of position|ones to watch|otw/i.test(String(p.rarity || '')));
-      const next = special[0] || null;
+      const upgrades = results.filter(p => {
+        const quality = String(p.quality || '').trim().toLowerCase();
+        const rarity = String(p.rarity || '').trim().toLowerCase();
+        const isBaseGold = (quality === 'gold' && (rarity === 'rare' || rarity === 'common')) ||
+          rarity === 'gold rare' || rarity === 'gold common';
+        return Number(p.overall || 0) > after && !excluded.has(String(p.id)) && !isBaseGold;
+      });
+      const next = upgrades[0] || null;
       res.setHeader('Cache-Control','s-maxage=300, stale-while-revalidate=900');
-      return res.status(200).json({results: next ? [next] : [], source:'FUT.GG', mode:'next-upgrade'});
+      return res.status(200).json({results: next ? [next] : [], source:'FUT.GG', game:'FC 27', mode:'next-upgrade'});
     }
     if (String(req.query?.allCards || '') !== '1') results.splice(18);
 
@@ -111,7 +119,7 @@ module.exports = async function handler(req, res) {
       }
     }));
 
-    return res.status(200).json({ results, source: 'FUT.GG', filter: 'Gold base cards only' });
+    return res.status(200).json({ results, source: 'FUT.GG', game: 'FC 27', filter: String(req.query?.allCards || '') === '1' ? 'All FC 27 card versions' : 'FC 27 Gold base cards only' });
   } catch (error) {
     console.error('FUT.GG player search failed:', error);
     return res.status(502).json({ error: 'Could not reach FUT.GG right now. Please try again.' });
