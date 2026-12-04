@@ -92,24 +92,30 @@ module.exports = async function handler(req, res) {
     }
     if (String(req.query?.allCards || '') !== '1') results.splice(18);
 
-    // The upgrade shop should render the available cards immediately. Avoid waiting for dozens of individual FUT.GG pages; use artwork already present in the search response and the player portrait fallback.
-    if (String(req.query?.allCards || '') !== '1') await Promise.all(results.map(async player => {
-      if (player.cardImage || !player.url) return;
-      try {
-        const pageUrl = player.url.startsWith('http') ? player.url : 'https://www.fut.gg' + (player.url.startsWith('/') ? '' : '/') + player.url;
-        const pageResponse = await fetch(pageUrl, {
-          headers: {
-            'Accept': 'text/html,application/xhtml+xml',
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
-            'Referer': 'https://www.fut.gg/'
-          },
-          signal: AbortSignal.timeout(9000)
-        });
-        if (pageResponse.ok) player.cardImage = extractCardImage(await pageResponse.text());
-      } catch (error) {
-        console.warn('FUT.GG card image lookup failed for', player.id, error?.message || error);
+    // Import every FUT.GG version once, including its real card artwork. The allCards
+    // request is the inventory source, so it must not skip the detail-page image lookup.
+    const imageQueue = results.filter(player => !player.cardImage && player.url);
+    let imageIndex = 0;
+    const hydrateWorker = async () => {
+      while (imageIndex < imageQueue.length) {
+        const player = imageQueue[imageIndex++];
+        try {
+          const pageUrl = player.url.startsWith('http') ? player.url : 'https://www.fut.gg' + (player.url.startsWith('/') ? '' : '/') + player.url;
+          const pageResponse = await fetch(pageUrl, {
+            headers: {
+              'Accept': 'text/html,application/xhtml+xml',
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
+              'Referer': 'https://www.fut.gg/'
+            },
+            signal: AbortSignal.timeout(9000)
+          });
+          if (pageResponse.ok) player.cardImage = extractCardImage(await pageResponse.text());
+        } catch (error) {
+          console.warn('FUT.GG card image lookup failed for', player.id, error?.message || error);
+        }
       }
-    }));
+    };
+    await Promise.all(Array.from({length: Math.min(6, imageQueue.length)}, () => hydrateWorker()));
 
     return res.status(200).json({ results, source: 'FUT.GG', filter: 'Gold base cards only' });
   } catch (error) {
