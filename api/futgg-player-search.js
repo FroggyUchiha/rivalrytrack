@@ -45,8 +45,10 @@ module.exports = async function handler(req, res) {
     const hasCardClassification = Boolean(quality || rarity || player.isGold !== undefined || player.gold !== undefined);
     if (!hasCardClassification) return true; // Search endpoint returns current-game base player records without card metadata.
     if (!explicitGold && quality !== 'gold') return false;
-    if (/special|promo|inform|totw|icon|hero|evolution|sbc|objective|moments|birthday|festival|showdown|flashback/i.test(rarity)) return false;
-    return !rarity || /^(?:rare|common|gold rare|gold common|gold)$/.test(rarity) || quality === 'gold';
+    // FUT.GG labels special FC 27 items as GOLD quality too. Only the
+    // actual Rare/Common base rarities qualify for the Gold base-card view.
+    if (!rarity) return quality === 'gold' || explicitGold;
+    return /^(?:rare|common|gold rare|gold common|gold)$/.test(rarity);
   };
 
   const extractCardImage = html => {
