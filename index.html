@@ -2378,7 +2378,7 @@
         const response=await fetch('/api/futgg-player-search?q='+encodeURIComponent(name)+'&allCards=1',{headers:{'Accept':'application/json'}});
         const data=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(data.error||'Card market unavailable');
-        favouriteCardLookupResults=(data.results||[]).filter(card=>String(card.name||'').trim().toLowerCase()===name.trim().toLowerCase() && /inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback|ultimate scream|winter wildcard|future stars|fantasy|centurions|thunderstruck|trophy titans|evolution/i.test(String(card.rarity||''))).sort((a,b)=>(Number(b.overall)||0)-(Number(a.overall)||0)).slice(0,24);
+        favouriteCardLookupResults=(data.results||[]).filter(card=>String(card.name||'').trim().toLowerCase()===name.trim().toLowerCase() && /inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback|ultimate scream|winter wildcard|future stars|fantasy|centurions|thunderstruck|trophy titans|evolution/i.test(String(card.rarity||''))).sort((a,b)=>(Number(a.overall)||0)-(Number(b.overall)||0)).slice(0,24);
       }catch(error){console.warn('Favourite player card lookup failed',error);favouriteCardLookupResults=[];}
       finally{favouriteCardLookupLoading=false;renderFavouritePlayerUpgradeShop();}
     }
