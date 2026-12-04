@@ -90,7 +90,7 @@ module.exports = async function handler(req, res) {
       res.setHeader('Cache-Control','s-maxage=300, stale-while-revalidate=900');
       return res.status(200).json({results: next ? [next] : [], source:'FUT.GG', mode:'next-upgrade'});
     }
-    results.splice(String(req.query?.allCards || '') === '1' ? 60 : 18);
+    if (String(req.query?.allCards || '') !== '1') results.splice(18);
 
     // The upgrade shop should render the available cards immediately. Avoid waiting for dozens of individual FUT.GG pages; use artwork already present in the search response and the player portrait fallback.
     if (String(req.query?.allCards || '') !== '1') await Promise.all(results.map(async player => {
