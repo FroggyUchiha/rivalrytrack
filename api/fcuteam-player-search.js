@@ -34,7 +34,7 @@ module.exports = async function handler(req, res) {
       const position = (text.match(/\b(ST|LW|RW|CAM|CM|CDM|LM|RM|CB|LB|RB|GK)\b/) || [])[1] || '';
       const rarities = ['Rare','Common','Base Icon','Base Hero','Team of the Week','TOTW','Thunderstruck','Star Performer','Ultimate Scream','Flashback','POTM','Road to the Knockouts','RTTK','Ones to Watch','Future Stars','FC Heritage','Hall of FUT: Unleashed','Showdown','Winter Wildcards','Centurions','Fantasy'];
       const rarity = rarities.find(value => text.toLowerCase().includes(value.toLowerCase())) || '';
-      if (!found.has(id)) found.set(id, { id, name, overall: rating || '', position, rarity, team: '', nation: '', image, cardImage: image, url: href });
+      if (!found.has(id)) found.set(id, { id, name, overall: rating || '', position, rarity, team: '', nation: '', image, cardImage: '', url: href });
     }
     return [...found.values()];
   };
@@ -75,21 +75,24 @@ module.exports = async function handler(req, res) {
     // Never mix cards belonging to other players from a detail page.
     const playerName = cards[0]?.name || '';
     const samePlayer = card => normalize(card.name) === normalize(playerName);
+    let firstDetailHtml = '';
     if (cards.length) {
-      const detailHtml = await fetchHtml(cards[0].url);
-      const versions = cardLinks(detailHtml).filter(samePlayer);
+      firstDetailHtml = await fetchHtml(cards[0].url);
+      const versions = cardLinks(firstDetailHtml).filter(samePlayer);
       const byId = new Map([...cards, ...versions].filter(samePlayer).map(card => [card.id, card]));
       cards = [...byId.values()];
 
-      // Prefer the card-specific social image from the selected card detail page.
-      // Keep portrait imagery separate; never label a portrait as card artwork.
-      const ogImageMatch = detailHtml.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
-      const detailCardImage = ogImageMatch ? absolute(ogImageMatch[1]) : '';
-      for (const card of cards) {
-        if (card.id === cards[0]?.id && detailCardImage) card.cardImage = detailCardImage;
-        card.image = card.image || '';
-        card.cardImage = card.cardImage || '';
-      }
+      // Card art is taken from each card's own detail-page social image.
+      // Keep the listing thumbnail (often a player cutout) separate as "image".
+      cards = await Promise.all(cards.slice(0, 30).map(async card => {
+        try {
+          const detailHtml = card.id === cards[0]?.id ? firstDetailHtml : await fetchHtml(card.url);
+          const ogImage = detailHtml.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] || '';
+          return { ...card, cardImage: absolute(ogImage) };
+        } catch (error) {
+          return { ...card, cardImage: '' };
+        }
+      }));
     }
     cards = cards.map(card => ({ ...card, cardImage: card.cardImage || '', image: card.image || '' }));
     const allCards = String(req.query?.allCards || '') === '1';
