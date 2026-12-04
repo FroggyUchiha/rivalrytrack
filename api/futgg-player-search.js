@@ -75,9 +75,10 @@ module.exports = async function handler(req, res) {
     }).filter(p => {
       const quality = String(p.quality || '').trim().toLowerCase();
       const rarity = String(p.rarity || '').trim().toLowerCase();
-      return (p.name !== 'Unknown player' || p.id !== '0') &&
-        quality === 'gold' && (rarity === 'rare' || rarity === 'common');
-    }).slice(0, 18);
+      const valid = p.name !== 'Unknown player' || p.id !== '0';
+      if (String(req.query?.allCards || '') === '1') return valid;
+      return valid && quality === 'gold' && (rarity === 'rare' || rarity === 'common');
+    }).sort((a,b)=>Number(b.overall||0)-Number(a.overall||0)).slice(0, String(req.query?.allCards || '') === '1' ? 60 : 18);
 
     // Read the real FUT.GG card artwork from the player's own page.
     await Promise.all(results.map(async player => {
