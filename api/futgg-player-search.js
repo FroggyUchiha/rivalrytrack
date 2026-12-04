@@ -26,6 +26,7 @@ module.exports = async function handler(req, res) {
       .replace(/\\u002[fF]/g, '/')
       .replace(/\\\//g, '/')
       .replace(/&amp;/g, '&')
+      .replace(/%2f/gi, '/')
       .replace(/\\u0026/g, '&');
     const marker = 'futgg-player-item-card/';
     const markerAt = source.indexOf(marker);
@@ -80,7 +81,9 @@ module.exports = async function handler(req, res) {
       const image = imageUrl(p.playerImageUrl || p.playerImage || p.headshotUrl || p.headshot ||
         p.imageUrl || p.image || p.imagePath || p.itemImageUrl || p.picture || p.artwork);
       const cardImage = imageUrl(p.playerItemCardImageUrl || p.playerItemCardImage || p.itemCardImageUrl ||
-        p.cardImageUrl || p.cardImage || p.itemImage || p.futggCardImage || p.card?.image);
+        p.cardImageUrl || p.cardImage || p.itemImage || p.futggCardImage ||
+        p.playerItemCard?.imageUrl || p.playerItemCard?.image || p.itemCard?.imageUrl ||
+        p.itemCard?.image || p.card?.imageUrl || p.card?.image || p.images?.playerItemCard);
       return {
         id: String(id),
         name: pick(p.commonName, p.name, p.playerName, 'Unknown player'),
