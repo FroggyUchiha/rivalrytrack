@@ -2240,8 +2240,8 @@
       const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
       const unlockedItems=progressionShopItems.filter(item=>!['Frame','Title','Badge','Card'].includes(item.type)&&(!item.requires||owned.includes(item.requires)));
       const nextFrameUpgrade=progressionShopItems.find(item=>item.type==='Frame'&&!owned.includes(item.id)&&(!item.requires||owned.includes(item.requires)));
-      const activeTheme=progressionShopItems.find(item=>item.type==='Theme'&&(currentPlayer.equippedCosmetics||{}).Theme===item.id);
-      const shopAccent=activeTheme?.themeBorder||'#C4FF1D';
+      // Keep the store UI on its own fixed accent; profile themes never recolor the app/store.
+      const shopAccent='#C4FF1D';
       const renderCosmeticCard=(item, inInventory, extraClass='')=>{
         const has=owned.includes(item.id);
         const preview=item.type==='Frame'
@@ -2673,14 +2673,11 @@
       if(owned.includes(item.id))return;
       if(Number(currentPlayer.coins||0)<item.price){alert('Not enough coins yet. Complete challenges and achievements to earn more.');return;}
       const nextOwned=[...owned,item.id];
-      const nextEquipped={...(currentPlayer.equippedCosmetics||{})};
-      // Profile themes are applied to the public profile as soon as they are purchased.
-      // This stays inside the profile renderer and never changes the app-wide theme.
-      if(item.type==='Theme') nextEquipped.Theme=item.id;
+      // Buying only adds the cosmetic to the inventory. It is applied to the profile
+      // only after the player explicitly equips it from the Showcase.
       await persistProgression({
         coins:Number(currentPlayer.coins||0)-item.price,
-        ownedCosmetics:nextOwned,
-        ...(item.type==='Theme'?{equippedCosmetics:nextEquipped}:{})
+        ownedCosmetics:nextOwned
       });
     }
     function previewCosmetic(itemId) {
