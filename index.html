@@ -1670,8 +1670,10 @@
       image.style.borderStyle = 'solid';
       image.style.borderColor = frame?.frameColor || '#C4FF1D';
       image.style.borderWidth = frame ? '0px' : '2px';
+      image.style.outline = frame ? '1px solid rgba(255,255,255,.42)' : 'none';
+      image.style.outlineOffset = frame ? '5px' : '0';
       image.style.boxShadow = frame
-        ? '0 0 0 2px #111317, 0 0 0 4px ' + frame.frameColor + ', 0 0 0 5px rgba(255,255,255,.52), 0 0 0 7px #20242B, 0 5px 16px rgba(0,0,0,.22), 0 0 13px ' + (frame.frameGlow || 'rgba(196,255,29,.18)')
+        ? '0 0 0 2px #111317, 0 0 0 3px ' + frame.frameColor + ', 0 0 0 4px rgba(255,255,255,.58), 0 0 0 6px #20242B, inset 0 0 0 1px rgba(255,255,255,.18), 0 5px 16px rgba(0,0,0,.22), 0 0 13px ' + (frame.frameGlow || 'rgba(196,255,29,.18)')
         : 'none';
     }
 
@@ -1822,16 +1824,16 @@
       { id: 'frame_bronze', name: 'Bronze Frame', type: 'Frame', price: 250, icon: '🟤', effect: 'A warm bronze ring around your profile picture', frameColor: '#CD7F32', frameGlow: 'rgba(205,127,50,.32)' },
       { id: 'frame_silver', name: 'Carbon Frame', type: 'Frame', price: 500, icon: '⬛', effect: 'A clean graphite bezel with a subtle lime accent', frameColor: '#343A43', frameGlow: 'rgba(196,255,29,.22)', requires: 'frame_bronze' },
       { id: 'frame_gold', name: 'Gold Frame', type: 'Frame', price: 900, icon: '🟡', effect: 'A premium gold profile ring', frameColor: '#F5C542', frameGlow: 'rgba(245,197,66,.38)', requires: 'frame_silver' },
-      { id: 'frame_platinum', name: 'Platinum Frame', type: 'Frame', price: 1500, icon: '💠', effect: 'A bright platinum profile ring', frameColor: '#B9D7E8', frameGlow: 'rgba(185,215,232,.4)', requires: 'frame_gold' },
+      { id: 'frame_platinum', name: 'Platinum Frame', type: 'Frame', price: 1500, icon: '💠', effect: 'A bright platinum profile ring', frameColor: '#B9D7E8', frameGlow: 'rgba(185,215,232,.4)', requires: 'frame_gold', retired: true },
       { id: 'frame_diamond', name: 'Diamond Frame', type: 'Frame', price: 2500, icon: '💎', effect: 'An icy diamond profile ring', frameColor: '#70DDF5', frameGlow: 'rgba(112,221,245,.45)', requires: 'frame_platinum' },
-      { id: 'frame_ruby', name: 'Ruby Frame', type: 'Frame', price: 4000, icon: '♦️', effect: 'A vivid ruby-red profile ring', frameColor: '#E0115F', frameGlow: 'rgba(224,17,95,.45)', requires: 'frame_diamond' },
-      { id: 'frame_obsidian', name: 'Obsidian Frame', type: 'Frame', price: 6500, icon: '⬛', effect: 'A rare obsidian ring with a deep crimson glow', frameColor: '#6D263F', frameGlow: 'rgba(109,38,63,.55)', requires: 'frame_ruby' },
+      { id: 'frame_ruby', name: 'Ruby Frame', type: 'Frame', price: 4000, icon: '♦️', effect: 'A vivid ruby-red profile ring', frameColor: '#E0115F', frameGlow: 'rgba(224,17,95,.45)', requires: 'frame_diamond', retired: true },
+      { id: 'frame_obsidian', name: 'Obsidian Frame', type: 'Frame', price: 6500, icon: '⬛', effect: 'A rare obsidian ring with a deep crimson glow', frameColor: '#6D263F', frameGlow: 'rgba(109,38,63,.55)', requires: 'frame_diamond' },
       { id: 'theme_pitch', name: 'Pitch Theme', type: 'Theme', price: 500, icon: '🌿', themeBackground: 'linear-gradient(145deg,rgba(22,101,52,.34),rgba(9,10,13,.96) 78%)', themeBorder: 'rgba(74,222,128,.42)', effect: 'Changes the entire profile to a subtle pitch-inspired look' },
       { id: 'match_card', name: 'Match Card', type: 'Card', price: 400, icon: '🃏', effect: 'Gives your match record its own player-card design' },
       { id: 'neon_effect', name: 'Neon Effect', type: 'Effect', price: 750, icon: '✨', effect: 'Adds a neon glow to your player profile' },
-      { id: 'frame_aurora', name: 'Aurora Frame', type: 'Frame', price: 9000, icon: '🌌', effect: 'A shifting aurora glow around your avatar', frameColor: '#54D6C8', frameGlow: 'rgba(84,214,200,.55)', requires: 'frame_obsidian' },
-      { id: 'frame_solar', name: 'Solar Flare Frame', type: 'Frame', price: 12000, icon: '☀️', effect: 'A radiant gold-and-orange profile ring', frameColor: '#FF9D42', frameGlow: 'rgba(255,157,66,.58)', requires: 'frame_aurora' },
-      { id: 'frame_void', name: 'Void Frame', type: 'Frame', price: 16000, icon: '🌑', effect: 'A deep violet cosmic ring with a bright edge', frameColor: '#9B72F2', frameGlow: 'rgba(155,114,242,.62)', requires: 'frame_solar' },
+      { id: 'frame_aurora', name: 'Aurora Frame', type: 'Frame', price: 9000, icon: '🌌', effect: 'A shifting aurora glow around your avatar', frameColor: '#54D6C8', frameGlow: 'rgba(84,214,200,.55)', requires: 'frame_obsidian', retired: true },
+      { id: 'frame_solar', name: 'Solar Flare Frame', type: 'Frame', price: 12000, icon: '☀️', effect: 'A radiant gold-and-orange profile ring', frameColor: '#FF9D42', frameGlow: 'rgba(255,157,66,.58)', requires: 'frame_aurora', retired: true },
+      { id: 'frame_void', name: 'Void Frame', type: 'Frame', price: 16000, icon: '🌑', effect: 'A deep violet cosmic ring with a bright edge', frameColor: '#9B72F2', frameGlow: 'rgba(155,114,242,.62)', requires: 'frame_obsidian' },
       { id: 'theme_midnight', name: 'Midnight Theme', type: 'Theme', price: 850, icon: '🌙', themeBackground: 'linear-gradient(145deg,rgba(49,46,129,.38),rgba(9,10,13,.97) 78%)', themeBorder: 'rgba(129,140,248,.48)', effect: 'Changes the entire profile to a midnight-blue look' },
       { id: 'theme_crimson', name: 'Crimson Theme', type: 'Theme', price: 850, icon: '🔻', themeBackground: 'linear-gradient(145deg,rgba(127,29,29,.4),rgba(9,10,13,.97) 78%)', themeBorder: 'rgba(248,113,113,.48)', effect: 'Changes the entire profile to a deep crimson look' },
       { id: 'card_champions', name: 'Champions Card', type: 'Card', price: 1000, icon: '🏆', cardBackground: 'linear-gradient(135deg,rgba(245,197,66,.16),#090A0D 65%)', cardBorder: 'rgba(245,197,66,.42)', effect: 'A gold-accented champions design for your match record' },
@@ -2235,7 +2237,8 @@
       if(challengeContainer) challengeContainer.innerHTML=challengeHtml;
       const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
       const unlockedItems=progressionShopItems.filter(item=>!['Frame','Title','Badge','Card'].includes(item.type)&&(!item.requires||owned.includes(item.requires)));
-      const nextFrameUpgrade=progressionShopItems.find(item=>item.type==='Frame'&&!owned.includes(item.id)&&(!item.requires||owned.includes(item.requires)));
+      const availableFrameUpgrades=progressionShopItems.filter(item=>item.type==='Frame'&&!item.retired);
+      const nextFrameUpgrade=availableFrameUpgrades.find(item=>!owned.includes(item.id)&&(!item.requires||owned.includes(item.requires)));
       // Keep the store UI on its own fixed accent; profile themes never recolor the app/store.
       const shopAccent='#C4FF1D';
       const renderCosmeticCard=(item, inInventory, extraClass='')=>{
@@ -2246,7 +2249,7 @@
         return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3 '+extraClass+'" style="border-color:color-mix(in srgb,'+shopAccent+' 22%,transparent)">'+preview+'<p class="text-xs font-bold mt-1">'+item.name+'</p><p class="text-[9px] uppercase tracking-wider" style="color:'+shopAccent+'">'+item.type+'</p><p class="text-[9px] leading-4 text-zinc-500 mt-1 min-h-8">'+item.effect+'</p><div class="grid grid-cols-2 gap-1.5 mt-2"><button type="button" data-preview-cosmetic="'+item.id+'" class="rounded-full py-1.5 text-[9px] font-bold border border-white/15 text-zinc-300">PREVIEW</button><button type="button" '+(inInventory?'data-inventory-item':'data-shop-item')+'="'+item.id+'" '+(has&&!inInventory?'disabled':'')+' class="rounded-full py-1.5 text-[9px] font-bold disabled:bg-white/10 disabled:text-zinc-500" style="'+(has&&!inInventory?'':'background:'+shopAccent+';color:#090A0D;')+'">'+(inInventory?'EQUIP':has?'OWNED':item.price+' COINS')+'</button></div></div>';
       };
       const frameUpgradeShopHtml=nextFrameUpgrade
-        ? '<div class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-3"><div class="flex items-center justify-between gap-2 mb-1"><div><p class="text-xs font-bold">FRAME UPGRADES</p><p class="text-[9px] text-zinc-500">One upgrade path · next tier unlocks after purchase</p></div><span class="text-[9px] font-mono text-[#C4FF1D]">'+owned.filter(id=>progressionShopItems.some(item=>item.id===id&&item.type==='Frame')).length+' / '+progressionShopItems.filter(item=>item.type==='Frame').length+'</span></div>'+renderCosmeticCard(nextFrameUpgrade,false)+'</div>'
+        ? '<div class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-3"><div class="flex items-center justify-between gap-2 mb-1"><div><p class="text-xs font-bold">FRAME UPGRADES</p><p class="text-[9px] text-zinc-500">One upgrade path · next tier unlocks after purchase</p></div><span class="text-[9px] font-mono text-[#C4FF1D]">'+owned.filter(id=>availableFrameUpgrades.some(item=>item.id===id)).length+' / '+availableFrameUpgrades.length+'</span></div>'+renderCosmeticCard(nextFrameUpgrade,false)+'</div>'
         : '<div class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-4 text-center"><p class="text-xs font-bold text-[#C4FF1D]">ALL FRAME UPGRADES UNLOCKED</p><p class="text-[9px] text-zinc-500 mt-1">You own every profile frame tier.</p></div>';
       const storeGroupMode='type';
       const storeSortMode=document.getElementById('store-sort-price')?.value||'default';
@@ -2470,6 +2473,18 @@
       const recordedPrice=Number(ownedCard.purchasePrice)||0;
       const refund=recordedPrice>0?recordedPrice:playerCardCoinPrice(ownedCard);
       if(!refund){alert('Could not determine this card purchase price. Please contact support before selling.');return;}
+      const samePlayerCards=owned.filter(item=>String(item.playerName||item.name||'').trim().toLowerCase()===playerKey);
+      const cardOverall=Number(ownedCard.overall)||0;
+      const laterUpgrade=samePlayerCards.find(item=>{
+        if(String(item.id)===String(cardId))return false;
+        const otherOverall=Number(item.overall)||0;
+        if(otherOverall!==cardOverall)return otherOverall>cardOverall;
+        return Number(item.purchasedAt||0)>Number(ownedCard.purchasedAt||0);
+      });
+      if(laterUpgrade){
+        alert('Sell the highest upgrade for '+playerName+' first. You must sell upgrades from highest to lowest.');
+        return;
+      }
       const remaining=owned.filter(item=>String(item.id)!==String(cardId));
       const equippedMap={...(currentPlayer.equippedFavouritePlayerCards||{})};
       const wasEquipped=String(equippedMap[playerKey]?.id||currentPlayer.equippedFavouritePlayerCard?.id||'')===String(cardId);
