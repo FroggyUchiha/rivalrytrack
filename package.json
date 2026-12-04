@@ -4,7 +4,8 @@
   "private": true,
   "description": "Rivalry Tracker Android wrapper",
   "scripts": {
-    "build:web": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist',{recursive:true});for(const f of ['index.html','sw.js','manifest.webmanifest','rivalry-logo.jpg'])fs.copyFileSync(f,'dist/'+f);\""
+    "build:web": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist',{recursive:true});for(const f of ['index.html','sw.js','manifest.webmanifest','rivalry-logo.jpg'])fs.copyFileSync(f,'dist/'+f);\"",
+    "start": "node server.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
