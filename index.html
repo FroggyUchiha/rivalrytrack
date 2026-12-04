@@ -964,7 +964,7 @@
             <h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300 mb-1">PLAYER DATA</h4>
             <p class="text-[10px] text-zinc-500 mb-3">Choose the favourite player shown on your public Player Card.</p>
             <div id="favourite-player-display" class="flex items-center gap-3"><div class="w-12 h-12 rounded-full bg-white/[0.06] flex items-center justify-center text-xl">⚽</div><span class="font-display text-lg text-white">Not selected</span></div>
-            <div class="mt-4 space-y-2"><input id="favourite-player-input" autocomplete="off" maxlength="60" placeholder="Search a football player..." class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]"><div id="favourite-player-results" class="hidden max-h-48 overflow-y-auto space-y-1"></div><button id="btn-save-favourite-player" type="button" disabled class="w-full px-3 py-2.5 bg-[#C4FF1D] text-black text-[10px] font-bold rounded-full disabled:opacity-40 disabled:cursor-not-allowed">SAVE FAVOURITE PLAYER</button></div>
+            <div class="mt-4 space-y-2"><input id="favourite-player-input" autocomplete="off" maxlength="60" placeholder="Search a football player..." class="w-full bg-[#111317] border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#C4FF1D]"><div id="favourite-player-results" class="hidden max-h-48 overflow-y-auto space-y-1"></div><button id="btn-save-favourite-player" type="button" disabled class="w-full px-3 py-2.5 bg-[#C4FF1D] text-black text-[10px] font-bold rounded-full disabled:opacity-40 disabled:cursor-not-allowed">SAVE PLAYER</button></div><div id="showcase-player-upgrades" class="mt-4 space-y-2"><p class="text-[10px] text-zinc-500">Your purchased player upgrades will appear here.</p></div>
           </div>
           <div class="pt-1">
             <div class="flex items-center justify-between gap-2 mb-3"><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">FAVOURITE CLUB</h4><span id="showcase-team-status" class="text-[9px] text-zinc-500">TEAM CREST AUTO-LOOKUP</span></div>
@@ -976,6 +976,7 @@
           </div>
         </section>
       </div>
+      <button type="button" id="btn-save-favourite-club" class="w-full mt-4 py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full">SAVE CLUB</button>
       <button type="button" id="btn-save-showcase" class="w-full mt-4 py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full sticky bottom-0 shadow-lg">SAVE SHOWCASE</button>
     </div>
   </div>
@@ -2172,9 +2173,13 @@
       if(featureLevel) featureLevel.textContent=level;
       if(featureXp) featureXp.textContent=xp.toLocaleString();
       if(featureBadges) featureBadges.textContent=unlocked.length;
+      renderShowcaseOwnedPlayerCards();
       const favouriteDisplay=document.getElementById('favourite-player-display');
       const savedFavourite=currentPlayer.favouritePlayer||'';
-      const upgradedFavouriteCard=currentPlayer.equippedFavouritePlayerCard||null;
+      const ownedPlayerCards=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
+      const playerKey=String(savedFavourite).trim().toLowerCase();
+      const equippedMap=currentPlayer.equippedFavouritePlayerCards||{};
+      const upgradedFavouriteCard=ownedPlayerCards.find(card=>String(card.id)===String(currentPlayer.showcaseFavouritePlayerCardId||'')) || equippedMap[playerKey] || (currentPlayer.equippedFavouritePlayerCard && String(currentPlayer.equippedFavouritePlayerCard.playerName||currentPlayer.equippedFavouritePlayerCard.name||'').toLowerCase()===playerKey ? currentPlayer.equippedFavouritePlayerCard : null);
       const savedFavouriteCard={
         name:savedFavourite,
         image:upgradedFavouriteCard?.image||currentPlayer.favouritePlayerImage||'',
@@ -2349,9 +2354,12 @@
         container.innerHTML='<p class="col-span-2 text-[10px] text-zinc-500 text-center py-3">Choose your Favourite Player first from Showcase → Player & Team.</p>';
         return;
       }
-      const owned=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
-      const equipped=currentPlayer.equippedFavouritePlayerCard?.id||'';
-      const equippedCard=currentPlayer.equippedFavouritePlayerCard||null;
+      const ownedAll=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
+      const playerKey=playerName.trim().toLowerCase();
+      const owned=ownedAll.filter(item=>String(item.playerName||item.name||'').trim().toLowerCase()===playerKey);
+      const equippedMap=currentPlayer.equippedFavouritePlayerCards||{};
+      const equippedCard=equippedMap[playerKey] || (currentPlayer.equippedFavouritePlayerCard && String(currentPlayer.equippedFavouritePlayerCard.playerName||currentPlayer.equippedFavouritePlayerCard.name||'').trim().toLowerCase()===playerKey ? currentPlayer.equippedFavouritePlayerCard : null);
+      const equipped=equippedCard?.id||'';
       const currentHtml=equippedCard
         ? '<div class="col-span-2 flex items-center gap-3 rounded-xl border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.05] p-2"><img src="'+(equippedCard.cardImage||'')+'" class="w-12 h-16 object-contain" alt=""><div class="min-w-0 flex-1"><p class="text-[9px] text-[#C4FF1D] font-mono">AUTO-EQUIPPED</p><p class="text-xs font-bold text-white">'+playerName+' · '+(equippedCard.rarity||'Special Card')+'</p><p class="text-[9px] text-zinc-500">'+equippedCard.overall+' OVR</p><p class="text-[9px] text-zinc-500 mt-1">Sell to revert to your previous card and get your coins back.</p></div><button type="button" data-sell-player-card="'+String(equippedCard.id)+'" class="shrink-0 rounded-full border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-[9px] font-bold text-rose-300">SELL</button></div>'
         : '<p class="col-span-2 text-[9px] text-zinc-500">Base card equipped · '+(currentPlayer.favouritePlayerOverall||'')+' OVR</p>';
@@ -2364,7 +2372,7 @@
         container.innerHTML=currentHtml+'<p class="col-span-2 text-[10px] text-zinc-500 text-center py-3">Loading available cards for '+playerName+'…</p>';
         return;
       }
-      const afterOverall=Math.max(Number(currentPlayer.favouritePlayerOverall||0),...owned.map(item=>Number(item.overall)||0));
+      const afterOverall=Number(currentPlayer.favouritePlayerOverall||0);
       const ownedIds=new Set(owned.map(item=>String(item.id)));
       const available=favouriteCardLookupResults
         .filter(card=>Number(card.overall||0)>afterOverall && !ownedIds.has(String(card.id)) && isSpecialFavouriteUpgrade(card))
@@ -2409,34 +2417,54 @@
       }
       const price=playerCardCoinPrice(card);
       if(Number(currentPlayer.coins||0)<price){alert('Not enough coins to buy this player card.');return;}
-      const ownedCard={id:String(card.id),name:card.name,overall:card.overall,position:card.position,rarity:card.rarity,team:card.team,nation:card.nation,image:card.image||'',cardImage:card.cardImage||'',url:card.url||'',purchasePrice:price,purchasedAt:Date.now()};
+      const ownedCard={id:String(card.id),name:card.name||playerName,playerName,overall:card.overall,position:card.position,rarity:card.rarity,team:card.team,nation:card.nation,image:card.image||'',cardImage:card.cardImage||'',url:card.url||'',purchasePrice:price,purchasedAt:Date.now()};
+      const equippedMap={...(currentPlayer.equippedFavouritePlayerCards||{}),[playerName.trim().toLowerCase()]:ownedCard};
       await persistProgression({
         coins:Number(currentPlayer.coins||0)-price,
-        ownedFavouritePlayerCards:[...owned,ownedCard],
-        equippedFavouritePlayerCard:ownedCard
+        ownedFavouritePlayerCards:[...ownedAll,ownedCard],
+        equippedFavouritePlayerCards:equippedMap,
+        equippedFavouritePlayerCard:ownedCard,
+        showcaseFavouritePlayerCardId:ownedCard.id
       });
       renderFavouritePlayerUpgradeShop();
     }
-    async function sellEquippedFavouritePlayerCard() {
+    async function sellFavouritePlayerCard(cardId) {
       if(!currentPlayer)return;
-      const equipped=currentPlayer.equippedFavouritePlayerCard;
-      if(!equipped?.id)return;
       const owned=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
-      const ownedCard=owned.find(item=>String(item.id)===String(equipped.id));
+      const ownedCard=owned.find(item=>String(item.id)===String(cardId));
       if(!ownedCard)return;
+      const playerName=String(ownedCard.playerName||ownedCard.name||'').trim();
+      const playerKey=playerName.toLowerCase();
       const refund=Math.max(0,Number(ownedCard.purchasePrice)||playerCardCoinPrice(ownedCard));
-      const remaining=owned.filter(item=>String(item.id)!==String(equipped.id));
-      const previous=remaining.length?remaining[remaining.length-1]:null;
-      await persistProgression({
-        coins:Number(currentPlayer.coins||0)+refund,
-        ownedFavouritePlayerCards:remaining,
-        equippedFavouritePlayerCard:previous
-      });
+      const remaining=owned.filter(item=>String(item.id)!==String(cardId));
+      const equippedMap={...(currentPlayer.equippedFavouritePlayerCards||{})};
+      const wasEquipped=String(equippedMap[playerKey]?.id||currentPlayer.equippedFavouritePlayerCard?.id||'')===String(cardId);
+      const previous=remaining.filter(item=>String(item.playerName||item.name||'').trim().toLowerCase()===playerKey).slice(-1)[0]||null;
+      if(wasEquipped){if(previous)equippedMap[playerKey]=previous;else delete equippedMap[playerKey];}
+      const fields={coins:Number(currentPlayer.coins||0)+refund,ownedFavouritePlayerCards:remaining,equippedFavouritePlayerCards:equippedMap};
+      if(wasEquipped && String(currentPlayer.favouritePlayer||'').trim().toLowerCase()===playerKey) fields.equippedFavouritePlayerCard=previous;
+      if(String(currentPlayer.showcaseFavouritePlayerCardId||'')===String(cardId)) fields.showcaseFavouritePlayerCardId=previous?.id||'';
+      await persistProgression(fields);
+      renderShowcaseOwnedPlayerCards();
       renderFavouritePlayerUpgradeShop();
+    }
+    function renderShowcaseOwnedPlayerCards(){
+      const container=document.getElementById('showcase-player-upgrades');
+      if(!container||!currentPlayer)return;
+      const owned=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
+      if(!owned.length){container.innerHTML='<p class="text-[10px] text-zinc-500">No purchased upgrades yet. Upgrades stay here even when you change your favourite player.</p>';return;}
+      container.innerHTML='<div class="flex items-center justify-between"><p class="text-[10px] font-mono uppercase tracking-widest text-zinc-300">OWNED PLAYER UPGRADES</p><span class="text-[9px] text-zinc-500">'+owned.length+' CARDS</span></div>'+owned.map(card=>{
+        const selected=String(currentPlayer.showcaseFavouritePlayerCardId||'')===String(card.id);
+        const playerName=card.playerName||card.name||'Player';
+        return '<div class="flex items-center gap-2 rounded-xl border '+(selected?'border-[#C4FF1D]/40 bg-[#C4FF1D]/[0.05]':'border-white/[0.07] bg-[#111317]')+' p-2"><img src="'+(card.cardImage||card.image||'')+'" class="w-12 h-16 object-contain" alt=""><div class="min-w-0 flex-1"><p class="text-[10px] font-bold text-white">'+playerName+'</p><p class="text-[9px] text-zinc-400">'+(card.rarity||'Upgrade')+' · '+(card.overall||'—')+' OVR</p><p class="text-[9px] text-zinc-500">Paid '+Number(card.purchasePrice||0).toLocaleString()+' coins</p></div><div class="flex flex-col gap-1"><button type="button" data-showcase-player-card="'+String(card.id)+'" class="rounded-full px-2.5 py-1.5 text-[8px] font-bold '+(selected?'bg-white/10 text-zinc-300':'bg-[#C4FF1D] text-black')+'">'+(selected?'DISPLAYED':'SHOW')+'</button><button type="button" data-sell-owned-player-card="'+String(card.id)+'" class="rounded-full border border-rose-400/30 bg-rose-400/10 px-2.5 py-1.5 text-[8px] font-bold text-rose-300">SELL</button></div></div>';
+      }).join('');
     }
     document.getElementById('player-upgrade-shop')?.addEventListener('click',event=>{
       if(event.target.closest('[data-refresh-player-cards]')){loadFavouritePlayerCards(true);return;}
-      if(event.target.closest('[data-sell-player-card]')){sellEquippedFavouritePlayerCard();return;}
+      const sellButton=event.target.closest('[data-sell-owned-player-card]');
+      if(sellButton){sellFavouritePlayerCard(sellButton.dataset.sellOwnedPlayerCard);return;}
+      const showButton=event.target.closest('[data-showcase-player-card]');
+      if(showButton){const cardId=showButton.dataset.showcasePlayerCard;const card=(currentPlayer.ownedFavouritePlayerCards||[]).find(item=>String(item.id)===String(cardId));if(card){persistProgression({showcaseFavouritePlayerCardId:cardId,equippedFavouritePlayerCard:card});renderShowcaseOwnedPlayerCards();}return;}
       const button=event.target.closest('[data-player-card-id]');
       if(button)handleFavouritePlayerCardAction(button.dataset.playerCardId);
     });
@@ -2512,6 +2540,12 @@
     });
     document.getElementById('btn-save-favourite-player')?.addEventListener('click',async()=>{
       if(!selectedFavouritePlayer){alert('Search and select a FUT.GG card first.');return;}
+      const ownedCards=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
+      const playerKey=String(selectedFavouritePlayer.name||'').trim().toLowerCase();
+      const playerOwned=ownedCards.filter(card=>String(card.playerName||card.name||'').trim().toLowerCase()===playerKey);
+      const equippedMap={...(currentPlayer.equippedFavouritePlayerCards||{})};
+      const nextEquipped=equippedMap[playerKey]||playerOwned.slice(-1)[0]||null;
+      if(nextEquipped)equippedMap[playerKey]=nextEquipped;
       await persistProgression({
         favouritePlayer:selectedFavouritePlayer.name,
         favouritePlayerId:selectedFavouritePlayer.id,
@@ -2523,12 +2557,16 @@
         favouritePlayerOverall:selectedFavouritePlayer.overall||'',
         favouritePlayerPosition:selectedFavouritePlayer.position||'',
         favouritePlayerRarity:selectedFavouritePlayer.rarity||'',
-        favouritePlayerCardId:selectedFavouritePlayer.id
+        favouritePlayerCardId:selectedFavouritePlayer.id,
+        equippedFavouritePlayerCards:equippedMap,
+        equippedFavouritePlayerCard:nextEquipped,
+        showcaseFavouritePlayerCardId:nextEquipped?.id||''
       });
       const save=document.getElementById('btn-save-favourite-player');
       save.textContent='SAVED ✓';
       favouriteCardLookupKey=''; favouriteCardLookupResults=[];
       loadFavouritePlayerCards(true);
+      renderShowcaseOwnedPlayerCards();
     });
     async function handleCosmeticAction(itemId, purchaseIfNeeded) {
       if(!currentPlayer)return;
@@ -3675,6 +3713,15 @@
       }
     });
 
+    document.getElementById('btn-save-favourite-club')?.addEventListener('click', async () => {
+      if(!currentPlayer||!currentAccount)return;
+      const button=document.getElementById('btn-save-favourite-club');
+      const favoriteTeam=document.getElementById('showcase-favorite-team').value.trim()||'FC 27';
+      const favoriteTeamLogo=document.getElementById('showcase-team-logo')?.dataset.selectedLogo||'';
+      button.disabled=true;button.textContent='SAVING...';
+      try{await persistProgression({favoriteTeam,favoriteTeamLogo});updateProfileUI();button.textContent='SAVED ✓';setTimeout(()=>{button.disabled=false;button.textContent='SAVE CLUB';},1400);}
+      catch(error){button.disabled=false;button.textContent='SAVE CLUB';alert('Could not save club details. Please try again.');}
+    });
     let showcaseSavedTimer = null;
     let showcaseSavePending = false;
     document.getElementById('btn-save-showcase')?.addEventListener('click', async () => {
@@ -3694,10 +3741,8 @@
         if (button) { button.disabled = false; button.textContent = 'SAVE SHOWCASE'; }
         return;
       }
-      const favoriteTeam = document.getElementById('showcase-favorite-team').value.trim() || 'FC 27';
-      const favoriteTeamLogo = document.getElementById('showcase-team-logo')?.dataset.selectedLogo || '';
       try {
-        await persistProgression({ favoriteTeam, favoriteTeamLogo, publicBadgeIds, publicCosmeticIds, publicFrameId });
+        await persistProgression({ publicBadgeIds, publicCosmeticIds, publicFrameId });
         updateProfileUI();
         if (button) button.textContent = 'SAVED ✓';
         clearTimeout(showcaseSavedTimer);
