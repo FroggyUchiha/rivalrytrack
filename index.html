@@ -1951,9 +1951,11 @@
         element.style.borderColor=profileThemeBorder;
       });
       if(matchCard){
-        matchCard.style.background=cardItem?.cardBackground||(has('match_card')?'linear-gradient(135deg,rgba(196,255,29,.12),#090A0D 65%)':'#090A0D');
-        matchCard.style.borderColor=cardItem?.cardBorder||(has('match_card')?'rgba(196,255,29,.3)':'rgba(255,255,255,.06)');
-        matchCard.style.boxShadow=cardItem?'inset 0 0 24px '+(cardItem.cardBorder||'rgba(196,255,29,.05)'):'none';
+        // The public profile theme owns this card's surface; a separate match-card cosmetic
+        // must not hide the selected profile theme.
+        matchCard.style.background=themeItem?.themeBackground||cardItem?.cardBackground||(has('match_card')?'linear-gradient(135deg,rgba(196,255,29,.12),#090A0D 65%)':'#090A0D');
+        matchCard.style.borderColor=themeItem?.themeBorder||cardItem?.cardBorder||(has('match_card')?'rgba(196,255,29,.3)':'rgba(255,255,255,.06)');
+        matchCard.style.boxShadow=themeItem?'0 8px 24px '+themeItem.themeBorder:cardItem?'inset 0 0 24px '+(cardItem.cardBorder||'rgba(196,255,29,.05)'):'none';
       }
       if(card){
         const glow=effectItem?.glowColor||(has('neon_effect')?'rgba(196,255,29,.35)':'');
@@ -2620,7 +2622,16 @@
       if(item.requires&&!owned.includes(item.requires)){alert('Unlock the previous frame first.');return;}
       if(owned.includes(item.id))return;
       if(Number(currentPlayer.coins||0)<item.price){alert('Not enough coins yet. Complete challenges and achievements to earn more.');return;}
-      await persistProgression({coins:Number(currentPlayer.coins||0)-item.price,ownedCosmetics:[...owned,item.id]});
+      const nextOwned=[...owned,item.id];
+      const nextEquipped={...(currentPlayer.equippedCosmetics||{})};
+      // Profile themes are applied to the public profile as soon as they are purchased.
+      // This stays inside the profile renderer and never changes the app-wide theme.
+      if(item.type==='Theme') nextEquipped.Theme=item.id;
+      await persistProgression({
+        coins:Number(currentPlayer.coins||0)-item.price,
+        ownedCosmetics:nextOwned,
+        ...(item.type==='Theme'?{equippedCosmetics:nextEquipped}:{})
+      });
     }
     function previewCosmetic(itemId) {
       const item=progressionShopItems.find(x=>x.id===itemId); if(!item)return;
