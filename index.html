@@ -3394,6 +3394,11 @@
       document.querySelectorAll('[data-showcase-panel]').forEach(panel => panel.classList.toggle('hidden', panel.dataset.showcasePanel !== selected));
     }));
     document.getElementById('btn-profile-open-inventory')?.addEventListener('click', () => {
+      const showcaseSaveButton = document.getElementById('btn-save-showcase');
+      if (showcaseSaveButton) {
+        showcaseSaveButton.disabled = false;
+        showcaseSaveButton.textContent = 'SAVE SHOWCASE';
+      }
       closeModal('modal-profile-menu');
       renderProgression();
       document.getElementById('showcase-favorite-team').value = currentPlayer?.favoriteTeam || '';
@@ -3515,21 +3520,39 @@
       }
     });
 
+    let showcaseSavedTimer = null;
+    let showcaseSavePending = false;
     document.getElementById('btn-save-showcase')?.addEventListener('click', async () => {
-      if (!currentPlayer || !currentAccount) return;
+      if (!currentPlayer || !currentAccount || showcaseSavePending) return;
+      const button = document.getElementById('btn-save-showcase');
+      showcaseSavePending = true;
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'SAVING...';
+      }
       const publicBadgeIds = Array.from(document.querySelectorAll('.public-badge-choice:checked')).map(input => input.value);
       const publicCosmeticIds = Array.from(document.querySelectorAll('.public-cosmetic-choice:checked')).map(input => input.value);
       const publicFrameId = document.querySelector('.public-frame-choice:checked')?.value || '';
       if (publicBadgeIds.length > 6 || publicCosmeticIds.length > 6) {
         alert('You can display up to 6 badges and 6 cosmetics.');
+        showcaseSavePending = false;
+        if (button) { button.disabled = false; button.textContent = 'SAVE SHOWCASE'; }
         return;
       }
       const favoriteTeam = document.getElementById('showcase-favorite-team').value.trim() || 'FC 27';
       const favoriteTeamLogo = document.getElementById('showcase-team-logo')?.dataset.selectedLogo || '';
-      await persistProgression({ favoriteTeam, favoriteTeamLogo, publicBadgeIds, publicCosmeticIds, publicFrameId });
-      updateProfileUI();
-      const button = document.getElementById('btn-save-showcase');
-      if (button) button.textContent = 'SAVED ✓';
+      try {
+        await persistProgression({ favoriteTeam, favoriteTeamLogo, publicBadgeIds, publicCosmeticIds, publicFrameId });
+        updateProfileUI();
+        if (button) button.textContent = 'SAVED ✓';
+        clearTimeout(showcaseSavedTimer);
+        showcaseSavedTimer = setTimeout(() => {
+          if (button && !button.disabled) button.textContent = 'SAVE SHOWCASE';
+        }, 1800);
+      } finally {
+        showcaseSavePending = false;
+        if (button) button.disabled = false;
+      }
     });
     document.getElementById('feature-card-progression')?.addEventListener('click', () => {
       renderProgression(); openModal('modal-feature-progression');
