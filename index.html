@@ -1917,14 +1917,14 @@
       renderFavouritePlayerCard(
         document.getElementById('view-player-favourite-card'),
         player.favouritePlayer ? {
-          name:player.favouritePlayer,
+          name:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.playerName:'')||player.favouritePlayer,
           image:player.favouritePlayerImage||'',
-          cardImage:player.equippedFavouritePlayerCard?.cardImage||player.favouritePlayerCardImage||'',
-          team:player.equippedFavouritePlayerCard?.team||player.favouritePlayerTeam||'',
-          nation:player.equippedFavouritePlayerCard?.nation||player.favouritePlayerNation||'',
-          overall:player.equippedFavouritePlayerCard?.overall||player.favouritePlayerOverall||'',
-          position:player.equippedFavouritePlayerCard?.position||player.favouritePlayerPosition||'',
-          rarity:player.equippedFavouritePlayerCard?.rarity||player.favouritePlayerRarity||''
+          cardImage:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.cardImage:'')||player.equippedFavouritePlayerCard?.cardImage||player.favouritePlayerCardImage||'',
+          team:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.team:'')||player.equippedFavouritePlayerCard?.team||player.favouritePlayerTeam||'',
+          nation:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.nation:'')||player.equippedFavouritePlayerCard?.nation||player.favouritePlayerNation||'',
+          overall:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.overall:'')||player.equippedFavouritePlayerCard?.overall||player.favouritePlayerOverall||'',
+          position:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.position:'')||player.equippedFavouritePlayerCard?.position||player.favouritePlayerPosition||'',
+          rarity:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.rarity:'')||player.equippedFavouritePlayerCard?.rarity||player.favouritePlayerRarity||''
         } : null
       );
       document.getElementById('view-player-achievements').innerHTML=visibleBadges.length
@@ -2361,7 +2361,7 @@
       const equippedCard=equippedMap[playerKey] || (currentPlayer.equippedFavouritePlayerCard && String(currentPlayer.equippedFavouritePlayerCard.playerName||currentPlayer.equippedFavouritePlayerCard.name||'').trim().toLowerCase()===playerKey ? currentPlayer.equippedFavouritePlayerCard : null);
       const equipped=equippedCard?.id||'';
       const currentHtml=equippedCard
-        ? '<div class="col-span-2 flex items-center gap-3 rounded-xl border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.05] p-2"><img src="'+(equippedCard.cardImage||'')+'" class="w-12 h-16 object-contain" alt=""><div class="min-w-0 flex-1"><p class="text-[9px] text-[#C4FF1D] font-mono">AUTO-EQUIPPED</p><p class="text-xs font-bold text-white">'+playerName+' · '+(equippedCard.rarity||'Special Card')+'</p><p class="text-[9px] text-zinc-500">'+equippedCard.overall+' OVR</p><p class="text-[9px] text-zinc-500 mt-1">Sell to revert to your previous card and get your coins back.</p></div><button type="button" data-sell-player-card="'+String(equippedCard.id)+'" class="shrink-0 rounded-full border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-[9px] font-bold text-rose-300">SELL</button></div>'
+        ? '<div class="col-span-2 flex items-center gap-3 rounded-xl border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.05] p-2"><img src="'+(equippedCard.cardImage||'')+'" class="w-12 h-16 object-contain" alt=""><div class="min-w-0 flex-1"><p class="text-[9px] text-[#C4FF1D] font-mono">AUTO-EQUIPPED</p><p class="text-xs font-bold text-white">'+playerName+' · '+(equippedCard.rarity||'Special Card')+'</p><p class="text-[9px] text-zinc-500">'+equippedCard.overall+' OVR</p><p class="text-[9px] text-zinc-500 mt-1">Sell to revert to your previous card and get your coins back.</p></div><button type="button" data-sell-owned-player-card="'+String(equippedCard.id)+'" class="shrink-0 rounded-full border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-[9px] font-bold text-rose-300">SELL</button></div>'
         : '<p class="col-span-2 text-[9px] text-zinc-500">Base card equipped · '+(currentPlayer.favouritePlayerOverall||'')+' OVR</p>';
       const expectedKey=playerName;
       if(favouriteCardLookupLoading&&favouriteCardLookupKey===expectedKey){
@@ -2372,7 +2372,7 @@
         container.innerHTML=currentHtml+'<p class="col-span-2 text-[10px] text-zinc-500 text-center py-3">Loading available cards for '+playerName+'…</p>';
         return;
       }
-      const afterOverall=Number(currentPlayer.favouritePlayerOverall||0);
+      const afterOverall=Math.max(Number(currentPlayer.favouritePlayerOverall||0),Number(equippedCard?.overall||0));
       const ownedIds=new Set(owned.map(item=>String(item.id)));
       const available=favouriteCardLookupResults
         .filter(card=>Number(card.overall||0)>afterOverall && !ownedIds.has(String(card.id)) && isSpecialFavouriteUpgrade(card))
@@ -2412,7 +2412,10 @@
       const owned=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
       const existing=owned.find(item=>String(item.id)===String(card.id));
       if(existing){
-        await persistProgression({equippedFavouritePlayerCard:existing});
+        const playerKey=String(existing.playerName||existing.name||playerName).trim().toLowerCase();
+        const equippedMap={...(currentPlayer.equippedFavouritePlayerCards||{}),[playerKey]:existing};
+        await persistProgression({equippedFavouritePlayerCards:equippedMap,equippedFavouritePlayerCard:existing,showcaseFavouritePlayerCardId:existing.id});
+        renderShowcaseOwnedPlayerCards();
         return;
       }
       const price=playerCardCoinPrice(card);
@@ -2421,7 +2424,7 @@
       const equippedMap={...(currentPlayer.equippedFavouritePlayerCards||{}),[playerName.trim().toLowerCase()]:ownedCard};
       await persistProgression({
         coins:Number(currentPlayer.coins||0)-price,
-        ownedFavouritePlayerCards:[...ownedAll,ownedCard],
+        ownedFavouritePlayerCards:[...(Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[]),ownedCard],
         equippedFavouritePlayerCards:equippedMap,
         equippedFavouritePlayerCard:ownedCard,
         showcaseFavouritePlayerCardId:ownedCard.id
