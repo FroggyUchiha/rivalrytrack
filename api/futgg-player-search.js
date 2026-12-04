@@ -76,18 +76,21 @@ module.exports = async function handler(req, res) {
       const quality = String(p.quality || '').trim().toLowerCase();
       const rarity = String(p.rarity || '').trim().toLowerCase();
       const valid = p.name !== 'Unknown player' || p.id !== '0';
-      if (String(req.query?.allCards || '') === '1') return valid;
+      if (String(req.query?.nextUpgrade || '') === '1' || String(req.query?.allCards || '') === '1') return valid;
       return valid && quality === 'gold' && (rarity === 'rare' || rarity === 'common');
-    }).sort((a,b)=>Number(a.overall||0)-Number(b.overall||0)).slice(0, String(req.query?.allCards || '') === '1' ? 60 : 18);
+    }).sort((a,b)=>Number(a.overall||0)-Number(b.overall||0));
     if (String(req.query?.nextUpgrade || '') === '1') {
       const after = Number(req.query?.afterOverall || 0);
       const excluded = new Set(String(req.query?.exclude || '').split(',').filter(Boolean));
-      const special = results.filter(p => Number(p.overall || 0) > after && !excluded.has(String(p.id)) &&
-        /inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback|ultimate scream|winter wildcard|future stars|fantasy|centurions|thunderstruck|trophy titans|evolution/i.test(String(p.rarity || '')));
+      const baseCard = p => /^(gold|rare|common|gold rare|gold common)$/i.test(String(p.rarity || '').trim()) ||
+        (/^(gold|rare|common)$/i.test(String(p.quality || '').trim()) && !/inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback|ultimate scream|winter wildcard|future stars|fantasy|centurions|thunderstruck|trophy titans|evolution/i.test(String(p.rarity || '')));
+      const special = results.filter(p => Number(p.overall || 0) > after && !excluded.has(String(p.id)) && !baseCard(p) &&
+        /inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback|ultimate scream|winter wildcard|future stars|fantasy|centurions|thunderstruck|trophy titans|evolution|birthday|record breaker|rulebreakers|showdown|path to glory|road to the final|team of the season|tots|player of the month|potm|end of an era|shapeshifters|future stars|captains|out of position|ones to watch|otw/i.test(String(p.rarity || '')));
       const next = special[0] || null;
       res.setHeader('Cache-Control','s-maxage=300, stale-while-revalidate=900');
       return res.status(200).json({results: next ? [next] : [], source:'FUT.GG', mode:'next-upgrade'});
     }
+    results.splice(String(req.query?.allCards || '') === '1' ? 60 : 18);
 
     // The upgrade shop should render the available cards immediately. Avoid waiting for dozens of individual FUT.GG pages; use artwork already present in the search response and the player portrait fallback.
     if (String(req.query?.allCards || '') !== '1') await Promise.all(results.map(async player => {
