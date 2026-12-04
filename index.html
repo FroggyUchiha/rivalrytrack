@@ -2238,12 +2238,15 @@
       const inventoryCount=document.getElementById('inventory-count');
       if(inventoryCount) inventoryCount.textContent=owned.length+' ITEMS';
     }
-    async function persistProgression(fields) {
-      if (!currentAccount || !currentPlayer) return;
+    async function persistProgression(fields, options={}) {
+      if (!currentAccount || !currentPlayer) throw new Error('Please sign in again before buying an upgrade.');
       currentPlayer={...currentPlayer,...fields};
       renderProgression();
       try { await updateDoc(getDocRef('players',currentAccount.accountId),{...fields,updatedAt:new Date().toISOString()}); }
-      catch(err) { console.warn('Progression will retry when the player reconnects.',err); }
+      catch(err) {
+        console.warn('Progression save failed.',err);
+        if(options.throwOnError) throw new Error('Could not save your upgrade. Your coins were not charged. Please try again.');
+      }
     }
     async function evaluateProgression() {
       if (!currentAccount || !currentPlayer || progressionWritePending) return;
@@ -2379,10 +2382,12 @@
         return;
       }
       const price=playerCardCoinPrice(next);
+      const totalUpgrades=owned.length+available.length;
+      const upgradeNumber=owned.length+1;
       const img=next.cardImage||next.image||'';
       const nextHtml='<div class="rounded-lg border border-[#C4FF1D]/20 bg-[#111317] p-3 flex items-center gap-3">'+
         (img?'<img src="'+img+'" alt="'+playerName+' '+next.rarity+' card" loading="lazy" class="w-24 h-32 object-contain shrink-0">':'<div class="w-24 h-32 flex items-center justify-center text-3xl shrink-0">⚽</div>')+
-        '<div class="min-w-0 flex-1"><p class="text-[9px] text-zinc-500 font-mono mb-1">NEXT UPGRADE · '+(owned.length+1)+'</p><p class="text-[10px] font-bold text-white">'+(next.rarity||'Special Card')+'</p><p class="text-xs text-zinc-300 mt-1">'+(next.overall||'—')+' OVR · '+(next.position||'')+'</p><p class="text-[10px] text-[#C4FF1D] font-mono mt-2">'+price.toLocaleString()+' COINS</p><button type="button" data-player-card-id="'+String(next.id)+'" class="mt-2 block w-full rounded-full py-2 text-[9px] font-bold bg-[#C4FF1D] text-black">BUY NEXT UPGRADE</button></div></div>';
+        '<div class="min-w-0 flex-1"><p class="text-[9px] text-zinc-500 font-mono mb-1">UPGRADE '+upgradeNumber+' / '+totalUpgrades+'</p><p class="text-[10px] font-bold text-white">'+(next.rarity||'Special Card')+'</p><p class="text-xs text-zinc-300 mt-1">'+(next.overall||'—')+' OVR · '+(next.position||'')+'</p><p class="text-[10px] text-[#C4FF1D] font-mono mt-2">'+price.toLocaleString()+' COINS</p><button type="button" data-player-card-id="'+String(next.id)+'" class="mt-2 block w-full rounded-full py-2 text-[9px] font-bold bg-[#C4FF1D] text-black">BUY UPGRADE</button></div></div>';
       container.innerHTML=panelStart+currentHtml+nextHtml+'<p class="text-[9px] text-zinc-500 text-center">One upgrade at a time · every upgrade costs 2,500 coins</p></div>';
     }
     async function loadFavouritePlayerCards(force=false) {
@@ -2401,9 +2406,11 @@
       finally{favouriteCardLookupLoading=false;renderFavouritePlayerUpgradeShop();}
     }
     async function handleFavouritePlayerCardAction(cardId) {
-      if(!currentPlayer)return;
+      if(!currentPlayer)throw new Error('Please sign in again before buying an upgrade.');
+      const playerName=String(currentPlayer.favouritePlayer||'').trim();
+      if(!playerName)throw new Error('Choose a Favourite Player first.');
       const card=favouriteCardLookupResults.find(item=>String(item.id)===String(cardId));
-      if(!card)return;
+      if(!card)throw new Error('This upgrade is no longer available. Reload the upgrades and try again.');
       const owned=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
       const existing=owned.find(item=>String(item.id)===String(card.id));
       if(existing){
@@ -2414,16 +2421,25 @@
         return;
       }
       const price=playerCardCoinPrice(card);
-      if(Number(currentPlayer.coins||0)<price){alert('Not enough coins to buy this player card.');return;}
+      if(Number(currentPlayer.coins||0)<price)throw new Error('Not enough coins to buy this upgrade.');
       const ownedCard={id:String(card.id),name:card.name||playerName,playerName,overall:card.overall,position:card.position,rarity:card.rarity,team:card.team,nation:card.nation,image:card.image||'',cardImage:card.cardImage||'',url:card.url||'',purchasePrice:price,purchasedAt:Date.now()};
-      const equippedMap={...(currentPlayer.equippedFavouritePlayerCards||{}),[playerName.trim().toLowerCase()]:ownedCard};
-      await persistProgression({
-        coins:Number(currentPlayer.coins||0)-price,
-        ownedFavouritePlayerCards:[...(Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[]),ownedCard],
-        equippedFavouritePlayerCards:equippedMap,
-        equippedFavouritePlayerCard:ownedCard,
-        showcaseFavouritePlayerCardId:ownedCard.id
-      });
+      const playerKey=playerName.toLowerCase();
+      const equippedMap={...(currentPlayer.equippedFavouritePlayerCards||{}),[playerKey]:ownedCard};
+      const previousPlayer={...currentPlayer};
+      try {
+        await persistProgression({
+          coins:Number(currentPlayer.coins||0)-price,
+          ownedFavouritePlayerCards:[...owned,ownedCard],
+          equippedFavouritePlayerCards:equippedMap,
+          equippedFavouritePlayerCard:ownedCard,
+          showcaseFavouritePlayerCardId:ownedCard.id
+        },{throwOnError:true});
+      } catch(error) {
+        currentPlayer=previousPlayer;
+        renderProgression();
+        throw error;
+      }
+      renderShowcaseOwnedPlayerCards();
       renderFavouritePlayerUpgradeShop();
     }
     async function sellFavouritePlayerCard(cardId) {
@@ -2460,10 +2476,19 @@
         return '<div class="flex items-center gap-2 rounded-xl border '+(selected?'border-[#C4FF1D]/40 bg-[#C4FF1D]/[0.05]':'border-white/[0.07] bg-[#111317]')+' p-2"><img src="'+(card.cardImage||card.image||'')+'" class="w-12 h-16 object-contain" alt=""><div class="min-w-0 flex-1"><p class="text-[10px] font-bold text-white">'+playerName+'</p><p class="text-[9px] text-zinc-400">'+(card.rarity||'Upgrade')+' · '+(card.overall||'—')+' OVR</p><p class="text-[9px] text-zinc-500">Paid '+paid.toLocaleString()+' coins</p></div><div class="flex flex-col gap-1"><button type="button" data-showcase-player-card="'+String(card.id)+'" class="rounded-full px-2.5 py-1.5 text-[8px] font-bold '+(selected?'bg-white/10 text-zinc-300':'bg-[#C4FF1D] text-black')+'">'+(selected?'DISPLAYED':'SHOW')+'</button><button type="button" data-sell-owned-player-card="'+String(card.id)+'" class="rounded-full border border-rose-400/30 bg-rose-400/10 px-2.5 py-1.5 text-[8px] font-bold text-rose-300">SELL</button></div></div>';
       }).join('');
     }
-    document.getElementById('player-upgrade-shop')?.addEventListener('click',event=>{
+    document.getElementById('player-upgrade-shop')?.addEventListener('click',async event=>{
       if(event.target.closest('[data-refresh-player-cards]')){loadFavouritePlayerCards(true);return;}
       const button=event.target.closest('[data-player-card-id]');
-      if(button)handleFavouritePlayerCardAction(button.dataset.playerCardId);
+      if(!button||button.disabled)return;
+      button.disabled=true;
+      button.textContent='BUYING...';
+      try {
+        await handleFavouritePlayerCardAction(button.dataset.playerCardId);
+      } catch(error) {
+        button.disabled=false;
+        button.textContent='BUY UPGRADE';
+        alert(error?.message||'Could not buy this upgrade. Please try again.');
+      }
     });
     document.getElementById('showcase-player-upgrades')?.addEventListener('click',async event=>{
       const sellButton=event.target.closest('[data-sell-owned-player-card]');
