@@ -2304,7 +2304,6 @@
         cardImage.alt=player.name+' player card';
         cardImage.loading='lazy';
         cardImage.decoding='async';
-        cardImage.referrerPolicy='no-referrer';
         cardImage.className='block w-full h-auto max-h-[214px] object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,.4)]';
         cardImage.onerror=()=>{
           if(player.image && cardImage.src!==player.image){
@@ -2437,7 +2436,7 @@
       results.classList.remove('hidden');
       const loading=document.createElement('p');
       loading.className='text-[10px] text-zinc-500 p-3';
-      loading.textContent='Searching FUT.GG Gold cards…';
+      loading.textContent='Searching FC 27 Gold base cards…';
       results.appendChild(loading);
       try {
         const response=await fetch('/api/futgg-player-search?q='+encodeURIComponent(query.trim()),{headers:{'Accept':'application/json'}});
@@ -2446,7 +2445,7 @@
         const players=data.results||[];
         results.replaceChildren();
         if(!players.length){
-          const msg=document.createElement('p'); msg.className='text-[10px] text-zinc-400 p-3'; msg.textContent='No Gold base card found. Try another spelling or the full player name.';
+          const msg=document.createElement('p'); msg.className='text-[10px] text-zinc-400 p-3'; msg.textContent='No FC 27 Gold base card found. Try another spelling or the full player name.';
           results.appendChild(msg); return;
         }
         players.slice(0,18).forEach(player=>{
@@ -2461,7 +2460,7 @@
           }
           const info=document.createElement('span'); info.className='min-w-0 flex-1';
           const name=document.createElement('strong'); name.className='block text-xs text-white'; name.textContent=player.name||'Unknown player';
-          const meta=document.createElement('small'); meta.className='block text-[9px] text-zinc-500'; meta.textContent=[player.overall,player.position,'GOLD',player.rarity,player.team].filter(Boolean).join(' · ');
+          const meta=document.createElement('small'); meta.className='block text-[9px] text-zinc-500'; meta.textContent=[player.overall,player.position,'FC 27 GOLD',player.rarity,player.team].filter(Boolean).join(' · ');
           info.append(name,meta); option.append(info);
           option.addEventListener('click',()=>{
             selectedFavouritePlayer={...player,id:'futgg-'+player.id};
