@@ -980,7 +980,8 @@
           </div>
         </section>
       </div>
-      <button type="button" id="btn-save-showcase" class="w-full mt-4 py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full sticky bottom-0 shadow-lg">SAVE SHOWCASE</button>
+      <button type="button" id="btn-preview-own-profile" class="w-full mt-4 py-3 bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.12] text-white font-bold text-xs rounded-full">PREVIEW PROFILE</button>
+      <button type="button" id="btn-save-showcase" class="w-full mt-2 py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full sticky bottom-0 shadow-lg">SAVE SHOWCASE</button>
     </div>
   </div>
 
@@ -1087,11 +1088,11 @@
         </button>
       </div>
 
-      <div id="view-player-header" class="flex items-center gap-4 bg-[#090A0D] p-4 rounded-2xl border border-white/[0.06] transition-all duration-300">
-        <img id="view-player-avatar" src="" class="w-16 h-16 rounded-full object-cover bg-zinc-900 border-2 border-[#C4FF1D] transition-all duration-300">
-        <div class="min-w-0">
+      <div id="view-player-header" class="flex items-center gap-3 bg-[#090A0D] p-4 rounded-2xl border border-white/[0.06] transition-all duration-300">
+        <img id="view-player-avatar" src="" class="w-16 h-16 shrink-0 rounded-full object-cover bg-zinc-900 border-2 border-[#C4FF1D] transition-all duration-300">
+        <div class="min-w-0 flex-1">
           <p id="view-player-cosmetic-title" class="hidden text-[9px] font-mono font-bold tracking-[0.2em] text-[#C4FF1D] mb-0.5">ELITE</p>
-          <div class="flex items-center gap-2 flex-wrap"><h3 id="view-player-name" class="text-lg font-bold text-white">Player</h3><span id="view-player-cosmetic-badge" class="hidden winner-aura-icon" title="Winner Aura" aria-label="Winner Aura"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg></span></div>
+          <div class="flex items-center gap-2 flex-wrap"><h3 id="view-player-name" class="text-lg font-bold leading-tight text-white">Player</h3><span id="view-player-cosmetic-badge" class="hidden winner-aura-icon" title="Winner Aura" aria-label="Winner Aura"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg></span></div>
           <p id="view-player-handle" class="text-xs font-semibold text-[#C4FF1D]">@handle</p>
           <div class="flex items-center gap-1.5 mt-0.5 min-w-0"><img id="view-player-team-logo" src="" alt="" class="hidden w-5 h-5 object-contain shrink-0"><p id="view-player-team" class="text-xs text-zinc-500 truncate">Club</p></div>
         </div>
@@ -1677,8 +1678,15 @@
         : 'none';
     }
 
+    function profileFramePreviewMarkup(item, size = 64) {
+      const color = item?.frameColor || '#343A43';
+      const glow = item?.frameGlow || 'rgba(196,255,29,.2)';
+      return '<div class="shrink-0 rounded-full flex items-center justify-center" style="width:'+size+'px;height:'+size+'px;padding:4px;background:linear-gradient(140deg,'+color+',#171B22 48%,'+color+');box-shadow:0 0 0 2px #090A0D,0 0 0 3px '+color+',0 0 13px '+glow+'"><div class="w-full h-full rounded-full overflow-hidden border border-white/25 bg-[#181B22] flex items-center justify-center"><span style="font-size:'+Math.round(size*.42)+'px;line-height:1">👤</span></div></div>';
+    }
+
     function achievementBadgeImage(id, size = 42) {
-      return '<svg class="shrink-0" width="' + size + '" height="' + size + '" viewBox="0 0 96 96" role="img" aria-label="Achievement badge"><use href="/assets/achievement-badges.svg#badge_' + id + '"></use></svg>';
+      const href = '/assets/achievement-badges.svg#badge_' + encodeURIComponent(id);
+      return '<svg class="shrink-0 block" width="' + size + '" height="' + size + '" viewBox="0 0 96 96" role="img" aria-label="Achievement badge" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><use href="' + href + '" xlink:href="' + href + '"></use></svg>';
     }
 
     function renderProfileBadgeChoices() {
@@ -2244,7 +2252,7 @@
       const renderCosmeticCard=(item, inInventory, extraClass='')=>{
         const has=owned.includes(item.id);
         const preview=item.type==='Frame'
-          ? '<div class="flex justify-center py-2"><div class="w-16 h-16 rounded-full flex items-center justify-center" style="padding:5px;background:linear-gradient(145deg,'+(item.id==='frame_silver'?'#59616C, #171B22, #424A55':(item.frameColor||'#343A43')+', #111317, '+(item.frameColor||'#343A43'))+');box-shadow:0 0 0 2px #090A0D,0 0 0 4px '+(item.frameColor||'#343A43')+',0 0 12px '+(item.frameGlow||'rgba(196,255,29,.18)')+'"><div class="w-full h-full rounded-full flex items-center justify-center border border-white/20" style="background:radial-gradient(circle at 35% 25%,#59616C,#171A20 72%)"><span class="text-2xl opacity-90">👤</span></div></div></div>'
+          ? '<div class="flex justify-center py-2">'+profileFramePreviewMarkup(item,68)+'</div>'
           : '<div class="text-xl py-2">'+item.icon+'</div>';
         return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3 '+extraClass+'" style="border-color:color-mix(in srgb,'+shopAccent+' 22%,transparent)">'+preview+'<p class="text-xs font-bold mt-1">'+item.name+'</p><p class="text-[9px] uppercase tracking-wider" style="color:'+shopAccent+'">'+item.type+'</p><p class="text-[9px] leading-4 text-zinc-500 mt-1 min-h-8">'+item.effect+'</p><div class="grid grid-cols-2 gap-1.5 mt-2"><button type="button" data-preview-cosmetic="'+item.id+'" class="rounded-full py-1.5 text-[9px] font-bold border border-white/15 text-zinc-300">PREVIEW</button><button type="button" '+(inInventory?'data-inventory-item':'data-shop-item')+'="'+item.id+'" '+(has&&!inInventory?'disabled':'')+' class="rounded-full py-1.5 text-[9px] font-bold disabled:bg-white/10 disabled:text-zinc-500" style="'+(has&&!inInventory?'':'background:'+shopAccent+';color:#090A0D;')+'">'+(inInventory?'EQUIP':has?'OWNED':item.price+' COINS')+'</button></div></div>';
       };
@@ -2644,7 +2652,10 @@
       container.innerHTML=renderCosmeticCollection(items,groupMode,'default',item=>{
         const active=equipped[item.type]===item.id;
         const itemAccent=item.frameColor||item.themeBorder||item.cardBorder||item.glowBorder||accent;
-        return '<div class="flex items-center gap-3 py-3 border-b border-white/[0.07] last:border-b-0"><div class="w-9 h-9 rounded-lg flex items-center justify-center text-xl" style="background:color-mix(in srgb,'+itemAccent+' 14%,transparent);border:1px solid color-mix(in srgb,'+itemAccent+' 48%,transparent)">'+(item.icon||'✦')+'</div><div class="min-w-0 flex-1"><p class="text-[11px] font-bold text-white">'+item.name+'</p><p class="text-[9px] uppercase tracking-wider" style="color:'+itemAccent+'">'+item.type+'</p></div><button type="button" data-showcase-equip-cosmetic="'+item.id+'" class="rounded-full px-3 py-2 text-[9px] font-bold border" style="'+(active?'background:color-mix(in srgb,'+accent+' 16%,transparent);color:'+accent+';border-color:'+accent+';':'background:'+accent+';color:#090A0D;border-color:'+accent+';')+'">'+(active?'EQUIPPED':'EQUIP')+'</button></div>';
+        const cosmeticPreview=item.type==='Frame'
+          ? profileFramePreviewMarkup(item,44)
+          : '<div class="w-9 h-9 shrink-0 rounded-lg flex items-center justify-center text-xl" style="background:color-mix(in srgb,'+itemAccent+' 14%,transparent);border:1px solid color-mix(in srgb,'+itemAccent+' 48%,transparent)">'+(item.icon||'✦')+'</div>';
+        return '<div class="flex items-center gap-3 py-3 border-b border-white/[0.07] last:border-b-0">'+cosmeticPreview+'<div class="min-w-0 flex-1"><p class="text-[11px] font-bold text-white">'+item.name+'</p><p class="text-[9px] uppercase tracking-wider" style="color:'+itemAccent+'">'+item.type+'</p></div><button type="button" data-showcase-equip-cosmetic="'+item.id+'" class="rounded-full px-3 py-2 text-[9px] font-bold border" style="'+(active?'background:color-mix(in srgb,'+accent+' 16%,transparent);color:'+accent+';border-color:'+accent+';':'background:'+accent+';color:#090A0D;border-color:'+accent+';')+'">'+(active?'EQUIPPED':'EQUIP')+'</button></div>';
       },'space-y-2')+'<p class="text-[9px] text-zinc-600 text-center pt-2">Choose one item per cosmetic category. Shop purchases never equip automatically.</p>';
     }
     document.addEventListener('click',event=>{
@@ -2706,7 +2717,7 @@
       const color=item.frameColor||item.badgeColor||item.titleColor||'#C4FF1D';
       const glow=item.frameGlow||item.glowColor||'rgba(196,255,29,.28)';
       let sample='';
-      if(item.type==='Frame') sample='<div class="flex justify-center py-5"><div style="width:112px;height:112px;border-radius:999px;padding:7px;background:linear-gradient(145deg,'+color+',#111317,'+color+');box-shadow:0 0 0 3px #090A0D,0 0 0 6px '+color+',0 0 28px '+glow+'"><div style="height:100%;border-radius:999px;background:#171a20;border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:38px">👤</div></div></div>';
+      if(item.type==='Frame') sample='<div class="flex justify-center py-5">'+profileFramePreviewMarkup(item,112)+'</div>';
       else if(item.type==='Title') sample='<div class="rounded-xl border border-white/10 bg-[#111317] p-5 text-center"><p style="color:'+(item.titleColor||'#C4FF1D')+';font-size:22px;font-weight:900;letter-spacing:3px">'+(item.titleText||item.name.replace(' Title','').toUpperCase())+'</p><p class="text-sm text-white mt-3 font-bold">YOUR PLAYER NAME</p></div>';
       else if(item.type==='Badge') sample='<div class="rounded-xl border border-white/10 bg-[#111317] p-6 text-center"><span style="font-size:52px;color:'+color+';filter:drop-shadow(0 0 12px '+glow+')">'+item.icon+'</span><p class="text-xs text-white mt-3 font-bold">YOUR NAME  '+item.name+'</p></div>';
       else if(item.type==='Theme') sample='<div style="background:'+(item.themeBackground||'linear-gradient(145deg,rgba(196,255,29,.2),#090A0D 72%)')+';border:1px solid '+(item.themeBorder||'rgba(196,255,29,.4)')+'" class="rounded-xl p-5"><p class="font-display text-xl text-white">PROFILE THEME</p><p class="text-xs text-zinc-300 mt-2">Level · Coins · XP</p><div class="h-2 rounded-full bg-white/10 mt-4"><div class="h-2 w-2/3 rounded-full bg-[#C4FF1D]"></div></div></div>';
@@ -3738,6 +3749,45 @@
       renderProfileBadgeChoices();
       document.querySelector('[data-showcase-tab="badges"]')?.click();
       openModal('modal-profile-inventory');
+    });
+    document.getElementById('btn-preview-own-profile')?.addEventListener('click', () => {
+      if (!currentPlayer) return;
+      const selectedBadges = [...document.querySelectorAll('#profile-public-badges .public-badge-choice:checked')].map(input => input.value).slice(0, 6);
+      const previewPlayer = {
+        ...currentPlayer,
+        publicBadgeIds: selectedBadges,
+        favoriteTeam: document.getElementById('showcase-favorite-team')?.value.trim() || currentPlayer.favoriteTeam || 'FC 27',
+        favoriteTeamLogo: document.getElementById('showcase-team-logo')?.dataset.selectedLogo || currentPlayer.favoriteTeamLogo || ''
+      };
+      const summary = currentPlayer.publicSummary || {};
+      const avatar = currentPlayer.avatarDataUrl || 'https://placehold.co/200x200/181A20/C4FF1D?text=' + encodeURIComponent((currentPlayer.username || 'P').charAt(0).toUpperCase());
+      document.getElementById('view-player-avatar').src = avatar;
+      document.getElementById('view-player-name').textContent = currentPlayer.displayName || currentPlayer.username || 'Player';
+      document.getElementById('view-player-handle').textContent = '@' + (currentPlayer.username || '');
+      document.getElementById('view-player-team').textContent = previewPlayer.favoriteTeam;
+      const teamLogo = document.getElementById('view-player-team-logo');
+      if (teamLogo) {
+        teamLogo.src = previewPlayer.favoriteTeamLogo;
+        teamLogo.classList.toggle('hidden', !previewPlayer.favoriteTeamLogo);
+      }
+      document.getElementById('view-player-wins').textContent = Number(summary.wins || 0);
+      document.getElementById('view-player-draws').textContent = Number(summary.draws || 0);
+      document.getElementById('view-player-losses').textContent = Number(summary.losses || 0);
+      document.getElementById('view-player-bestrival').textContent = summary.bestRival || 'None';
+      document.getElementById('view-player-rivalries-count').textContent = myRivalries.length;
+      const rivalList = document.getElementById('view-player-rivalries-list');
+      if (rivalList) {
+        rivalList.replaceChildren();
+        myRivalries.slice(0, 8).forEach(rivalry => {
+          const row = document.createElement('p');
+          row.className = 'text-[10px] text-zinc-400';
+          row.textContent = getOpponentInfo(rivalry).name;
+          rivalList.appendChild(row);
+        });
+      }
+      renderPublicPlayerProgression(previewPlayer);
+      closeModal('modal-profile-inventory');
+      openModal('modal-view-player');
     });
     let teamSearchTimer = null;
     let teamSearchRequest = 0;
