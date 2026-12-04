@@ -46,7 +46,22 @@ module.exports = async function handler(req, res) {
     for (const [key, labels] of Object.entries(keys)) {
       let value = null;
       for (const label of labels) {
-        const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\  const fetchHtml = async url => {');
+        const patterns = [
+          new RegExp('["\\\\']' + label + '["\\\\']\\\\s*:\\\\s*["\\\\']?(\\\\d{1,3})', 'i'),
+          new RegExp('\\\\b' + label + '\\\\b(?:\\\\s|<[^>]*>){0,5}(\\\\d{1,3})\\\\b', 'i'),
+          new RegExp('(\\\\d{1,3})\\\\s*(?:<[^>]*>\\\\s*){0,3}\\\\b' + label + '\\\\b', 'i')
+        ];
+        for (const pattern of patterns) {
+          const match = source.match(pattern) || plain.match(pattern);
+          if (match) { const candidate = Number(match[1]); if (candidate >= 20 && candidate <= 99) { value = candidate; break; } }
+        }
+        if (value !== null) break;
+      }
+      if (value !== null) stats[key] = value;
+    }
+    return Object.keys(stats).length >= 4 ? stats : null;
+  };
+  const fetchHtml = async url => {');
         const patterns = [
           new RegExp('["\\']' + escaped + '["\\']\\s*:\\s*["\\']?(\\d{1,3})', 'i'),
           new RegExp('\\b' + escaped + '\\b(?:\\s|<[^>]*>){0,5}(\\d{1,3})\\b', 'i'),
