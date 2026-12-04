@@ -1831,34 +1831,29 @@
 
     // PLAYER PROGRESSION: offline-first coins, XP, challenges, achievements and cosmetics.
     const lifetimeAchievements = [
-      { id: 'first_match', title: 'First Kickoff', detail: 'Play your first match', metric: 'matches', target: 1, coins: 50, xp: 30, icon: '⚽' },
-      { id: 'five_matches', title: 'Getting Started', detail: 'Play 5 matches', metric: 'matches', target: 5, coins: 100, xp: 60, icon: '🎮' },
-      { id: 'twentyfive_matches', title: 'Regular Competitor', detail: 'Play 25 matches', metric: 'matches', target: 25, coins: 250, xp: 120, icon: '🏟️' },
-      { id: 'matches_10', title: 'Warm-Up Complete', detail: 'Play 10 matches', metric: 'matches', target: 10, coins: 120, xp: 70, icon: '🎟️' },
-      { id: 'matches_50', title: 'Grind Never Stops', detail: 'Play 50 matches', metric: 'matches', target: 50, coins: 350, xp: 180, icon: '🕹️' },
-      { id: 'matches_100', title: 'Veteran of the Pitch', detail: 'Play 100 matches', metric: 'matches', target: 100, coins: 600, xp: 300, icon: '🎖️' },
-      { id: 'matches_250', title: 'Club Legend', detail: 'Play 250 matches', metric: 'matches', target: 250, coins: 1200, xp: 600, icon: '🏟️' },
-      { id: 'matches_500', title: 'Forever a Legend', detail: 'Play 500 matches', metric: 'matches', target: 500, coins: 2200, xp: 1100, icon: '♾️' },
-      { id: 'first_win', title: 'First Victory', detail: 'Win your first match', metric: 'wins', target: 1, coins: 50, xp: 40, icon: '🏆' },
+      { id: 'first_win', title: 'First Blood', detail: 'Claim your first victory', metric: 'wins', target: 1, coins: 75, xp: 40, icon: '🏆' },
       { id: 'ten_wins', title: 'Winning Habit', detail: 'Win 10 matches', metric: 'wins', target: 10, coins: 200, xp: 100, icon: '🔥' },
-      { id: 'wins_5', title: 'On the Board', detail: 'Win 5 matches', metric: 'wins', target: 5, coins: 100, xp: 55, icon: '🥉' },
-      { id: 'wins_25', title: 'Serial Winner', detail: 'Win 25 matches', metric: 'wins', target: 25, coins: 300, xp: 160, icon: '🥈' },
-      { id: 'wins_50', title: 'Elite Competitor', detail: 'Win 50 matches', metric: 'wins', target: 50, coins: 500, xp: 260, icon: '🥇' },
-      { id: 'wins_100', title: 'Hall of Fame', detail: 'Win 100 matches', metric: 'wins', target: 100, coins: 900, xp: 450, icon: '👑' },
-      { id: 'wins_250', title: 'Dynasty Builder', detail: 'Win 250 matches', metric: 'wins', target: 250, coins: 1800, xp: 900, icon: '🏆' },
-      { id: 'wins_500', title: 'Immortal Champion', detail: 'Win 500 matches', metric: 'wins', target: 500, coins: 3000, xp: 1500, icon: '👑' },
-      { id: 'fifty_goals', title: 'Goal Machine', detail: 'Score 50 goals', metric: 'goals', target: 50, coins: 150, xp: 80, icon: '🥅' },
+      { id: 'wins_25', title: 'Serial Winner', detail: 'Win 25 matches', metric: 'wins', target: 25, coins: 350, xp: 180, icon: '🥇' },
+      { id: 'wins_50', title: 'Elite Competitor', detail: 'Win 50 matches', metric: 'wins', target: 50, coins: 600, xp: 300, icon: '👑' },
+      { id: 'wins_100', title: 'Hall of Fame', detail: 'Win 100 matches', metric: 'wins', target: 100, coins: 1000, xp: 500, icon: '🏆' },
+      { id: 'wins_250', title: 'Dynasty Builder', detail: 'Win 250 matches', metric: 'wins', target: 250, coins: 2000, xp: 1000, icon: '💎' },
+      { id: 'wins_500', title: 'Immortal Champion', detail: 'Win 500 matches', metric: 'wins', target: 500, coins: 3500, xp: 1750, icon: '👑' },
+      { id: 'goals_25', title: 'Clinical Finisher', detail: 'Score 25 goals', metric: 'goals', target: 25, coins: 120, xp: 60, icon: '🎯' },
+      { id: 'fifty_goals', title: 'Goal Machine', detail: 'Score 50 goals', metric: 'goals', target: 50, coins: 180, xp: 90, icon: '⚽' },
       { id: 'hundred_goals', title: 'Century Club', detail: 'Score 100 goals', metric: 'goals', target: 100, coins: 300, xp: 150, icon: '💯' },
-      { id: 'goals_10', title: 'First Double Digits', detail: 'Score 10 goals', metric: 'goals', target: 10, coins: 80, xp: 45, icon: '🥅' },
-      { id: 'goals_25', title: 'Clinical Finisher', detail: 'Score 25 goals', metric: 'goals', target: 25, coins: 120, xp: 65, icon: '🎯' },
-      { id: 'goals_75', title: 'Predator', detail: 'Score 75 goals', metric: 'goals', target: 75, coins: 220, xp: 115, icon: '🐺' },
-      { id: 'goals_150', title: 'Six-Yard Specialist', detail: 'Score 150 goals', metric: 'goals', target: 150, coins: 400, xp: 200, icon: '⚡' },
       { id: 'goals_250', title: 'Goalstorm', detail: 'Score 250 goals', metric: 'goals', target: 250, coins: 650, xp: 325, icon: '🌪️' },
       { id: 'goals_500', title: 'Legendary Striker', detail: 'Score 500 goals', metric: 'goals', target: 500, coins: 1200, xp: 600, icon: '🚀' },
-      { id: 'goals_750', title: 'Golden Boot', detail: 'Score 750 goals', metric: 'goals', target: 750, coins: 1700, xp: 850, icon: '👟' },
       { id: 'goals_1000', title: 'Thousand-Goal Club', detail: 'Score 1,000 goals', metric: 'goals', target: 1000, coins: 2200, xp: 1100, icon: '💥' },
-      { id: 'goals_1500', title: 'Goal Icon', detail: 'Score 1,500 goals', metric: 'goals', target: 1500, coins: 3000, xp: 1500, icon: '🌟' },
-      { id: 'goals_2000', title: 'Unstoppable Scorer', detail: 'Score 2,000 goals', metric: 'goals', target: 2000, coins: 4000, xp: 2000, icon: '💎' }
+      { id: 'goals_1500', title: 'Golden Boot Icon', detail: 'Score 1,500 goals', metric: 'goals', target: 1500, coins: 3000, xp: 1500, icon: '🌟' },
+      { id: 'goals_2000', title: 'Unstoppable Scorer', detail: 'Score 2,000 goals', metric: 'goals', target: 2000, coins: 4000, xp: 2000, icon: '💎' },
+      { id: 'win_streak_3', title: 'On Fire', detail: 'Win 3 matches in a row', metric: 'winStreak', target: 3, coins: 180, xp: 90, icon: '🔥' },
+      { id: 'win_streak_5', title: 'Unbreakable Run', detail: 'Win 5 matches in a row', metric: 'winStreak', target: 5, coins: 400, xp: 200, icon: '⚡' },
+      { id: 'win_streak_10', title: 'Perfect Ten', detail: 'Win 10 matches in a row', metric: 'winStreak', target: 10, coins: 1200, xp: 600, icon: '👑' },
+      { id: 'clean_sheets_5', title: 'Brick Wall', detail: 'Keep 5 clean sheets', metric: 'cleanSheets', target: 5, coins: 200, xp: 100, icon: '🧤' },
+      { id: 'clean_sheets_25', title: 'Fortress', detail: 'Keep 25 clean sheets', metric: 'cleanSheets', target: 25, coins: 700, xp: 350, icon: '🛡️' },
+      { id: 'big_wins_5', title: 'Statement Win', detail: 'Win 5 matches by 3 or more goals', metric: 'bigWins', target: 5, coins: 250, xp: 125, icon: '💥' },
+      { id: 'big_wins_20', title: 'Total Domination', detail: 'Win 20 matches by 3 or more goals', metric: 'bigWins', target: 20, coins: 850, xp: 425, icon: '🏅' },
+      { id: 'unbeaten_10', title: 'Unshaken', detail: 'Go 10 matches without a defeat', metric: 'unbeatenStreak', target: 10, coins: 500, xp: 250, icon: '✨' }
     ];
     const progressionShopItems = [
       { id: 'frame_bronze', name: 'Bronze Frame', type: 'Frame', price: 250, icon: '🟤', effect: 'A warm bronze ring around your profile picture', frameColor: '#CD7F32', frameGlow: 'rgba(205,127,50,.32)' },
@@ -1881,21 +1876,34 @@
     function getProgressionStats() {
       const rivalIds = new Set(myRivalries.map(r => r.id));
       const matches = allMatchesCache.filter(m => rivalIds.has(m.rivalryId));
-      let wins = 0, draws = 0, goals = 0, goalsAgainst = 0;
-      matches.forEach(m => {
+      let wins = 0, draws = 0, goals = 0, goalsAgainst = 0, cleanSheets = 0, bigWins = 0;
+      const results = matches.map(m => {
         const rivalry = myRivalries.find(r => r.id === m.rivalryId);
-        if (!rivalry) return;
+        if (!rivalry) return null;
         const playerA = rivalry.mode === 'local' || rivalry.playerAId === currentAccount?.accountId;
         const mine = playerA ? Number(m.goalsA || 0) : Number(m.goalsB || 0);
         const theirs = playerA ? Number(m.goalsB || 0) : Number(m.goalsA || 0);
         const myPk = playerA ? Number(m.pkA || 0) : Number(m.pkB || 0);
         const theirPk = playerA ? Number(m.pkB || 0) : Number(m.pkA || 0);
         goals += mine; goalsAgainst += theirs;
-        if (mine === theirs && m.isPenalties) { if (myPk > theirPk) wins++; }
-        else if (mine > theirs) wins++;
-        else if (mine === theirs) draws++;
+        if (theirs === 0) cleanSheets++;
+        let result = 'D';
+        if (mine > theirs) result = 'W';
+        else if (mine < theirs) result = 'L';
+        else if (m.isPenalties) result = myPk > theirPk ? 'W' : 'L';
+        if (result === 'W') { wins++; if (mine - theirs >= 3) bigWins++; }
+        else if (result === 'D') draws++;
+        return { result, sortKey: String(m.createdAt || m.date || '') };
+      }).filter(Boolean).sort((a,b) => a.sortKey.localeCompare(b.sortKey));
+      let winRun = 0, bestWinRun = 0, unbeatenRun = 0, bestUnbeatenRun = 0;
+      results.forEach(item => {
+        if (item.result === 'W') { winRun++; unbeatenRun++; }
+        else if (item.result === 'D') { winRun = 0; unbeatenRun++; }
+        else { winRun = 0; unbeatenRun = 0; }
+        bestWinRun = Math.max(bestWinRun, winRun);
+        bestUnbeatenRun = Math.max(bestUnbeatenRun, unbeatenRun);
       });
-      return { matches: matches.length, wins, draws, goals, goalsAgainst };
+      return { matches: matches.length, wins, draws, goals, goalsAgainst, cleanSheets, bigWins, winStreak: bestWinRun, unbeatenStreak: bestUnbeatenRun };
     }
     function getChallengePeriods() {
       const now = new Date();
@@ -2165,7 +2173,7 @@
       applyProfileFrame(document.getElementById('nav-user-avatar'), currentPlayer);
       applyProfileFrame(document.getElementById('dash-player-avatar'), currentPlayer);
       const coins=Number(currentPlayer.coins||0), xp=Number(currentPlayer.xp||0), level=progressionLevel(xp);
-      const unlocked=Array.isArray(currentPlayer.achievements)?currentPlayer.achievements:[];
+      const unlocked=Array.isArray(currentPlayer.achievements)?currentPlayer.achievements.filter(id=>lifetimeAchievements.some(a=>a.id===id)):[];
       document.getElementById('progress-coins').textContent=coins.toLocaleString();
       const progressLevel=document.getElementById('progress-level');
       const progressXp=document.getElementById('progress-xp');
@@ -2250,7 +2258,7 @@
     }
     async function evaluateProgression() {
       if (!currentAccount || !currentPlayer || progressionWritePending) return;
-      const stats=getProgressionStats(), earned=Array.isArray(currentPlayer.achievements)?[...currentPlayer.achievements]:[];
+      const stats=getProgressionStats(), earned=Array.isArray(currentPlayer.achievements)?currentPlayer.achievements.filter(id=>lifetimeAchievements.some(a=>a.id===id)):[];
       const newAchievements=lifetimeAchievements.filter(a=>!earned.includes(a.id) && stats[a.metric]>=a.target);
       const claims={...(currentPlayer.challengeClaims||{})};
       const newChallenges=getChallengeDefinitions(stats).filter(c=>!claims[c.id+'_'+c.period] && c.progress>=c.target);
