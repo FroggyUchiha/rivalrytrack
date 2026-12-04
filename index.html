@@ -2335,9 +2335,11 @@
     function isSpecialFavouriteUpgrade(card) {
       const rarity=String(card.rarity||'').trim().toLowerCase();
       const quality=String(card.quality||'').trim().toLowerCase();
-      const base=/^(gold|rare|common|gold rare|gold common)$/i.test(rarity) ||
-        (/^(gold|rare|common)$/i.test(quality) && !/inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback|ultimate scream|winter wildcard|future stars|fantasy|centurions|thunderstruck|trophy titans|evolution/i.test(rarity));
-      return !base && /inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback|ultimate scream|winter wildcard|future stars|fantasy|centurions|thunderstruck|trophy titans|evolution|birthday|record breaker|rulebreakers|showdown|path to glory|road to the final|team of the season|tots|player of the month|potm|end of an era|shapeshifters|captains|out of position|ones to watch|otw|ultimate|future stars|fantasy fc|winter champions/i.test(rarity);
+      const isBaseGold=(quality==='gold'&&(rarity==='rare'||rarity==='common'))||
+        rarity==='gold rare'||rarity==='gold common';
+      // The profile owns/displays only the ordinary Gold base card.
+      // Every other FC27 version belongs in the Upgrades shop, even if it is not a promo.
+      return !isBaseGold;
     }
     function renderFavouritePlayerUpgradeShop() {
       const container=document.getElementById('player-upgrade-shop');
@@ -2368,7 +2370,7 @@
         .filter(card=>Number(card.overall||0)>afterOverall && !ownedIds.has(String(card.id)) && isSpecialFavouriteUpgrade(card))
         .sort((a,b)=>Number(a.overall||0)-Number(b.overall||0) || String(a.rarity||'').localeCompare(String(b.rarity||'')));
       if(!available.length){
-        container.innerHTML=currentHtml+'<p class="col-span-2 text-[10px] text-zinc-500 text-center py-3">No higher-rated special upgrade found for this player right now.</p><button type="button" data-refresh-player-cards class="col-span-2 rounded-full border border-white/10 py-2 text-[10px] font-bold text-zinc-300">RELOAD AVAILABLE CARDS</button>';
+        container.innerHTML=currentHtml+'<p class="col-span-2 text-[10px] text-zinc-500 text-center py-3">No higher-rated FC 27 upgrade found for this player right now.</p><button type="button" data-refresh-player-cards class="col-span-2 rounded-full border border-white/10 py-2 text-[10px] font-bold text-zinc-300">RELOAD AVAILABLE CARDS</button>';
         return;
       }
       const cards=available.map((card,index)=>{
@@ -2428,7 +2430,7 @@
       results.classList.remove('hidden');
       const loading=document.createElement('p');
       loading.className='text-[10px] text-zinc-500 p-3';
-      loading.textContent='Searching FUT.GG Gold cards…';
+      loading.textContent='Searching FUT.GG FC 27 Gold cards…';
       results.appendChild(loading);
       try {
         const response=await fetch('/api/futgg-player-search?q='+encodeURIComponent(query.trim()),{headers:{'Accept':'application/json'}});
@@ -2437,7 +2439,7 @@
         const players=data.results||[];
         results.replaceChildren();
         if(!players.length){
-          const msg=document.createElement('p'); msg.className='text-[10px] text-zinc-400 p-3'; msg.textContent='No Gold base card found. Try another spelling or the full player name.';
+          const msg=document.createElement('p'); msg.className='text-[10px] text-zinc-400 p-3'; msg.textContent='No FC 27 Gold base card found. Try another spelling or the full player name.';
           results.appendChild(msg); return;
         }
         players.slice(0,18).forEach(player=>{
