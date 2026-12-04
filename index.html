@@ -2297,7 +2297,7 @@
       details.append(name,club,overall);
       const cardWrap=document.createElement('div');
       cardWrap.className='w-[132px] sm:w-[148px] shrink-0 flex items-center justify-center';
-      const artwork=player.cardImage||player.image||'';
+      const artwork=player.cardImage||'';
       if(artwork){
         const cardImage=document.createElement('img');
         cardImage.src=artwork;
@@ -2381,7 +2381,7 @@
       }
       const cards=available.map((card,index)=>{
         const id=String(card.id),isEquipped=id===equipped,price=playerCardCoinPrice(card);
-        const img=card.cardImage||card.image||'';
+        const img=card.cardImage||'';
         return '<article class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-3 flex items-center gap-3">'+
           (img?'<img src="'+img+'" alt="'+playerName+' '+card.rarity+' card" loading="lazy" class="w-24 h-32 object-contain shrink-0">':'<div class="w-24 h-32 flex items-center justify-center text-3xl shrink-0">⚽</div>')+
           '<div class="min-w-0 flex-1"><p class="text-[9px] text-zinc-500 font-mono mb-1">UPGRADE '+(index+1)+' / '+available.length+'</p><p class="text-[10px] font-bold text-white">'+(card.rarity||'Special Card')+'</p><p class="text-xs text-zinc-300 mt-1">'+(card.overall||'—')+' OVR · '+(card.position||'')+'</p><p class="text-[10px] text-[#C4FF1D] font-mono mt-2">'+price.toLocaleString()+' COINS</p><button type="button" data-player-card-id="'+id+'" class="mt-2 block w-full rounded-full py-2 text-[9px] font-bold '+(isEquipped?'bg-white/10 text-zinc-400':'bg-[#C4FF1D] text-black')+'">'+(isEquipped?'EQUIPPED':'BUY UPGRADE')+'</button></div></article>';
@@ -2452,8 +2452,8 @@
           const option=document.createElement('button');
           option.type='button';
           option.className='w-full flex items-center gap-3 p-2 rounded-xl text-left bg-[#111317] hover:bg-white/[0.06] border border-white/[0.05]';
-          if(player.image){
-            const img=document.createElement('img'); img.src=player.image; img.alt=''; img.loading='lazy'; img.className='w-10 h-14 object-contain shrink-0';
+          if(player.cardImage){
+            const img=document.createElement('img'); img.src=player.cardImage; img.alt=''; img.loading='lazy'; img.className='w-10 h-14 object-contain shrink-0';
             img.onerror=()=>img.remove(); option.appendChild(img);
           } else {
             const rating=document.createElement('span'); rating.className='w-10 h-14 rounded-lg bg-[#C4FF1D]/10 text-[#C4FF1D] flex items-center justify-center font-display text-lg shrink-0'; rating.textContent=player.overall||'FC'; option.appendChild(rating);
@@ -2463,7 +2463,7 @@
           const meta=document.createElement('small'); meta.className='block text-[9px] text-zinc-500'; meta.textContent=[player.overall,player.position,'FC 27 GOLD',player.rarity,player.team].filter(Boolean).join(' · ');
           info.append(name,meta); option.append(info);
           option.addEventListener('click',()=>{
-            selectedFavouritePlayer={...player,id:'futgg-'+player.id};
+            selectedFavouritePlayer={...player,id:'fcuteam-'+player.id};
             document.getElementById('favourite-player-input').value=selectedFavouritePlayer.name;
             renderFavouritePlayerCard(document.getElementById('favourite-player-display'),selectedFavouritePlayer);
             results.replaceChildren(); results.classList.add('hidden');
