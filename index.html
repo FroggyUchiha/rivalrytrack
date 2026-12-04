@@ -2429,7 +2429,9 @@
         // Purchase adds the card to the collection only; display is selected in Showcase.
         await persistProgression({
           coins:Number(currentPlayer.coins||0)-price,
-          ownedFavouritePlayerCards:[...owned,ownedCard]
+          ownedFavouritePlayerCards:[...owned,ownedCard],
+          // Player-card upgrades auto-display; cosmetic items remain manual.
+          showcaseFavouritePlayerCardId:ownedCard.id
         },{throwOnError:true});
       } catch(error) {
         currentPlayer=previousPlayer;
