@@ -79,6 +79,15 @@ module.exports = async function handler(req, res) {
       if (String(req.query?.allCards || '') === '1') return valid;
       return valid && quality === 'gold' && (rarity === 'rare' || rarity === 'common');
     }).sort((a,b)=>Number(a.overall||0)-Number(b.overall||0)).slice(0, String(req.query?.allCards || '') === '1' ? 60 : 18);
+    if (String(req.query?.nextUpgrade || '') === '1') {
+      const after = Number(req.query?.afterOverall || 0);
+      const excluded = new Set(String(req.query?.exclude || '').split(',').filter(Boolean));
+      const special = results.filter(p => Number(p.overall || 0) > after && !excluded.has(String(p.id)) &&
+        /inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback|ultimate scream|winter wildcard|future stars|fantasy|centurions|thunderstruck|trophy titans|evolution/i.test(String(p.rarity || '')));
+      const next = special[0] || null;
+      res.setHeader('Cache-Control','s-maxage=300, stale-while-revalidate=900');
+      return res.status(200).json({results: next ? [next] : [], source:'FUT.GG', mode:'next-upgrade'});
+    }
 
     // The upgrade shop should render the available cards immediately. Avoid waiting for dozens of individual FUT.GG pages; use artwork already present in the search response and the player portrait fallback.
     if (String(req.query?.allCards || '') !== '1') await Promise.all(results.map(async player => {
