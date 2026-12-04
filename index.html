@@ -2346,7 +2346,7 @@
       const currentHtml=equippedCard
         ? '<div class="col-span-2 flex items-center gap-3 rounded-xl border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.05] p-2"><img src="'+(equippedCard.cardImage||'')+'" class="w-12 h-16 object-contain" alt=""><div class="min-w-0"><p class="text-[9px] text-[#C4FF1D] font-mono">CURRENTLY EQUIPPED</p><p class="text-xs font-bold text-white">'+playerName+' · '+(equippedCard.rarity||'Special Card')+'</p><p class="text-[9px] text-zinc-500">'+equippedCard.overall+' OVR</p></div></div>'
         : '<p class="col-span-2 text-[9px] text-zinc-500">Base card equipped · '+(currentPlayer.favouritePlayerOverall||'')+' OVR</p>';
-      const expectedKey=playerName+'|'+Number(equippedCard?.overall||currentPlayer.favouritePlayerOverall||0)+'|'+owned.map(item=>item.id).sort().join(',');
+      const expectedKey=playerName+'|'+Math.max(Number(currentPlayer.favouritePlayerOverall||0),...owned.map(item=>Number(item.overall)||0))+'|'+owned.map(item=>item.id).sort().join(',');
       if(favouriteCardLookupLoading&&favouriteCardLookupKey===expectedKey){
         container.innerHTML=currentHtml+'<p class="col-span-2 text-[10px] text-zinc-500 text-center py-3">Finding next upgrade for '+playerName+'…</p>';
         return;
