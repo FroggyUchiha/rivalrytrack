@@ -2306,11 +2306,6 @@
         cardImage.decoding='async';
         cardImage.className='block w-full h-auto max-h-[214px] object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,.4)]';
         cardImage.onerror=()=>{
-          if(player.image && cardImage.src!==player.image){
-            cardImage.src=player.image;
-            cardImage.className='block w-full h-auto max-h-[214px] object-contain rounded-xl drop-shadow-[0_8px_16px_rgba(0,0,0,.4)]';
-            return;
-          }
           cardImage.remove();
           const unavailable=document.createElement('div');
           unavailable.className='w-full aspect-[3/4] rounded-xl border border-white/10 bg-white/[0.03] flex items-center justify-center text-center p-2 text-[9px] font-mono text-zinc-500';
