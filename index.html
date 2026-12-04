@@ -1115,7 +1115,6 @@
         </div>
         <div class="border-t border-white/[0.06] pt-3 space-y-1"><p class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">FAVOURITE PLAYER</p><p id="view-player-favourite" class="hidden">Not selected</p><div id="view-player-favourite-card"></div></div>
         <div class="border-t border-white/[0.06] pt-2 space-y-2"><div class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">Badges</div><div id="view-player-achievements" class="flex flex-wrap gap-1.5"></div></div>
-        <div id="view-player-cosmetics" class="flex flex-wrap gap-1.5"></div>
       </section>
 
       <div class="bg-[#090A0D] p-4 rounded-2xl border border-white/[0.06] text-xs space-y-2">
@@ -1924,11 +1923,10 @@
       document.getElementById('view-player-achievements').innerHTML=visibleBadges.length
         ? visibleBadges.map(id=>{const achievement=lifetimeAchievements.find(a=>a.id===id);const cosmetic=progressionShopItems.find(item=>item.id===id&&item.type==='Badge');const item=achievement||cosmetic;return item?'<span class="rounded-full border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.07] px-2 py-1 text-[9px] text-[#C4FF1D]">'+item.icon+' '+(achievement?achievement.title:item.name)+'</span>':'';}).join('')
         : '<span class="text-[10px] text-zinc-600">No badges selected to display</span>';
-      const visibleCosmeticIds=Array.isArray(player.publicCosmeticIds)?player.publicCosmeticIds.filter(id=>owned.includes(id)).slice(0,6):[];
-      const cosmetics=visibleCosmeticIds.map(id=>progressionShopItems.find(item=>item.id===id&&item.type!=='Frame'&&(item.type!=='Badge'||item.id==='badge_winner'))).filter(Boolean);
-      document.getElementById('view-player-cosmetics').innerHTML=cosmetics.length
-        ? cosmetics.map(item=>'<span class="rounded-full bg-white/[0.05] border border-white/[0.07] px-2 py-1 text-[9px] text-zinc-300">'+item.icon+' '+item.name+'</span>').join('')
-        : '<span class="text-[10px] text-zinc-600">No cosmetics selected to display</span>';
+      // Equipped cosmetics are applied visually; they are not listed as profile showcase items.
+      const cosmetics=Object.entries(player.equippedCosmetics||{})
+        .map(([type,id])=>progressionShopItems.find(item=>item.id===id&&item.type===type))
+        .filter(Boolean);
       const card=document.getElementById('view-player-card');
       const header=document.getElementById('view-player-header');
       const avatar=document.getElementById('view-player-avatar');
@@ -1938,10 +1936,9 @@
       const badge=document.getElementById('view-player-cosmetic-badge');
       const has=(id)=>cosmetics.some(item=>item.id===id);
       [card,header,progression,matchCard].forEach(element => element?.classList.toggle('neon-equipped', has('neon_effect')));
-      const activeFrame=cosmetics.find(item=>item.type==='Frame');
       if(title){title.textContent=has('title_elite')?'ELITE':'';title.classList.toggle('hidden',!has('title_elite'));}
       if(badge){badge.classList.toggle('hidden',!has('badge_winner'));}
-      if(avatar) applyProfileFrame(avatar, {...player, equippedCosmetics: {...(player.equippedCosmetics || {}), Frame: player.publicFrameId || ''}});
+      if(avatar) applyProfileFrame(avatar, player);
       if(progression){
         progression.style.background=has('theme_pitch')?'linear-gradient(145deg,rgba(22,101,52,.28),#090A0D 72%)':'#090A0D';
         progression.style.borderColor=has('theme_pitch')?'rgba(74,222,128,.35)':'rgba(255,255,255,.06)';
