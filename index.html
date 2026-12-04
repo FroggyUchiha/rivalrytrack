@@ -2230,6 +2230,7 @@
         : '<div class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-4 text-center"><p class="text-xs font-bold text-[#C4FF1D]">ALL FRAME UPGRADES UNLOCKED</p><p class="text-[9px] text-zinc-500 mt-1">You own every profile frame tier.</p></div>';
       document.getElementById('progress-shop').innerHTML=frameUpgradeShopHtml+unlockedItems.map(item=>renderCosmeticCard(item,false)).join('');
       renderFavouritePlayerUpgradeShop();
+      if(currentPlayer.favouritePlayer && favouriteCardLookupKey!==currentPlayer.favouritePlayer) loadFavouritePlayerCards();
       const inventoryCount=document.getElementById('inventory-count');
       if(inventoryCount) inventoryCount.textContent=owned.length+' ITEMS';
     }
