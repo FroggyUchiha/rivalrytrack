@@ -1923,7 +1923,9 @@
           nation:player.equippedFavouritePlayerCard?.nation||player.favouritePlayerNation||'',
           overall:player.equippedFavouritePlayerCard?.overall||player.favouritePlayerOverall||'',
           position:player.equippedFavouritePlayerCard?.position||player.favouritePlayerPosition||'',
-          rarity:player.equippedFavouritePlayerCard?.rarity||player.favouritePlayerRarity||''
+          rarity:player.equippedFavouritePlayerCard?.rarity||player.favouritePlayerRarity||'',
+          stats:player.equippedFavouritePlayerCard?.stats||player.favouritePlayerStats||null,
+          stats:player.equippedFavouritePlayerCard?.stats||player.favouritePlayerStats||null
         } : null
       );
       document.getElementById('view-player-achievements').innerHTML=visibleBadges.length
@@ -2183,7 +2185,8 @@
         nation:upgradedFavouriteCard?.nation||currentPlayer.favouritePlayerNation||'',
         overall:upgradedFavouriteCard?.overall||currentPlayer.favouritePlayerOverall||'',
         position:upgradedFavouriteCard?.position||currentPlayer.favouritePlayerPosition||'',
-        rarity:upgradedFavouriteCard?.rarity||currentPlayer.favouritePlayerRarity||''
+        rarity:upgradedFavouriteCard?.rarity||currentPlayer.favouritePlayerRarity||'',
+        stats:upgradedFavouriteCard?.stats||currentPlayer.favouritePlayerStats||null
       };
       renderFavouritePlayerCard(favouriteDisplay,savedFavourite?savedFavouriteCard:null);
       document.getElementById('favourite-player-input').value=savedFavourite;
@@ -2462,7 +2465,7 @@
       }
       const price=playerCardCoinPrice(card);
       if(Number(currentPlayer.coins||0)<price){alert('Not enough coins to buy this player card.');return;}
-      const ownedCard={id:String(card.id),name:card.name,overall:card.overall,position:card.position,rarity:card.rarity,team:card.team,nation:card.nation,image:card.image||'',cardImage:card.cardImage||'',url:card.url||''};
+      const ownedCard={id:String(card.id),name:card.name,overall:card.overall,position:card.position,rarity:card.rarity,team:card.team,nation:card.nation,image:card.image||'',cardImage:'',stats:card.stats||null,url:card.url||''};
       await persistProgression({
         coins:Number(currentPlayer.coins||0)-price,
         ownedFavouritePlayerCards:[...owned,ownedCard]
@@ -2547,6 +2550,7 @@
         favouritePlayerOverall:selectedFavouritePlayer.overall||'',
         favouritePlayerPosition:selectedFavouritePlayer.position||'',
         favouritePlayerRarity:selectedFavouritePlayer.rarity||'',
+        favouritePlayerStats:selectedFavouritePlayer.stats||null,
         favouritePlayerCardId:selectedFavouritePlayer.id
       });
       const save=document.getElementById('btn-save-favourite-player');
