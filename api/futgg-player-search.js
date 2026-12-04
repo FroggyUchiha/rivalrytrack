@@ -39,7 +39,7 @@ module.exports = async function handler(req, res) {
     if (!candidates.length) return '';
     const urlStart = Math.max(...candidates);
     let urlEnd = markerAt + marker.length;
-    while (urlEnd < source.length && !/[\\s"'<>\\\\]/.test(source[urlEnd])) urlEnd++;
+    while (urlEnd < source.length && !(/\\s/.test(source[urlEnd]) || [\"'\", '\"', '<', '>', '\\\\'].includes(source[urlEnd]))) urlEnd++;
     const candidate = imageUrl(source.slice(urlStart, urlEnd));
     return /^https?:\\/\\//i.test(candidate) ? candidate : '';
   };
@@ -62,6 +62,7 @@ module.exports = async function handler(req, res) {
       : Array.isArray(payload.results) ? payload.results
       : Array.isArray(payload.data?.results) ? payload.data.results
       : Array.isArray(payload.data?.players) ? payload.data.players
+      : Array.isArray(payload.data?.items) ? payload.data.items
       : [];
 
     // The FUT.GG v2 search endpoint is the active FC 27 catalogue. If a row
@@ -71,8 +72,8 @@ module.exports = async function handler(req, res) {
       const marker = pick(p.game, p.gameVersion, p.game_version, p.futYear, p.fut_year, p.year, p.editionYear);
       if (!marker) return true;
       const value = String(marker).toLowerCase().replace(/[^a-z0-9]/g, '');
-      if (/fc?25|2025|fc?26|2026/.test(value) && !/fc?27|202627/.test(value)) return false;
-      return /fc?27|202627/.test(value) || !/^(25|26|2025|2026)$/.test(value);
+      if (/fc?25|fc?26|2025|202526/.test(value) || /^(25|26)$/.test(value)) return false;
+      return true;
     };
     const results = source.filter(isFC27Card).map((p, index) => {
       const id = pick(p.id, p.playerId, p.eaId, p.eaid, p.itemId, p.definitionId, index);
