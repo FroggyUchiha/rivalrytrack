@@ -2353,7 +2353,7 @@
       const equipped=currentPlayer.equippedFavouritePlayerCard?.id||'';
       const equippedCard=currentPlayer.equippedFavouritePlayerCard||null;
       const currentHtml=equippedCard
-        ? '<div class="col-span-2 flex items-center gap-3 rounded-xl border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.05] p-2"><img src="'+(equippedCard.cardImage||'')+'" class="w-12 h-16 object-contain" alt=""><div class="min-w-0"><p class="text-[9px] text-[#C4FF1D] font-mono">CURRENTLY EQUIPPED</p><p class="text-xs font-bold text-white">'+playerName+' · '+(equippedCard.rarity||'Special Card')+'</p><p class="text-[9px] text-zinc-500">'+equippedCard.overall+' OVR</p></div></div>'
+        ? '<div class="col-span-2 flex items-center gap-3 rounded-xl border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.05] p-2"><img src="'+(equippedCard.cardImage||'')+'" class="w-12 h-16 object-contain" alt=""><div class="min-w-0 flex-1"><p class="text-[9px] text-[#C4FF1D] font-mono">AUTO-EQUIPPED</p><p class="text-xs font-bold text-white">'+playerName+' · '+(equippedCard.rarity||'Special Card')+'</p><p class="text-[9px] text-zinc-500">'+equippedCard.overall+' OVR</p><p class="text-[9px] text-zinc-500 mt-1">Sell to revert to your previous card and get your coins back.</p></div><button type="button" data-sell-player-card="'+String(equippedCard.id)+'" class="shrink-0 rounded-full border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-[9px] font-bold text-rose-300">SELL</button></div>'
         : '<p class="col-span-2 text-[9px] text-zinc-500">Base card equipped · '+(currentPlayer.favouritePlayerOverall||'')+' OVR</p>';
       const expectedKey=playerName;
       if(favouriteCardLookupLoading&&favouriteCardLookupKey===expectedKey){
@@ -2409,15 +2409,34 @@
       }
       const price=playerCardCoinPrice(card);
       if(Number(currentPlayer.coins||0)<price){alert('Not enough coins to buy this player card.');return;}
-      const ownedCard={id:String(card.id),name:card.name,overall:card.overall,position:card.position,rarity:card.rarity,team:card.team,nation:card.nation,image:card.image||'',cardImage:card.cardImage||'',url:card.url||''};
+      const ownedCard={id:String(card.id),name:card.name,overall:card.overall,position:card.position,rarity:card.rarity,team:card.team,nation:card.nation,image:card.image||'',cardImage:card.cardImage||'',url:card.url||'',purchasePrice:price,purchasedAt:Date.now()};
       await persistProgression({
         coins:Number(currentPlayer.coins||0)-price,
-        ownedFavouritePlayerCards:[...owned,ownedCard]
+        ownedFavouritePlayerCards:[...owned,ownedCard],
+        equippedFavouritePlayerCard:ownedCard
+      });
+      renderFavouritePlayerUpgradeShop();
+    }
+    async function sellEquippedFavouritePlayerCard() {
+      if(!currentPlayer)return;
+      const equipped=currentPlayer.equippedFavouritePlayerCard;
+      if(!equipped?.id)return;
+      const owned=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
+      const ownedCard=owned.find(item=>String(item.id)===String(equipped.id));
+      if(!ownedCard)return;
+      const refund=Math.max(0,Number(ownedCard.purchasePrice)||playerCardCoinPrice(ownedCard));
+      const remaining=owned.filter(item=>String(item.id)!==String(equipped.id));
+      const previous=remaining.length?remaining[remaining.length-1]:null;
+      await persistProgression({
+        coins:Number(currentPlayer.coins||0)+refund,
+        ownedFavouritePlayerCards:remaining,
+        equippedFavouritePlayerCard:previous
       });
       renderFavouritePlayerUpgradeShop();
     }
     document.getElementById('player-upgrade-shop')?.addEventListener('click',event=>{
       if(event.target.closest('[data-refresh-player-cards]')){loadFavouritePlayerCards(true);return;}
+      if(event.target.closest('[data-sell-player-card]')){sellEquippedFavouritePlayerCard();return;}
       const button=event.target.closest('[data-player-card-id]');
       if(button)handleFavouritePlayerCardAction(button.dataset.playerCardId);
     });
