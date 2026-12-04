@@ -1701,9 +1701,9 @@
           const ring = isNone ? 'border:2px solid #343A43;box-shadow:none;' : 'border:0;box-shadow:0 0 0 2px #111317,0 0 0 4px ' + item.frameColor + ',0 0 0 5px rgba(255,255,255,.52),0 0 0 7px #20242B,0 0 13px ' + (item.frameGlow || 'rgba(196,255,29,.18)') + ';';
           const value = isNone ? '' : item.id;
           const title = isNone ? 'NO FRAME' : item.name.toUpperCase();
-          return '<label class="public-frame-card snap-center shrink-0 w-[132px] rounded-xl border p-3 text-center cursor-pointer transition ' + (active ? 'border-[#C4FF1D] bg-[#C4FF1D]/[0.08]' : 'border-white/[0.08] bg-[#111317]') + '"><input type="radio" name="public-frame-choice" class="public-frame-choice sr-only" value="' + value + '"' + (active ? ' checked' : '') + '><span class="mx-auto mb-3 flex h-[76px] w-[76px] items-center justify-center rounded-full" style="' + ring + '"><img src="' + avatarSrc + '" alt="" class="h-[62px] w-[62px] rounded-full object-cover"></span><span class="block text-[9px] font-bold tracking-wide ' + (active ? 'text-[#C4FF1D]' : 'text-zinc-300') + '">' + title + '</span><span class="mt-1 block text-[8px] text-zinc-500">' + (active ? 'SELECTED' : 'TAP TO SELECT') + '</span></label>';
+          return '<label class="public-frame-card relative snap-start shrink-0 w-[190px] min-h-[190px] -ml-[126px] first:ml-0 rounded-2xl border p-4 text-center cursor-pointer transition duration-200 hover:-translate-y-1 ' + (active ? 'z-20 border-[#C4FF1D] bg-[#C4FF1D]/[0.10] shadow-[0_0_22px_rgba(196,255,29,0.10)]' : 'z-10 border-white/[0.10] bg-[#15171C]') + '"><input type="radio" name="public-frame-choice" class="public-frame-choice sr-only" value="' + value + '"' + (active ? ' checked' : '') + '><span class="mx-auto mb-4 flex h-[94px] w-[94px] items-center justify-center rounded-full" style="' + ring + '"><img src="' + avatarSrc + '" alt="" class="h-[78px] w-[78px] rounded-full object-cover"></span><span class="block text-[10px] font-bold tracking-wide ' + (active ? 'text-[#C4FF1D]' : 'text-zinc-200') + '">' + title + '</span><span class="mt-1 block text-[8px] text-zinc-500">' + (active ? 'SELECTED' : 'SWIPE TO BROWSE') + '</span></label>';
         };
-        frameContainer.className = 'flex gap-3 overflow-x-auto snap-x snap-mandatory pb-3 -mx-1 px-1 [scrollbar-width:thin]';
+        frameContainer.className = 'flex items-stretch overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-3 -mx-1 px-1 [scrollbar-width:thin] touch-pan-x';
         frameContainer.innerHTML = frameCard(null, true) + availableFrames.map(item => frameCard(item)).join('');
       }
       frameEmpty?.classList.toggle('hidden', availableFrames.length > 0);
@@ -2216,13 +2216,9 @@
       const inventoryItems=progressionShopItems.filter(item=>owned.includes(item.id));
       const inventory=document.getElementById('progress-inventory');
       const inventoryCount=document.getElementById('inventory-count');
-      const ownedFrames=inventoryItems.filter(item=>item.type==='Frame');
       const otherOwnedItems=inventoryItems.filter(item=>item.type!=='Frame');
       if(inventoryCount) inventoryCount.textContent=inventoryItems.length+' ITEMS';
-      const frameUpgradeGroup=ownedFrames.length
-        ? '<div class="col-span-2 rounded-xl border border-white/[0.07] bg-[#090A0D] p-3"><div class="flex items-center justify-between gap-2 mb-2"><div><p class="text-xs font-bold">PROFILE FRAME UPGRADES</p><p class="text-[9px] text-zinc-500">Your unlocked frame tiers — equip any owned level</p></div><span class="text-[9px] text-zinc-500">'+ownedFrames.length+' UNLOCKED</span></div><div class="space-y-2">'+ownedFrames.map(item=>'<div class="flex items-center justify-between gap-3 rounded-lg border border-white/[0.06] bg-[#111317] p-2"><div class="flex items-center gap-2 min-w-0"><span class="text-lg">'+item.icon+'</span><div class="min-w-0"><p class="text-[10px] font-bold truncate">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.effect+'</p></div></div><button type="button" data-inventory-item="'+item.id+'" class="shrink-0 rounded-full px-3 py-1.5 text-[9px] font-bold '+(((currentPlayer.equippedCosmetics||{}).Frame===item.id)?'bg-white/10 text-zinc-400':'bg-[#C4FF1D] text-black')+'">'+(((currentPlayer.equippedCosmetics||{}).Frame===item.id)?'EQUIPPED':'EQUIP')+'</button></div>').join('')+'</div></div>'
-        : '';
-      if(inventory) inventory.innerHTML=inventoryItems.length?frameUpgradeGroup+otherOwnedItems.map(item=>renderCosmeticCard(item,true)).join(''):'<p class="col-span-2 text-center text-[10px] text-zinc-500 py-5">Your inventory is empty. Buy items from the shop to see them here.</p>';
+      if(inventory) inventory.innerHTML=otherOwnedItems.length?otherOwnedItems.map(item=>renderCosmeticCard(item,true)).join(''):'<p class="col-span-2 text-center text-[10px] text-zinc-500 py-5">Your non-frame inventory items will appear here. Choose owned frames from the swipe deck above.</p>';
     }
     async function persistProgression(fields) {
       if (!currentAccount || !currentPlayer) return;
