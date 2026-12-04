@@ -932,7 +932,11 @@
           <div class="flex items-center justify-between gap-2 mb-2"><div><p class="text-xs font-bold tracking-wide text-[#C4FF1D]">UPGRADE PLAYER</p><p class="text-[9px] text-zinc-500 mt-0.5">Unlock special FUT upgrades for your favourite player</p></div><span class="text-[9px] font-mono text-zinc-500">PLAYER CARDS</span></div>
           <div id="player-upgrade-shop" class="grid grid-cols-2 gap-2"><p class="col-span-2 text-[10px] text-zinc-500 py-3 text-center">Select your favourite player in Showcase to see available cards.</p></div>
         </section>
-        <div id="progress-shop" class="grid grid-cols-2 gap-2 mt-3"></div>
+        <div class="mt-3 mb-2 flex items-center gap-2 rounded-xl border border-white/[0.07] bg-[#111317] px-2 py-2">
+          <label class="min-w-0 flex-1"><span class="block text-[8px] font-mono font-bold tracking-wider text-zinc-500 mb-1">GROUP BY TYPE</span><select id="store-group-type" class="w-full min-w-0 rounded-lg border border-white/10 bg-[#090A0D] px-2 py-1.5 text-[9px] font-semibold text-zinc-200 outline-none focus:border-[#C4FF1D]"><option value="none">OFF</option><option value="type">ON</option></select></label>
+          <label class="min-w-0 flex-1"><span class="block text-[8px] font-mono font-bold tracking-wider text-zinc-500 mb-1">SORT BY PRICE</span><select id="store-sort-price" class="w-full min-w-0 rounded-lg border border-white/10 bg-[#090A0D] px-2 py-1.5 text-[9px] font-semibold text-zinc-200 outline-none focus:border-[#C4FF1D]"><option value="default">DEFAULT</option><option value="asc">LOW → HIGH</option><option value="desc">HIGH → LOW</option></select></label>
+        </div>
+        <div id="progress-shop" class="grid grid-cols-2 gap-2"></div>
       </div>
     </div>
   </div>
@@ -957,7 +961,12 @@
         </section>
         <section data-showcase-panel="cosmetics" class="showcase-panel hidden rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
           <div class="flex items-center justify-between"><div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">COSMETICS & UPGRADES</h4><p class="text-[10px] text-zinc-500 mt-1">Choose which owned cosmetics appear on your public profile.</p></div><span id="inventory-count" class="text-[9px] text-zinc-500">0 ITEMS</span></div>
-          <div class="mt-3 rounded-xl border border-white/[0.07] bg-[#111317] p-3"><p class="text-[10px] font-mono uppercase tracking-widest text-zinc-300">OWNED COSMETICS</p><p class="text-[10px] text-zinc-500 mt-1">Equip or remove your purchased cosmetics here. The Shop is for preview and purchase only.</p></div><div id="showcase-owned-cosmetics" class="mt-3 space-y-2"></div>
+          <div class="mt-3 rounded-xl border border-white/[0.07] bg-[#111317] p-3"><p class="text-[10px] font-mono uppercase tracking-widest text-zinc-300">OWNED COSMETICS</p><p class="text-[10px] text-zinc-500 mt-1">Equip or remove your purchased cosmetics here. The Shop is for preview and purchase only.</p></div>
+          <div class="mt-3 mb-2 flex items-center gap-2 rounded-xl border border-white/[0.07] bg-[#111317] px-2 py-2">
+            <label class="min-w-0 flex-1"><span class="block text-[8px] font-mono font-bold tracking-wider text-zinc-500 mb-1">GROUP BY TYPE</span><select id="showcase-group-type" class="w-full min-w-0 rounded-lg border border-white/10 bg-[#090A0D] px-2 py-1.5 text-[9px] font-semibold text-zinc-200 outline-none focus:border-[#C4FF1D]"><option value="none">OFF</option><option value="type">ON</option></select></label>
+            <label class="min-w-0 flex-1"><span class="block text-[8px] font-mono font-bold tracking-wider text-zinc-500 mb-1">SORT BY PRICE</span><select id="showcase-sort-price" class="w-full min-w-0 rounded-lg border border-white/10 bg-[#090A0D] px-2 py-1.5 text-[9px] font-semibold text-zinc-200 outline-none focus:border-[#C4FF1D]"><option value="default">DEFAULT</option><option value="asc">LOW → HIGH</option><option value="desc">HIGH → LOW</option></select></label>
+          </div>
+          <div id="showcase-owned-cosmetics" class="mt-2 space-y-2"></div>
         </section>
         <section data-showcase-panel="player-team" class="showcase-panel hidden rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4 space-y-5">
           <div class="rounded-2xl border border-white/[0.07] bg-[#111317] p-3">
@@ -2147,6 +2156,22 @@
       const f=document.getElementById('random-challenge-feedback');if(f)f.textContent=ok?'Challenge completed! Generate another one.':'Challenge missed this time. Generate another when ready.';
       if(ok)alert('Challenge completed: '+title+'!');
     }
+    function renderCosmeticCollection(items, groupMode, sortMode, renderItem, layoutClass) {
+      const sorted = [...items];
+      if (sortMode === 'asc') sorted.sort((a,b) => Number(a.price||0)-Number(b.price||0) || String(a.name||'').localeCompare(String(b.name||'')));
+      else if (sortMode === 'desc') sorted.sort((a,b) => Number(b.price||0)-Number(a.price||0) || String(a.name||'').localeCompare(String(b.name||'')));
+      if (groupMode !== 'type') return sorted.map(renderItem).join('');
+      const groups = new Map();
+      sorted.forEach(item => {
+        const type = String(item.type || 'Other');
+        if (!groups.has(type)) groups.set(type, []);
+        groups.get(type).push(item);
+      });
+      return [...groups.entries()].sort((a,b) => a[0].localeCompare(b[0])).map(([type, group]) =>
+        '<section class="col-span-2 min-w-0"><div class="flex items-center gap-2 mb-2 mt-1"><span class="text-[9px] font-mono font-bold tracking-widest text-[#C4FF1D]">'+type.toUpperCase()+'</span><span class="h-px flex-1 bg-white/[0.08]"></span><span class="text-[8px] text-zinc-600">'+group.length+'</span></div><div class="'+layoutClass+'">'+group.map(renderItem).join('')+'</div></section>'
+      ).join('');
+    }
+
     function renderProgression() {
       if (!currentPlayer) return;
       applyProfileFrame(document.getElementById('nav-user-avatar'), currentPlayer);
@@ -2228,7 +2253,10 @@
       const frameUpgradeShopHtml=nextFrameUpgrade
         ? '<div class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-3"><div class="flex items-center justify-between gap-2 mb-1"><div><p class="text-xs font-bold">FRAME UPGRADES</p><p class="text-[9px] text-zinc-500">One upgrade path · next tier unlocks after purchase</p></div><span class="text-[9px] font-mono text-[#C4FF1D]">'+owned.filter(id=>progressionShopItems.some(item=>item.id===id&&item.type==='Frame')).length+' / '+progressionShopItems.filter(item=>item.type==='Frame').length+'</span></div>'+renderCosmeticCard(nextFrameUpgrade,false)+'</div>'
         : '<div class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-4 text-center"><p class="text-xs font-bold text-[#C4FF1D]">ALL FRAME UPGRADES UNLOCKED</p><p class="text-[9px] text-zinc-500 mt-1">You own every profile frame tier.</p></div>';
-      document.getElementById('progress-shop').innerHTML=frameUpgradeShopHtml+unlockedItems.map(item=>renderCosmeticCard(item,false)).join('');
+      const storeGroupMode=document.getElementById('store-group-type')?.value||'none';
+      const storeSortMode=document.getElementById('store-sort-price')?.value||'default';
+      const progressShop=document.getElementById('progress-shop');
+      if(progressShop) progressShop.innerHTML=frameUpgradeShopHtml+renderCosmeticCollection(unlockedItems,storeGroupMode,storeSortMode,item=>renderCosmeticCard(item,false),'grid grid-cols-2 gap-2');
       renderFavouritePlayerUpgradeShop();
       if(currentPlayer.favouritePlayer && favouriteCardLookupKey!==currentPlayer.favouritePlayer) loadFavouritePlayerCards();
       const inventoryCount=document.getElementById('inventory-count');
@@ -2602,12 +2630,18 @@
       const accent=activeTheme?.themeBorder||'#C4FF1D';
       const items=progressionShopItems.filter(item=>owned.includes(item.id)&&!['Title','Badge'].includes(item.type));
       if(!items.length){container.innerHTML='<p class="text-[10px] text-zinc-500 text-center py-3">No cosmetics purchased yet. Visit the Shop to preview and buy items.</p>';return;}
-      container.innerHTML=items.map(item=>{
+      const groupMode=document.getElementById('showcase-group-type')?.value||'none';
+      const sortMode=document.getElementById('showcase-sort-price')?.value||'default';
+      container.innerHTML=renderCosmeticCollection(items,groupMode,sortMode,item=>{
         const active=equipped[item.type]===item.id;
         const itemAccent=item.frameColor||item.themeBorder||item.cardBorder||item.glowBorder||accent;
         return '<div class="flex items-center gap-3 py-3 border-b border-white/[0.07] last:border-b-0"><div class="w-9 h-9 rounded-lg flex items-center justify-center text-xl" style="background:color-mix(in srgb,'+itemAccent+' 14%,transparent);border:1px solid color-mix(in srgb,'+itemAccent+' 48%,transparent)">'+(item.icon||'✦')+'</div><div class="min-w-0 flex-1"><p class="text-[11px] font-bold text-white">'+item.name+'</p><p class="text-[9px] uppercase tracking-wider" style="color:'+itemAccent+'">'+item.type+'</p></div><button type="button" data-showcase-equip-cosmetic="'+item.id+'" class="rounded-full px-3 py-2 text-[9px] font-bold border" style="'+(active?'background:color-mix(in srgb,'+accent+' 16%,transparent);color:'+accent+';border-color:'+accent+';':'background:'+accent+';color:#090A0D;border-color:'+accent+';')+'">'+(active?'EQUIPPED':'EQUIP')+'</button></div>';
-      }).join('')+'<p class="text-[9px] text-zinc-600 text-center pt-2">Choose one item per cosmetic category. Shop purchases never equip automatically.</p>';
+      },'space-y-2')+'<p class="text-[9px] text-zinc-600 text-center pt-2">Choose one item per cosmetic category. Shop purchases never equip automatically.</p>';
     }
+    document.getElementById('store-group-type')?.addEventListener('change',()=>renderProgression());
+    document.getElementById('store-sort-price')?.addEventListener('change',()=>renderProgression());
+    document.getElementById('showcase-group-type')?.addEventListener('change',()=>renderShowcaseCosmetics());
+    document.getElementById('showcase-sort-price')?.addEventListener('change',()=>renderShowcaseCosmetics());
     document.getElementById('showcase-owned-cosmetics')?.addEventListener('click',async event=>{
       const button=event.target.closest('[data-showcase-equip-cosmetic]');
       if(!button)return;
