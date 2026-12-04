@@ -23,7 +23,7 @@ module.exports = async function handler(req, res) {
     let match;
     while ((match = re.exec(html))) {
       const id = match[2], href = absolute(match[1]);
-      const block = match[0] + html.slice(re.lastIndex, re.lastIndex + 900);
+      const block = match[0];
       const imgTag = block.match(/<img\b[^>]*>/i)?.[0] || '';
       const attr = name => imgTag.match(new RegExp(name + '="([^"]+)"', 'i'))?.[1] || '';
       const image = absolute(attr('src') || attr('data-src') || attr('srcset').split(',')[0]?.trim().split(/\s+/)[0]);
@@ -72,18 +72,26 @@ module.exports = async function handler(req, res) {
 
     if (!cards.length) return res.status(200).json({ results: [], source: 'FCUTeam', game: 'FC 27', error: 'No matching FC 27 player cards were returned by FCUTeam search.' });
 
+    // Never mix cards belonging to other players from a detail page.
+    const playerName = cards[0]?.name || '';
+    const samePlayer = card => normalize(card.name) === normalize(playerName);
     if (cards.length) {
       const detailHtml = await fetchHtml(cards[0].url);
-      const versions = cardLinks(detailHtml);
-      const byId = new Map([...cards, ...versions].map(card => [card.id, card]));
+      const versions = cardLinks(detailHtml).filter(samePlayer);
+      const byId = new Map([...cards, ...versions].filter(samePlayer).map(card => [card.id, card]));
       cards = [...byId.values()];
-      const ogImage = detailHtml.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] || '';
+
+      // Prefer the card-specific social image from the selected card detail page.
+      // Keep portrait imagery separate; never label a portrait as card artwork.
+      const ogImageMatch = detailHtml.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
+      const detailCardImage = ogImageMatch ? absolute(ogImageMatch[1]) : '';
       for (const card of cards) {
-        if (!card.cardImage && ogImage) card.cardImage = absolute(ogImage);
-        if (!card.image && card.cardImage) card.image = card.cardImage;
+        if (card.id === cards[0]?.id && detailCardImage) card.cardImage = detailCardImage;
+        card.image = card.image || '';
+        card.cardImage = card.cardImage || '';
       }
     }
-    cards = cards.map(card => ({ ...card, cardImage: card.cardImage || card.image || '', image: card.image || card.cardImage || '' }));
+    cards = cards.map(card => ({ ...card, cardImage: card.cardImage || '', image: card.image || '' }));
     const allCards = String(req.query?.allCards || '') === '1';
     if (!allCards) cards = cards.filter(card => /^(rare|common|gold rare|gold common)$/i.test(String(card.rarity || '')));
     cards.sort((a, b) => Number(b.overall || 0) - Number(a.overall || 0));
