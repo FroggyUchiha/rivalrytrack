@@ -24,7 +24,7 @@ module.exports = async function handler(req, res) {
     const urls = [player.url, player.playerUrl, player.href, player.cardUrl, player.itemUrl]
       .filter(Boolean).map(value => String(value).toLowerCase());
     // FUT.GG card routes encode the game edition as /27-<card-id>/.
-    if (urls.some(value => /(?:^|\\/)27-\\d+(?:\\/|$|[?#])/.test(value))) return true;
+    if (urls.some(value => /(?:^|\/)27-\d+(?:\/|$|[?#])/.test(value))) return true;
 
     // Accept explicit edition metadata only when it unambiguously identifies FC 27.
     const editionValues = [
@@ -32,8 +32,8 @@ module.exports = async function handler(req, res) {
       player.futVersion, player.version, player.season
     ].filter(value => value !== undefined && value !== null).map(value => String(value).toLowerCase().trim());
     return editionValues.some(value =>
-      /^(?:ea sports fc\\s*)?27$/.test(value) ||
-      /^(?:fc|fut)[\\s_-]*27(?:[\\s_-]|$)/.test(value)
+      /^(?:ea sports fc\s*)?27$/.test(value) ||
+      /^(?:fc|fut)[\s_-]*27(?:[\s_-]|$)/.test(value)
     );
   };
 
