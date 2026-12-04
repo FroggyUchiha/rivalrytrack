@@ -883,7 +883,7 @@
         <span class="flex-1"><strong class="block text-sm text-white">Account</strong><small class="text-[10px] text-zinc-500">Name, username, profile picture and account settings</small></span><span class="text-zinc-500">›</span>
       </button>
       <button id="btn-profile-open-inventory" class="w-full flex items-center gap-3 p-4 mt-2 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
-        <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-xl">🪪</span>
+        <span class="w-11 h-11 rounded-xl bg-[#C4FF1D]/10 flex items-center justify-center text-[#C4FF1D]" aria-hidden="true"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="8.5" cy="11" r="2"></circle><path d="M6 16c.7-1.3 1.6-2 2.5-2s1.8.7 2.5 2M14 10h4M14 14h4"></path></svg></span>
         <span class="flex-1"><strong class="block text-sm text-white">Showcase</strong><small class="text-[10px] text-zinc-500">Customize badges, cosmetics, player and team details</small></span><span class="text-zinc-500">›</span>
       </button>
       <button id="btn-profile-open-shop" class="w-full flex items-center gap-3 p-4 mt-2 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
@@ -2435,7 +2435,13 @@
       try {
         const response=await fetch('/api/futgg-player-search?q='+encodeURIComponent(query.trim()),{headers:{'Accept':'application/json'}});
         const data=await response.json().catch(()=>({}));
-        if(!response.ok) throw new Error(data.error||'FUT.GG search unavailable');
+        if(!response.ok) {
+          const apiError = data?.error;
+          const errorText = typeof apiError === 'string' ? apiError :
+            (apiError?.message || apiError?.detail || apiError?.error ||
+              (apiError && typeof apiError === 'object' ? JSON.stringify(apiError) : 'FUT.GG search unavailable'));
+          throw new Error(errorText);
+        }
         const players=data.results||[];
         results.replaceChildren();
         if(!players.length){
@@ -2468,7 +2474,11 @@
         });
       } catch(error) {
         results.replaceChildren();
-        const failed=document.createElement('p'); failed.className='text-[10px] text-amber-400 p-3'; failed.textContent=error.message||'Could not search FUT.GG right now.';
+        const failed=document.createElement('p'); failed.className='text-[10px] text-amber-400 p-3';
+        const errorMessage = error?.message;
+        failed.textContent = typeof errorMessage === 'string' && errorMessage !== '[object Object]'
+          ? errorMessage
+          : 'Could not search FUT.GG right now. Please try again.';
         results.appendChild(failed);
       }
     }
