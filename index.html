@@ -1924,7 +1924,6 @@
           overall:player.equippedFavouritePlayerCard?.overall||player.favouritePlayerOverall||'',
           position:player.equippedFavouritePlayerCard?.position||player.favouritePlayerPosition||'',
           rarity:player.equippedFavouritePlayerCard?.rarity||player.favouritePlayerRarity||'',
-          stats:player.equippedFavouritePlayerCard?.stats||player.favouritePlayerStats||null,
           stats:player.equippedFavouritePlayerCard?.stats||player.favouritePlayerStats||null
         } : null
       );
@@ -2279,103 +2278,50 @@
         return;
       }
 
-      // Render a complete card composition. FCUTeam's listing/OG image is only
-      // the player cutout, so it belongs inside the card rather than replacing it.
-      const rarity=String(player.rarity||'').toLowerCase();
-      const palette=/icon|hero/.test(rarity)
-        ? ['#E8C76A','#6C3C18','#F8E7B0']
-        : /totw|team of the week/.test(rarity)
-          ? ['#9B9DA8','#20232D','#E6E8F0']
-          : /potm|player of the month/.test(rarity)
-            ? ['#E9B85C','#6C351A','#FFE4A8']
-            : /thunder|ultimate scream|flashback|future stars|showdown|wildcards|fantasy|promo|star performer/.test(rarity)
-              ? ['#B18BFA','#33205E','#E9D9FF']
-              : ['#D7DCE5','#303744','#FFFFFF'];
+      const row=document.createElement('div');
+      row.className='flex items-center gap-4 mt-2 w-full max-w-[420px]';
+      const artWrap=document.createElement('div');
+      artWrap.className='w-[104px] h-[142px] shrink-0 rounded-xl border border-white/10 bg-white/[0.03] flex items-center justify-center overflow-hidden';
+      if(player.cardImage){
+        const art=document.createElement('img');
+        art.src=player.cardImage;
+        art.alt=player.name+' full player card';
+        art.loading='lazy';
+        art.className='w-full h-full object-contain';
+        art.onerror=()=>{art.remove();const fallback=document.createElement('span');fallback.className='text-[9px] text-zinc-500 text-center px-2';fallback.textContent='Card image unavailable';artWrap.appendChild(fallback);};
+        artWrap.appendChild(art);
+      }else{
+        const fallback=document.createElement('span');
+        fallback.className='text-[9px] text-zinc-500 text-center px-2';
+        fallback.textContent='Card image unavailable';
+        artWrap.appendChild(fallback);
+      }
+      row.appendChild(artWrap);
 
-      const card=document.createElement('div');
-      card.className='relative isolate overflow-hidden rounded-[18px] border p-3 w-[190px] sm:w-[210px] shrink-0 shadow-2xl';
-      card.style.aspectRatio='0.70';
-      card.style.borderColor=palette[0]+'99';
-      card.style.background='radial-gradient(ellipse at 50% 28%, '+palette[0]+'55 0%, transparent 58%), linear-gradient(155deg, '+palette[0]+' 0%, '+palette[1]+' 42%, #10131B 100%)';
-      card.style.boxShadow='0 12px 28px rgba(0,0,0,.35), inset 0 0 0 1px '+palette[2]+'44';
-
-      const glow=document.createElement('div');
-      glow.className='absolute inset-[5px] rounded-[13px] pointer-events-none';
-      glow.style.border='1px solid '+palette[2]+'88';
-      glow.style.background='linear-gradient(145deg, rgba(255,255,255,.16), transparent 38%, rgba(0,0,0,.2))';
-      card.appendChild(glow);
-
-      const top=document.createElement('div');
-      top.className='relative z-10 flex items-start justify-between gap-2';
+      const details=document.createElement('div');
+      details.className='min-w-0 flex-1';
       const rating=document.createElement('div');
-      rating.className='font-display text-3xl leading-none font-bold';
-      rating.style.color=palette[2];
-      rating.textContent=player.overall||'—';
+      rating.className='font-display text-3xl font-black leading-none text-[#C4FF1D]';
+      rating.textContent=player.overall?String(player.overall)+' OVR':'— OVR';
+      details.appendChild(rating);
+      const name=document.createElement('div');
+      name.className='text-sm font-bold text-white mt-2 leading-tight';
+      name.textContent=player.name;
+      details.appendChild(name);
+      const team=document.createElement('div');
+      team.className='text-xs text-zinc-300 mt-2 truncate';
+      team.textContent=player.team||'Club unavailable';
+      details.appendChild(team);
+      const nation=document.createElement('div');
+      nation.className='text-xs text-zinc-500 mt-1 truncate';
+      nation.textContent=player.nation||'Nationality unavailable';
+      details.appendChild(nation);
       const position=document.createElement('div');
-      position.className='text-[11px] font-black tracking-wide mt-1';
-      position.style.color=palette[2];
-      position.textContent=player.position||'UT';
-      const ratingGroup=document.createElement('div');
-      ratingGroup.append(rating,position);
-      const rarityLabel=document.createElement('div');
-      rarityLabel.className='text-[8px] uppercase tracking-wider text-right font-bold max-w-[88px]';
-      rarityLabel.style.color=palette[2];
-      rarityLabel.textContent=player.rarity||'FC 27';
-      top.append(ratingGroup,rarityLabel);
-      card.appendChild(top);
-
-      const portraitWrap=document.createElement('div');
-      portraitWrap.className='absolute left-2 right-2 top-[22%] h-[48%] flex items-center justify-center overflow-hidden';
-      const portrait=player.image||'';
-      if(portrait){
-        const img=document.createElement('img');
-        img.src=portrait;
-        img.alt=player.name;
-        img.loading='lazy';
-        img.className='max-w-full max-h-full object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,.55)]';
-        img.onerror=()=>img.remove();
-        portraitWrap.appendChild(img);
-      }
-      card.appendChild(portraitWrap);
-
-      const footer=document.createElement('div');
-      footer.className='absolute z-10 bottom-2 left-3 right-3';
-      const playerName=document.createElement('div');
-      playerName.className='text-center text-[12px] sm:text-[13px] font-black uppercase tracking-wide truncate';
-      playerName.style.color=palette[2];
-      playerName.textContent=player.name;
-      footer.appendChild(playerName);
-
-      const club=document.createElement('div');
-      club.className='text-center text-[8px] mt-0.5 truncate';
-      club.style.color=palette[2]+'DD';
-      club.textContent=[player.team,player.nation].filter(Boolean).join(' · ');
-      footer.appendChild(club);
-
-      const stats=player.stats&&typeof player.stats==='object'?player.stats:{};
-      const statRows=[['PAC','pace'],['SHO','shooting'],['PAS','passing'],['DRI','dribbling'],['DEF','defending'],['PHY','physical']];
-      if(statRows.some(([,key])=>Number.isFinite(Number(stats[key])))){
-        const statsGrid=document.createElement('div');
-        statsGrid.className='grid grid-cols-3 gap-x-2 gap-y-1 mt-2 pt-2 border-t';
-        statsGrid.style.borderColor=palette[2]+'77';
-        statRows.forEach(([label,key])=>{
-          const item=document.createElement('div');
-          item.className='flex items-baseline justify-center gap-1';
-          const value=document.createElement('b');
-          value.className='text-[11px] leading-none';
-          value.style.color=palette[2];
-          value.textContent=Number.isFinite(Number(stats[key]))?String(stats[key]):'—';
-          const caption=document.createElement('span');
-          caption.className='text-[7px] font-bold';
-          caption.style.color=palette[2]+'CC';
-          caption.textContent=label;
-          item.append(value,caption);
-          statsGrid.appendChild(item);
-        });
-        footer.appendChild(statsGrid);
-      }
-      card.appendChild(footer);
-      container.appendChild(card);
+      position.className='text-[10px] text-zinc-500 mt-2';
+      position.textContent=[player.position,player.rarity].filter(Boolean).join(' · ');
+      details.appendChild(position);
+      row.appendChild(details);
+      container.appendChild(row);
     }
 
     let favouriteCardLookupKey = '';
@@ -2465,7 +2411,7 @@
       }
       const price=playerCardCoinPrice(card);
       if(Number(currentPlayer.coins||0)<price){alert('Not enough coins to buy this player card.');return;}
-      const ownedCard={id:String(card.id),name:card.name,overall:card.overall,position:card.position,rarity:card.rarity,team:card.team,nation:card.nation,image:card.image||'',cardImage:'',stats:card.stats||null,url:card.url||''};
+      const ownedCard={id:String(card.id),name:card.name,overall:card.overall,position:card.position,rarity:card.rarity,team:card.team,nation:card.nation,image:card.image||'',cardImage:card.cardImage||'',stats:card.stats||null,url:card.url||''};
       await persistProgression({
         coins:Number(currentPlayer.coins||0)-price,
         ownedFavouritePlayerCards:[...owned,ownedCard]
