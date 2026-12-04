@@ -980,7 +980,10 @@
           </div>
         </section>
       </div>
-      <button type="button" id="btn-save-showcase" class="w-full mt-4 py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full sticky bottom-0 shadow-lg">SAVE SHOWCASE</button>
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <button type="button" id="btn-preview-profile" class="py-3 rounded-full border border-white/15 bg-white/[0.04] text-white font-bold text-xs hover:bg-white/[0.08] transition">PREVIEW PROFILE</button>
+        <button type="button" id="btn-save-showcase" class="py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full shadow-lg">SAVE SHOWCASE</button>
+      </div>
     </div>
   </div>
 
@@ -1081,15 +1084,15 @@
   <div id="modal-view-player" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div id="view-player-card" class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 transition-all duration-300">
       <div class="flex items-center justify-between">
-        <h3 class="text-[11px] font-mono text-zinc-500 uppercase tracking-[0.16em]">PLAYER CARD</h3>
+        <h3 id="view-player-modal-title" class="text-[11px] font-mono text-zinc-500 uppercase tracking-[0.16em]">PLAYER CARD</h3>
         <button onclick="closeModal('modal-view-player')" class="text-zinc-500 hover:text-white p-1">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <div id="view-player-header" class="flex items-center gap-4 bg-[#090A0D] p-4 rounded-2xl border border-white/[0.06] transition-all duration-300">
-        <img id="view-player-avatar" src="" class="w-16 h-16 rounded-full object-cover bg-zinc-900 border-2 border-[#C4FF1D] transition-all duration-300">
-        <div class="min-w-0">
+      <div id="view-player-header" class="flex items-center gap-3 bg-[#090A0D] p-4 rounded-2xl border border-white/[0.06] transition-all duration-300">
+        <img id="view-player-avatar" src="" class="w-16 h-16 shrink-0 rounded-full object-cover bg-zinc-900 border-2 border-[#C4FF1D] transition-all duration-300">
+        <div class="min-w-0 flex-1 flex flex-col justify-center leading-tight">
           <p id="view-player-cosmetic-title" class="hidden text-[9px] font-mono font-bold tracking-[0.2em] text-[#C4FF1D] mb-0.5">ELITE</p>
           <div class="flex items-center gap-2 flex-wrap"><h3 id="view-player-name" class="text-lg font-bold text-white">Player</h3><span id="view-player-cosmetic-badge" class="hidden winner-aura-icon" title="Winner Aura" aria-label="Winner Aura"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg></span></div>
           <p id="view-player-handle" class="text-xs font-semibold text-[#C4FF1D]">@handle</p>
@@ -1677,8 +1680,17 @@
         : 'none';
     }
 
+    function renderCosmeticThumbnail(item, size = 44) {
+      const color = item.frameColor || item.badgeColor || item.titleColor || item.glowBorder || '#C4FF1D';
+      const glow = item.frameGlow || item.glowColor || 'rgba(196,255,29,.2)';
+      const frameArt = item.type === 'Frame'
+        ? '<span class="flex items-center justify-center rounded-full" style="width:30px;height:30px;border:3px solid ' + color + ';background:radial-gradient(circle at 35% 25%,#59616C,#171A20 72%);box-shadow:0 0 0 2px #090A0D,0 0 8px ' + glow + '"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#D7DCE4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.5-3.8 2.7-5.8 6.5-5.8s6 2 6.5 5.8"/></svg></span>'
+        : '<span class="text-xl leading-none">' + (item.icon || '✦') + '</span>';
+      return '<div class="shrink-0 rounded-xl border border-white/10 bg-[#111317] flex items-center justify-center" style="width:' + size + 'px;height:' + size + 'px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(9,10,13,.9));border-color:color-mix(in srgb,' + color + ' 38%,transparent)">' + frameArt + '</div>';
+    }
+
     function achievementBadgeImage(id, size = 42) {
-      return '<svg class="shrink-0" width="' + size + '" height="' + size + '" viewBox="0 0 96 96" role="img" aria-label="Achievement badge"><use href="/assets/achievement-badges.svg#badge_' + id + '"></use></svg>';
+      return '<svg class="shrink-0" width="' + size + '" height="' + size + '" viewBox="0 0 96 96" role="img" aria-label="Achievement badge" focusable="false"><use href="/assets/achievement-badges.svg#badge_' + id + '"></use></svg>';
     }
 
     function renderProfileBadgeChoices() {
@@ -1692,7 +1704,7 @@
       const purchasedBadges = progressionShopItems.filter(item => item.type === 'Badge' && item.id !== 'badge_winner' && owned.includes(item.id)).map(item => ({...item, displayName:item.name}));
       const available = [...earnedBadges, ...purchasedBadges];
       container.innerHTML = available.map(item =>
-        '<label class="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#111317] p-2 text-[10px] cursor-pointer"><input type="checkbox" class="stay-checkbox public-badge-choice" value="' + item.id + '"' + (visible.includes(item.id) ? ' checked' : '') + '>' + (lifetimeAchievements.some(a=>a.id===item.id)?achievementBadgeImage(item.id,38):'<span class="text-xl">'+item.icon+'</span>') + '<span>' + item.displayName + '</span></label>'
+        '<label class="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#111317] p-2 text-[10px] cursor-pointer"><input type="checkbox" class="stay-checkbox public-badge-choice" value="' + item.id + '"' + (visible.includes(item.id) ? ' checked' : '') + '>' + (lifetimeAchievements.some(a=>a.id===item.id)?achievementBadgeImage(item.id,38):'<span class="w-[38px] h-[38px] shrink-0 rounded-xl bg-[#090A0D] border border-white/10 flex items-center justify-center text-xl">'+(item.icon||'🏅')+'</span>') + '<span class="min-w-0 leading-tight">' + item.displayName + '</span></label>'
       ).join('');
       const count = document.getElementById('profile-public-badges-count');
       if (count) count.textContent = visible.length + ' / 6 selected';
@@ -2243,9 +2255,7 @@
       const shopAccent='#C4FF1D';
       const renderCosmeticCard=(item, inInventory, extraClass='')=>{
         const has=owned.includes(item.id);
-        const preview=item.type==='Frame'
-          ? '<div class="flex justify-center py-2"><div class="w-16 h-16 rounded-full flex items-center justify-center" style="padding:5px;background:linear-gradient(145deg,'+(item.id==='frame_silver'?'#59616C, #171B22, #424A55':(item.frameColor||'#343A43')+', #111317, '+(item.frameColor||'#343A43'))+');box-shadow:0 0 0 2px #090A0D,0 0 0 4px '+(item.frameColor||'#343A43')+',0 0 12px '+(item.frameGlow||'rgba(196,255,29,.18)')+'"><div class="w-full h-full rounded-full flex items-center justify-center border border-white/20" style="background:radial-gradient(circle at 35% 25%,#59616C,#171A20 72%)"><span class="text-2xl opacity-90">👤</span></div></div></div>'
-          : '<div class="text-xl py-2">'+item.icon+'</div>';
+        const preview='<div class="flex justify-center py-2">'+renderCosmeticThumbnail(item,48)+'</div>';
         return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3 '+extraClass+'" style="border-color:color-mix(in srgb,'+shopAccent+' 22%,transparent)">'+preview+'<p class="text-xs font-bold mt-1">'+item.name+'</p><p class="text-[9px] uppercase tracking-wider" style="color:'+shopAccent+'">'+item.type+'</p><p class="text-[9px] leading-4 text-zinc-500 mt-1 min-h-8">'+item.effect+'</p><div class="grid grid-cols-2 gap-1.5 mt-2"><button type="button" data-preview-cosmetic="'+item.id+'" class="rounded-full py-1.5 text-[9px] font-bold border border-white/15 text-zinc-300">PREVIEW</button><button type="button" '+(inInventory?'data-inventory-item':'data-shop-item')+'="'+item.id+'" '+(has&&!inInventory?'disabled':'')+' class="rounded-full py-1.5 text-[9px] font-bold disabled:bg-white/10 disabled:text-zinc-500" style="'+(has&&!inInventory?'':'background:'+shopAccent+';color:#090A0D;')+'">'+(inInventory?'EQUIP':has?'OWNED':item.price+' COINS')+'</button></div></div>';
       };
       const frameUpgradeShopHtml=nextFrameUpgrade
@@ -2644,7 +2654,7 @@
       container.innerHTML=renderCosmeticCollection(items,groupMode,'default',item=>{
         const active=equipped[item.type]===item.id;
         const itemAccent=item.frameColor||item.themeBorder||item.cardBorder||item.glowBorder||accent;
-        return '<div class="flex items-center gap-3 py-3 border-b border-white/[0.07] last:border-b-0"><div class="w-9 h-9 rounded-lg flex items-center justify-center text-xl" style="background:color-mix(in srgb,'+itemAccent+' 14%,transparent);border:1px solid color-mix(in srgb,'+itemAccent+' 48%,transparent)">'+(item.icon||'✦')+'</div><div class="min-w-0 flex-1"><p class="text-[11px] font-bold text-white">'+item.name+'</p><p class="text-[9px] uppercase tracking-wider" style="color:'+itemAccent+'">'+item.type+'</p></div><button type="button" data-showcase-equip-cosmetic="'+item.id+'" class="rounded-full px-3 py-2 text-[9px] font-bold border" style="'+(active?'background:color-mix(in srgb,'+accent+' 16%,transparent);color:'+accent+';border-color:'+accent+';':'background:'+accent+';color:#090A0D;border-color:'+accent+';')+'">'+(active?'EQUIPPED':'EQUIP')+'</button></div>';
+        return '<div class="flex items-center gap-3 py-3 border-b border-white/[0.07] last:border-b-0">'+renderCosmeticThumbnail(item,44)+'<div class="min-w-0 flex-1"><p class="text-[11px] font-bold text-white">'+item.name+'</p><p class="text-[9px] uppercase tracking-wider" style="color:'+itemAccent+'">'+item.type+'</p></div><button type="button" data-showcase-equip-cosmetic="'+item.id+'" class="rounded-full px-3 py-2 text-[9px] font-bold border" style="'+(active?'background:color-mix(in srgb,'+accent+' 16%,transparent);color:'+accent+';border-color:'+accent+';':'background:'+accent+';color:#090A0D;border-color:'+accent+';')+'">'+(active?'EQUIPPED':'EQUIP')+'</button></div>';
       },'space-y-2')+'<p class="text-[9px] text-zinc-600 text-center pt-2">Choose one item per cosmetic category. Shop purchases never equip automatically.</p>';
     }
     document.addEventListener('click',event=>{
@@ -3242,6 +3252,10 @@
           rivalries: profileRivalries
         };
 
+        const profileModal = document.getElementById('modal-view-player');
+        if (profileModal) profileModal.style.zIndex = '';
+        const profileModalTitle = document.getElementById('view-player-modal-title');
+        if (profileModalTitle) profileModalTitle.textContent = 'PLAYER CARD';
         document.getElementById('view-player-avatar').src = p.avatarDataUrl || opp.avatar;
         document.getElementById('view-player-name').textContent = p.displayName || p.username;
         document.getElementById('view-player-handle').textContent = '@' + p.username;
@@ -3853,6 +3867,40 @@
       try{await persistProgression({favoriteTeam,favoriteTeamLogo});updateProfileUI();button.textContent='SAVED ✓';setTimeout(()=>{button.disabled=false;button.textContent='SAVE CLUB';},1400);}
       catch(error){button.disabled=false;button.textContent='SAVE CLUB';alert('Could not save club details. Please try again.');}
     });
+    function previewOwnProfile() {
+      if (!currentPlayer) return;
+      const draftPlayer = {
+        ...currentPlayer,
+        publicBadgeIds: Array.from(document.querySelectorAll('.public-badge-choice:checked')).map(input => input.value),
+        favoriteTeam: document.getElementById('showcase-favorite-team')?.value.trim() || currentPlayer.favoriteTeam || 'FC 27',
+        favoriteTeamLogo: document.getElementById('showcase-team-logo')?.dataset.selectedLogo || currentPlayer.favoriteTeamLogo || ''
+      };
+      const avatar = document.getElementById('view-player-avatar');
+      const title = document.getElementById('view-player-modal-title');
+      if (avatar) avatar.src = draftPlayer.avatarDataUrl || `https://placehold.co/200x200/181A20/C4FF1D?text=${encodeURIComponent((draftPlayer.username || 'P')[0].toUpperCase())}`;
+      document.getElementById('view-player-name').textContent = draftPlayer.displayName || draftPlayer.username || 'Player';
+      document.getElementById('view-player-handle').textContent = '@' + (draftPlayer.username || '');
+      document.getElementById('view-player-team').textContent = draftPlayer.favoriteTeam;
+      const teamLogo = document.getElementById('view-player-team-logo');
+      if (teamLogo) {
+        teamLogo.src = draftPlayer.favoriteTeamLogo;
+        teamLogo.classList.toggle('hidden', !draftPlayer.favoriteTeamLogo);
+      }
+      if (title) title.textContent = 'PROFILE PREVIEW';
+      renderPublicPlayerProgression(draftPlayer);
+      document.getElementById('view-player-wins').textContent = Number(draftPlayer.wins || 0);
+      document.getElementById('view-player-draws').textContent = Number(draftPlayer.draws || 0);
+      document.getElementById('view-player-losses').textContent = Number(draftPlayer.losses || 0);
+      document.getElementById('view-player-bestrival').textContent = draftPlayer.bestRival || 'None';
+      document.getElementById('view-player-rivalries-count').textContent = Array.isArray(draftPlayer.rivalries) ? draftPlayer.rivalries.length : 0;
+      const rivalries = document.getElementById('view-player-rivalries-list');
+      if (rivalries) rivalries.innerHTML = '<p class="text-[11px] text-zinc-500 italic">Profile preview</p>';
+      const modal = document.getElementById('modal-view-player');
+      if (modal) modal.style.zIndex = '70';
+      openModal('modal-view-player');
+    }
+    document.getElementById('btn-preview-profile')?.addEventListener('click', previewOwnProfile);
+
     let showcaseSavedTimer = null;
     let showcaseSavePending = false;
     document.getElementById('btn-save-showcase')?.addEventListener('click', async () => {
