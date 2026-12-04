@@ -1918,12 +1918,12 @@
         player.favouritePlayer ? {
           name:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.playerName:'')||player.favouritePlayer,
           image:player.favouritePlayerImage||'',
-          cardImage:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.cardImage:'')||player.equippedFavouritePlayerCard?.cardImage||player.favouritePlayerCardImage||'',
-          team:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.team:'')||player.equippedFavouritePlayerCard?.team||player.favouritePlayerTeam||'',
-          nation:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.nation:'')||player.equippedFavouritePlayerCard?.nation||player.favouritePlayerNation||'',
-          overall:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.overall:'')||player.equippedFavouritePlayerCard?.overall||player.favouritePlayerOverall||'',
-          position:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.position:'')||player.equippedFavouritePlayerCard?.position||player.favouritePlayerPosition||'',
-          rarity:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.rarity:'')||player.equippedFavouritePlayerCard?.rarity||player.favouritePlayerRarity||''
+          cardImage:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.cardImage:'')||player.favouritePlayerCardImage||'',
+          team:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.team:'')||player.favouritePlayerTeam||'',
+          nation:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.nation:'')||player.favouritePlayerNation||'',
+          overall:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.overall:'')||player.favouritePlayerOverall||'',
+          position:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.position:'')||player.favouritePlayerPosition||'',
+          rarity:(Array.isArray(player.ownedFavouritePlayerCards)?player.ownedFavouritePlayerCards.find(card=>String(card.id)===String(player.showcaseFavouritePlayerCardId||''))?.rarity:'')||player.favouritePlayerRarity||''
         } : null
       );
       document.getElementById('view-player-achievements').innerHTML=visibleBadges.length
@@ -2178,7 +2178,7 @@
       const ownedPlayerCards=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
       const playerKey=String(savedFavourite).trim().toLowerCase();
       const equippedMap=currentPlayer.equippedFavouritePlayerCards||{};
-      const upgradedFavouriteCard=ownedPlayerCards.find(card=>String(card.id)===String(currentPlayer.showcaseFavouritePlayerCardId||'')) || equippedMap[playerKey] || (currentPlayer.equippedFavouritePlayerCard && String(currentPlayer.equippedFavouritePlayerCard.playerName||currentPlayer.equippedFavouritePlayerCard.name||'').toLowerCase()===playerKey ? currentPlayer.equippedFavouritePlayerCard : null);
+      const upgradedFavouriteCard=ownedPlayerCards.find(card=>String(card.id)===String(currentPlayer.showcaseFavouritePlayerCardId||'')) || null;
       const savedFavouriteCard={
         name:upgradedFavouriteCard?.playerName||upgradedFavouriteCard?.name||savedFavourite,
         image:upgradedFavouriteCard?.image||currentPlayer.favouritePlayerImage||'',
@@ -2333,6 +2333,7 @@
     let favouriteCardLookupKey = '';
     let favouriteCardLookupResults = [];
     let favouriteCardLookupLoading = false;
+    let favouriteCardPreviewId = '';
     function playerCardCoinPrice(card) {
       // One transparent, predictable price for every player upgrade.
       return 2500;
@@ -2378,6 +2379,7 @@
         .filter(card=>!ownedIds.has(String(card.id)) && isSpecialFavouriteUpgrade(card))
         .sort((a,b)=>Number(a.overall||0)-Number(b.overall||0) || String(a.rarity||'').localeCompare(String(b.rarity||'')));
       const next=available[0];
+      if(favouriteCardPreviewId && !available.some(card=>String(card.id)===String(favouriteCardPreviewId))) favouriteCardPreviewId='';
       if(!next){
         container.innerHTML=panelStart+currentHtml+'<div class="rounded-lg border border-white/[0.07] p-3"><p class="text-[10px] font-bold text-white">ALL AVAILABLE UPGRADES UNLOCKED</p><p class="text-[9px] text-zinc-500 mt-1">Buy the next upgrade after a new higher-rated card is released.</p><button type="button" data-refresh-player-cards class="mt-3 w-full rounded-full border border-white/10 py-2 text-[10px] font-bold text-zinc-300">RELOAD AVAILABLE UPGRADES</button></div></div>';
         return;
@@ -2386,10 +2388,14 @@
       const totalUpgrades=owned.length+available.length;
       const upgradeNumber=owned.length+1;
       const img=next.cardImage||next.image||'';
+      const preview=available.find(card=>String(card.id)===String(favouriteCardPreviewId));
+      const previewHtml=preview
+        ? '<div class="rounded-xl border border-[#C4FF1D]/30 bg-[#111317] p-3"><div class="flex items-center justify-between mb-2"><p class="text-[9px] font-mono tracking-widest text-[#C4FF1D]">CARD PREVIEW</p><button type="button" data-close-player-preview class="text-[9px] text-zinc-400">CLOSE</button></div><div class="flex items-center gap-3">'+(preview.cardImage||preview.image?'<img src="'+(preview.cardImage||preview.image)+'" alt="'+playerName+' card preview" class="w-32 h-44 object-contain shrink-0">':'<div class="w-32 h-44 flex items-center justify-center text-4xl shrink-0">⚽</div>')+'<div class="min-w-0"><p class="text-sm font-bold text-white">'+playerName+'</p><p class="text-[10px] text-zinc-300 mt-1">'+(preview.rarity||'Special Card')+'</p><p class="text-xs text-zinc-300 mt-1">'+(preview.overall||'—')+' OVR · '+(preview.position||'')+'</p><p class="text-[9px] text-zinc-500 mt-1">'+(preview.team||'')+'</p><p class="text-[10px] text-[#C4FF1D] font-mono mt-3">'+playerCardCoinPrice(preview).toLocaleString()+' COINS</p><button type="button" data-player-card-id="'+String(preview.id)+'" class="mt-3 block w-full rounded-full py-2 text-[9px] font-bold bg-[#C4FF1D] text-black">BUY UPGRADE</button></div></div></div>'
+        : '';
       const nextHtml='<div class="rounded-lg border border-[#C4FF1D]/20 bg-[#111317] p-3 flex items-center gap-3">'+
         (img?'<img src="'+img+'" alt="'+playerName+' '+next.rarity+' card" loading="lazy" class="w-24 h-32 object-contain shrink-0">':'<div class="w-24 h-32 flex items-center justify-center text-3xl shrink-0">⚽</div>')+
-        '<div class="min-w-0 flex-1"><p class="text-[9px] text-zinc-500 font-mono mb-1">UPGRADE '+upgradeNumber+' / '+totalUpgrades+'</p><p class="text-[10px] font-bold text-white">'+(next.rarity||'Special Card')+'</p><p class="text-xs text-zinc-300 mt-1">'+(next.overall||'—')+' OVR · '+(next.position||'')+'</p><p class="text-[10px] text-[#C4FF1D] font-mono mt-2">'+price.toLocaleString()+' COINS</p><button type="button" data-player-card-id="'+String(next.id)+'" class="mt-2 block w-full rounded-full py-2 text-[9px] font-bold bg-[#C4FF1D] text-black">BUY UPGRADE</button></div></div>';
-      container.innerHTML=panelStart+currentHtml+nextHtml+'<p class="text-[9px] text-zinc-500 text-center">One upgrade at a time · every upgrade costs 2,500 coins</p></div>';
+        '<div class="min-w-0 flex-1"><p class="text-[9px] text-zinc-500 font-mono mb-1">UPGRADE '+upgradeNumber+' / '+totalUpgrades+'</p><p class="text-[10px] font-bold text-white">'+(next.rarity||'Special Card')+'</p><p class="text-xs text-zinc-300 mt-1">'+(next.overall||'—')+' OVR · '+(next.position||'')+'</p><p class="text-[10px] text-[#C4FF1D] font-mono mt-2">'+price.toLocaleString()+' COINS</p><button type="button" data-preview-player-card="'+String(next.id)+'" class="mt-2 block w-full rounded-full py-2 text-[9px] font-bold border border-[#C4FF1D]/50 text-[#C4FF1D]">PREVIEW CARD</button></div></div>';
+      container.innerHTML=panelStart+currentHtml+nextHtml+previewHtml+'<p class="text-[9px] text-zinc-500 text-center">One upgrade at a time · every upgrade costs 2,500 coins</p></div>';
     }
     async function loadFavouritePlayerCards(force=false) {
       const name=currentPlayer?.favouritePlayer||'';
@@ -2424,16 +2430,12 @@
       const price=playerCardCoinPrice(card);
       if(Number(currentPlayer.coins||0)<price)throw new Error('Not enough coins to buy this upgrade.');
       const ownedCard={id:String(card.id),name:card.name||playerName,playerName,overall:card.overall,position:card.position,rarity:card.rarity,team:card.team,nation:card.nation,image:card.image||'',cardImage:card.cardImage||'',url:card.url||'',purchasePrice:price,purchasedAt:Date.now()};
-      const playerKey=playerName.toLowerCase();
-      const equippedMap={...(currentPlayer.equippedFavouritePlayerCards||{}),[playerKey]:ownedCard};
       const previousPlayer={...currentPlayer};
       try {
+        // Purchase adds the card to the collection only; display is selected in Showcase.
         await persistProgression({
           coins:Number(currentPlayer.coins||0)-price,
-          ownedFavouritePlayerCards:[...owned,ownedCard],
-          equippedFavouritePlayerCards:equippedMap,
-          equippedFavouritePlayerCard:ownedCard,
-          showcaseFavouritePlayerCardId:ownedCard.id
+          ownedFavouritePlayerCards:[...owned,ownedCard]
         },{throwOnError:true});
       } catch(error) {
         currentPlayer=previousPlayer;
@@ -2470,21 +2472,26 @@
       if(!container||!currentPlayer)return;
       const owned=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
       if(!owned.length){container.innerHTML='<p class="text-[10px] text-zinc-500">No purchased upgrades yet. Upgrades stay here even when you change your favourite player.</p>';return;}
-      container.innerHTML='<div class="flex items-center justify-between"><p class="text-[10px] font-mono uppercase tracking-widest text-zinc-300">OWNED PLAYER UPGRADES</p><span class="text-[9px] text-zinc-500">'+owned.length+' CARDS</span></div>'+owned.map(card=>{
-        const selected=String(currentPlayer.showcaseFavouritePlayerCardId||'')===String(card.id);
+      const selectedId=String(currentPlayer.showcaseFavouritePlayerCardId||'');
+      container.innerHTML='<div class="flex items-center justify-between"><p class="text-[10px] font-mono uppercase tracking-widest text-zinc-300">OWNED PLAYER UPGRADES</p><span class="text-[9px] text-zinc-500">'+owned.length+' CARDS</span></div><p class="text-[9px] text-zinc-500">Choose which card appears on your public profile. Buying a card does not display it automatically.</p>'+owned.map(card=>{
+        const selected=selectedId===String(card.id);
         const playerName=card.playerName||card.name||'Player';
         const paid=Number(card.purchasePrice)||playerCardCoinPrice(card);
-        return '<div class="flex items-center gap-2 rounded-xl border '+(selected?'border-[#C4FF1D]/40 bg-[#C4FF1D]/[0.05]':'border-white/[0.07] bg-[#111317]')+' p-2"><img src="'+(card.cardImage||card.image||'')+'" class="w-12 h-16 object-contain" alt=""><div class="min-w-0 flex-1"><p class="text-[10px] font-bold text-white">'+playerName+'</p><p class="text-[9px] text-zinc-400">'+(card.rarity||'Upgrade')+' · '+(card.overall||'—')+' OVR</p><p class="text-[9px] text-zinc-500">Paid '+paid.toLocaleString()+' coins</p></div><div class="flex flex-col gap-1"><button type="button" data-showcase-player-card="'+String(card.id)+'" class="rounded-full px-2.5 py-1.5 text-[8px] font-bold '+(selected?'bg-white/10 text-zinc-300':'bg-[#C4FF1D] text-black')+'">'+(selected?'DISPLAYED':'SHOW')+'</button><button type="button" data-sell-owned-player-card="'+String(card.id)+'" class="rounded-full border border-rose-400/30 bg-rose-400/10 px-2.5 py-1.5 text-[8px] font-bold text-rose-300">SELL</button></div></div>';
-      }).join('');
+        return '<div class="flex items-center gap-2 rounded-xl border '+(selected?'border-[#C4FF1D]/40 bg-[#C4FF1D]/[0.05]':'border-white/[0.07] bg-[#111317]')+' p-2"><img src="'+(card.cardImage||card.image||'')+'" class="w-12 h-16 object-contain" alt=""><div class="min-w-0 flex-1"><p class="text-[10px] font-bold text-white">'+playerName+'</p><p class="text-[9px] text-zinc-400">'+(card.rarity||'Upgrade')+' · '+(card.overall||'—')+' OVR</p><p class="text-[9px] text-zinc-500">Paid '+paid.toLocaleString()+' coins</p></div><div class="flex flex-col gap-1"><button type="button" data-showcase-player-card="'+String(card.id)+'" class="rounded-full px-2.5 py-1.5 text-[8px] font-bold '+(selected?'bg-white/10 text-zinc-300':'bg-[#C4FF1D] text-black')+'">'+(selected?'DISPLAYED':'DISPLAY')+'</button><button type="button" data-sell-owned-player-card="'+String(card.id)+'" class="rounded-full border border-rose-400/30 bg-rose-400/10 px-2.5 py-1.5 text-[8px] font-bold text-rose-300">SELL</button></div></div>';
+      }).join('')+(selectedId?'<button type="button" data-clear-showcase-player-card class="w-full rounded-full border border-white/10 py-2 text-[9px] font-bold text-zinc-300">CLEAR DISPLAYED CARD</button>':'');
     }
     document.getElementById('player-upgrade-shop')?.addEventListener('click',async event=>{
       if(event.target.closest('[data-refresh-player-cards]')){loadFavouritePlayerCards(true);return;}
+      if(event.target.closest('[data-close-player-preview]')){favouriteCardPreviewId='';renderFavouritePlayerUpgradeShop();return;}
+      const previewButton=event.target.closest('[data-preview-player-card]');
+      if(previewButton){favouriteCardPreviewId=previewButton.dataset.previewPlayerCard;renderFavouritePlayerUpgradeShop();return;}
       const button=event.target.closest('[data-player-card-id]');
       if(!button||button.disabled)return;
       button.disabled=true;
       button.textContent='BUYING...';
       try {
         await handleFavouritePlayerCardAction(button.dataset.playerCardId);
+        favouriteCardPreviewId='';
       } catch(error) {
         button.disabled=false;
         button.textContent='BUY UPGRADE';
@@ -2494,8 +2501,9 @@
     document.getElementById('showcase-player-upgrades')?.addEventListener('click',async event=>{
       const sellButton=event.target.closest('[data-sell-owned-player-card]');
       if(sellButton){sellButton.disabled=true;sellButton.textContent='SELLING...';try{await sellFavouritePlayerCard(sellButton.dataset.sellOwnedPlayerCard);}catch(error){sellButton.disabled=false;sellButton.textContent='SELL';alert(error?.message||'Could not sell this card. Please try again.');}return;}
+      if(event.target.closest('[data-clear-showcase-player-card]')){await persistProgression({showcaseFavouritePlayerCardId:''});renderShowcaseOwnedPlayerCards();return;}
       const showButton=event.target.closest('[data-showcase-player-card]');
-      if(showButton){const cardId=showButton.dataset.showcasePlayerCard;const card=(currentPlayer.ownedFavouritePlayerCards||[]).find(item=>String(item.id)===String(cardId));if(card){const playerKey=String(card.playerName||card.name||'').trim().toLowerCase();const equippedMap={...(currentPlayer.equippedFavouritePlayerCards||{}),[playerKey]:card};await persistProgression({showcaseFavouritePlayerCardId:cardId,equippedFavouritePlayerCards:equippedMap,equippedFavouritePlayerCard:card});renderShowcaseOwnedPlayerCards();}return;}
+      if(showButton){const cardId=showButton.dataset.showcasePlayerCard;const card=(currentPlayer.ownedFavouritePlayerCards||[]).find(item=>String(item.id)===String(cardId));if(card){await persistProgression({showcaseFavouritePlayerCardId:cardId});renderShowcaseOwnedPlayerCards();}return;}
     });
 
     async function searchFavouritePlayers(query) {
