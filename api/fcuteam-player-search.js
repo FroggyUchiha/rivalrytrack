@@ -25,7 +25,7 @@ module.exports = async function handler(req, res) {
       const id = match[2], href = absolute(match[1]);
       const block = match[0] + html.slice(re.lastIndex, re.lastIndex + 900);
       const imgTag = block.match(/<img\b[^>]*>/i)?.[0] || '';
-      const attr = name => imgTag.match(new RegExp(name + '=["\\']([^"\\']+)["\\']', 'i'))?.[1] || '';
+      const attr = name => imgTag.match(new RegExp(name + '="([^"]+)"', 'i'))?.[1] || '';
       const image = absolute(attr('src') || attr('data-src') || attr('srcset').split(',')[0]?.trim().split(/\s+/)[0]);
       const text = strip(match[4] + ' ' + block.slice(0, 650));
       const rating = Number((text.match(/\b(4[0-9]|[5-9][0-9])\b/) || [])[1] || 0);
