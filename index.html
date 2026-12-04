@@ -2420,13 +2420,7 @@
       if(!card)throw new Error('This upgrade is no longer available. Reload the upgrades and try again.');
       const owned=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
       const existing=owned.find(item=>String(item.id)===String(card.id));
-      if(existing){
-        const playerKey=String(existing.playerName||existing.name||playerName).trim().toLowerCase();
-        const equippedMap={...(currentPlayer.equippedFavouritePlayerCards||{}),[playerKey]:existing};
-        await persistProgression({equippedFavouritePlayerCards:equippedMap,equippedFavouritePlayerCard:existing,showcaseFavouritePlayerCardId:existing.id});
-        renderShowcaseOwnedPlayerCards();
-        return;
-      }
+      if(existing)throw new Error('You already own this upgrade. Choose it from Showcase if you want to display it.');
       const price=playerCardCoinPrice(card);
       if(Number(currentPlayer.coins||0)<price)throw new Error('Not enough coins to buy this upgrade.');
       const ownedCard={id:String(card.id),name:card.name||playerName,playerName,overall:card.overall,position:card.position,rarity:card.rarity,team:card.team,nation:card.nation,image:card.image||'',cardImage:card.cardImage||'',url:card.url||'',purchasePrice:price,purchasedAt:Date.now()};
@@ -2462,7 +2456,7 @@
       if(wasEquipped){if(previous)equippedMap[playerKey]=previous;else delete equippedMap[playerKey];}
       const fields={coins:Number(currentPlayer.coins||0)+refund,ownedFavouritePlayerCards:remaining,equippedFavouritePlayerCards:equippedMap};
       if(wasEquipped && String(currentPlayer.favouritePlayer||'').trim().toLowerCase()===playerKey) fields.equippedFavouritePlayerCard=previous;
-      if(String(currentPlayer.showcaseFavouritePlayerCardId||'')===String(cardId)) fields.showcaseFavouritePlayerCardId=previous?.id||'';
+      if(String(currentPlayer.showcaseFavouritePlayerCardId||'')===String(cardId)) fields.showcaseFavouritePlayerCardId='';
       await persistProgression(fields);
       renderShowcaseOwnedPlayerCards();
       renderFavouritePlayerUpgradeShop();
