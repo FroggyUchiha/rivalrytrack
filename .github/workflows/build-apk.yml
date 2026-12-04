@@ -2,7 +2,7 @@ name: Build Rivalry Tracker APK (Debug)
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/profile-showcase-assets-preview]
   workflow_dispatch:
 
 permissions:
