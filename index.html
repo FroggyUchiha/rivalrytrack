@@ -2297,26 +2297,32 @@
       details.append(name,club,overall);
       const cardWrap=document.createElement('div');
       cardWrap.className='w-[132px] sm:w-[148px] shrink-0 flex items-center justify-center';
-      if(player.cardImage){
+      const artwork=player.cardImage||player.image||'';
+      if(artwork){
         const cardImage=document.createElement('img');
-        cardImage.src=player.cardImage;
-        cardImage.alt=player.name+' Gold FUT.GG player card';
+        cardImage.src=artwork;
+        cardImage.alt=player.name+' player card';
         cardImage.loading='lazy';
         cardImage.decoding='async';
         cardImage.referrerPolicy='no-referrer';
         cardImage.className='block w-full h-auto max-h-[214px] object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,.4)]';
         cardImage.onerror=()=>{
+          if(player.image && cardImage.src!==player.image){
+            cardImage.src=player.image;
+            cardImage.className='block w-full h-auto max-h-[214px] object-contain rounded-xl drop-shadow-[0_8px_16px_rgba(0,0,0,.4)]';
+            return;
+          }
           cardImage.remove();
           const unavailable=document.createElement('div');
           unavailable.className='w-full aspect-[3/4] rounded-xl border border-white/10 bg-white/[0.03] flex items-center justify-center text-center p-2 text-[9px] font-mono text-zinc-500';
-          unavailable.textContent='GOLD CARD IMAGE UNAVAILABLE';
+          unavailable.textContent='PLAYER IMAGE UNAVAILABLE';
           cardWrap.appendChild(unavailable);
         };
         cardWrap.appendChild(cardImage);
       } else {
         const unavailable=document.createElement('div');
         unavailable.className='w-full aspect-[3/4] rounded-xl border border-white/10 bg-white/[0.03] flex items-center justify-center text-center p-2 text-[9px] font-mono text-zinc-500';
-        unavailable.textContent='GOLD CARD IMAGE UNAVAILABLE';
+        unavailable.textContent='PLAYER IMAGE UNAVAILABLE';
         cardWrap.appendChild(unavailable);
       }
       layout.append(details,cardWrap);
@@ -2336,8 +2342,10 @@
       const rarity=String(card.rarity||'').trim().toLowerCase();
       const quality=String(card.quality||'').trim().toLowerCase();
       const base=/^(gold|rare|common|gold rare|gold common)$/i.test(rarity) ||
-        (/^(gold|rare|common)$/i.test(quality) && !/inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback|ultimate scream|winter wildcard|future stars|fantasy|centurions|thunderstruck|trophy titans|evolution/i.test(rarity));
-      return !base && /inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback|ultimate scream|winter wildcard|future stars|fantasy|centurions|thunderstruck|trophy titans|evolution|birthday|record breaker|rulebreakers|showdown|path to glory|road to the final|team of the season|tots|player of the month|potm|end of an era|shapeshifters|captains|out of position|ones to watch|otw|ultimate|future stars|fantasy fc|winter champions/i.test(rarity);
+        (/^(gold|rare|common)$/i.test(quality) && !rarity);
+      // FUT.GG has changed promo naming several times; treat every clearly non-base
+      // card version as special instead of relying on a brittle list of promo names.
+      return !!rarity && !base;
     }
     function renderFavouritePlayerUpgradeShop() {
       const container=document.getElementById('player-upgrade-shop');
@@ -2366,7 +2374,8 @@
       const ownedIds=new Set(owned.map(item=>String(item.id)));
       const available=favouriteCardLookupResults
         .filter(card=>Number(card.overall||0)>afterOverall && !ownedIds.has(String(card.id)) && isSpecialFavouriteUpgrade(card))
-        .sort((a,b)=>Number(a.overall||0)-Number(b.overall||0) || String(a.rarity||'').localeCompare(String(b.rarity||'')));
+        .sort((a,b)=>Number(a.overall||0)-Number(b.overall||0) || String(a.rarity||'').localeCompare(String(b.rarity||'')))
+        .slice(0,1);
       if(!available.length){
         container.innerHTML=currentHtml+'<p class="col-span-2 text-[10px] text-zinc-500 text-center py-3">No higher-rated special upgrade found for this player right now.</p><button type="button" data-refresh-player-cards class="col-span-2 rounded-full border border-white/10 py-2 text-[10px] font-bold text-zinc-300">RELOAD AVAILABLE CARDS</button>';
         return;
