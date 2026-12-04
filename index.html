@@ -2623,8 +2623,8 @@
       if(!container||!currentPlayer)return;
       const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
       const equipped={...(currentPlayer.equippedCosmetics||{})};
-      const activeTheme=progressionShopItems.find(item=>item.type==='Theme'&&equipped.Theme===item.id);
-      const accent=activeTheme?.themeBorder||'#C4FF1D';
+      // Showcase keeps its own fixed UI accent. Equipped themes affect public profile only.
+      const accent='#C4FF1D';
       const items=progressionShopItems.filter(item=>owned.includes(item.id)&&!['Title','Badge'].includes(item.type));
       if(!items.length){container.innerHTML='<p class="text-[10px] text-zinc-500 text-center py-3">No cosmetics purchased yet. Visit the Shop to preview and buy items.</p>';return;}
       const groupMode='type';
