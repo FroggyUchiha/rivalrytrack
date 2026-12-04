@@ -85,7 +85,7 @@ module.exports = async function handler(req, res) {
       const baseCard = p => /^(gold|rare|common|gold rare|gold common)$/i.test(String(p.rarity || '').trim()) ||
         (/^(gold|rare|common)$/i.test(String(p.quality || '').trim()) && !/inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback|ultimate scream|winter wildcard|future stars|fantasy|centurions|thunderstruck|trophy titans|evolution/i.test(String(p.rarity || '')));
       const special = results.filter(p => Number(p.overall || 0) > after && !excluded.has(String(p.id)) && !baseCard(p) &&
-        /inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback|ultimate scream|winter wildcard|future stars|fantasy|centurions|thunderstruck|trophy titans|evolution|birthday|record breaker|rulebreakers|showdown|path to glory|road to the final|team of the season|tots|player of the month|potm|end of an era|shapeshifters|future stars|captains|out of position|ones to watch|otw/i.test(String(p.rarity || '')));
+        String(p.rarity || '').trim() !== '');
       const next = special[0] || null;
       res.setHeader('Cache-Control','s-maxage=300, stale-while-revalidate=900');
       return res.status(200).json({results: next ? [next] : [], source:'FUT.GG', mode:'next-upgrade'});
