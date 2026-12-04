@@ -929,7 +929,7 @@
       <div class="rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
         <div class="flex items-center justify-between"><span class="text-[10px] text-zinc-500 font-mono">YOUR BALANCE</span><span class="text-xs text-[#C4FF1D] font-bold"><span id="shop-coins">0</span> COINS</span></div>
         <section class="mt-3 rounded-xl border border-[#C4FF1D]/20 bg-[#0D1010] p-3">
-          <div class="flex items-center justify-between gap-2 mb-2"><div><p class="text-xs font-bold tracking-wide text-[#C4FF1D]">UPGRADE PLAYER</p><p class="text-[9px] text-zinc-500 mt-0.5">Buy special FUT cards for your favourite player</p></div><span class="text-[9px] font-mono text-zinc-500">PLAYER CARDS</span></div>
+          <div class="flex items-center justify-between gap-2 mb-2"><div><p class="text-xs font-bold tracking-wide text-[#C4FF1D]">UPGRADE PLAYER</p><p class="text-[9px] text-zinc-500 mt-0.5">Unlock special FUT upgrades for your favourite player</p></div><span class="text-[9px] font-mono text-zinc-500">PLAYER CARDS</span></div>
           <div id="player-upgrade-shop" class="grid grid-cols-2 gap-2"><p class="col-span-2 text-[10px] text-zinc-500 py-3 text-center">Select your favourite player in Showcase to see available cards.</p></div>
         </section>
         <div id="progress-shop" class="grid grid-cols-2 gap-2 mt-3"></div>
@@ -2356,7 +2356,7 @@
       const equipped=currentPlayer.equippedFavouritePlayerCard?.id||'';
       const currentHtml=currentPlayer.equippedFavouritePlayerCard
         ? '<div class="col-span-2 flex items-center gap-3 rounded-xl border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.05] p-2"><img src="'+(currentPlayer.equippedFavouritePlayerCard.cardImage||'')+'" class="w-12 h-16 object-contain" alt=""><div class="min-w-0"><p class="text-[9px] text-[#C4FF1D] font-mono">CURRENTLY EQUIPPED</p><p class="text-xs font-bold text-white">'+currentPlayer.favouritePlayer+' · '+currentPlayer.equippedFavouritePlayerCard.rarity+'</p><p class="text-[9px] text-zinc-500">'+currentPlayer.equippedFavouritePlayerCard.overall+' OVR</p></div></div>'
-        : '<p class="col-span-2 text-[9px] text-zinc-500">Current card: Base '+(currentPlayer.favouritePlayerOverall||'')+' OVR</p>';
+        : '<p class="col-span-2 text-[9px] text-zinc-500">Base card equipped · '+(currentPlayer.favouritePlayerOverall||'')+' OVR</p>';
       const cards=favouriteCardLookupResults.map(card=>{
         const id=String(card.id),has=owned.some(item=>String(item.id)===id),isEquipped=id===equipped,price=playerCardCoinPrice(card);
         const img=card.cardImage||card.image||'';
@@ -2364,7 +2364,7 @@
           (img?'<img src="'+img+'" alt="'+playerName+' '+card.rarity+' card" loading="lazy" class="h-32 w-full object-contain mb-1">':'<div class="h-32 flex items-center justify-center text-3xl">⚽</div>')+
           '<p class="text-[10px] font-bold text-white truncate">'+(card.rarity||'Special Card')+'</p><p class="text-[9px] text-zinc-500">'+(card.overall||'—')+' OVR · '+(card.position||'')+'</p>'+
           '<p class="text-[9px] text-[#C4FF1D] font-mono mt-1">'+price.toLocaleString()+' COINS</p>'+
-          '<button type="button" data-player-card-id="'+id+'" class="mt-auto pt-2"><span class="block rounded-full py-1.5 text-[9px] font-bold '+(isEquipped?'bg-white/10 text-zinc-400':has?'bg-[#C4FF1D] text-black':'bg-white/[0.08] text-white')+'">'+(isEquipped?'EQUIPPED':has?'EQUIP':'BUY CARD')+'</span></button></article>';
+          '<button type="button" data-player-card-id="'+id+'" class="mt-auto pt-2"><span class="block rounded-full py-1.5 text-[9px] font-bold '+(isEquipped?'bg-white/10 text-zinc-400':has?'bg-[#C4FF1D] text-black':'bg-white/[0.08] text-white')+'">'+(isEquipped?'EQUIPPED':has?'EQUIP':'BUY UPGRADE')+'</span></button></article>';
       }).join('');
       container.innerHTML=currentHtml+cards;
     }
@@ -2378,7 +2378,7 @@
         const response=await fetch('/api/futgg-player-search?q='+encodeURIComponent(name)+'&allCards=1',{headers:{'Accept':'application/json'}});
         const data=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(data.error||'Card market unavailable');
-        favouriteCardLookupResults=(data.results||[]).filter(card=>String(card.name||'').trim().toLowerCase()===name.trim().toLowerCase()).sort((a,b)=>(Number(b.overall)||0)-(Number(a.overall)||0)).slice(0,24);
+        favouriteCardLookupResults=(data.results||[]).filter(card=>String(card.name||'').trim().toLowerCase()===name.trim().toLowerCase() && /inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback|ultimate scream|winter wildcard|future stars|fantasy|centurions|thunderstruck|trophy titans|evolution/i.test(String(card.rarity||''))).sort((a,b)=>(Number(b.overall)||0)-(Number(a.overall)||0)).slice(0,24);
       }catch(error){console.warn('Favourite player card lookup failed',error);favouriteCardLookupResults=[];}
       finally{favouriteCardLookupLoading=false;renderFavouritePlayerUpgradeShop();}
     }
