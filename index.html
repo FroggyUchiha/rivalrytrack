@@ -2342,7 +2342,7 @@
       const quality=String(card.quality||'').trim().toLowerCase();
       const base=/^(gold|rare|common|gold rare|gold common)$/i.test(rarity) ||
         (/^(gold|rare|common)$/i.test(quality) && !rarity);
-      // FUT.GG has changed promo naming several times; treat every clearly non-base
+      // FCUTeam has changed promo naming several times; treat every clearly non-base
       // card version as special instead of relying on a brittle list of promo names.
       return !!rarity && !base;
     }
@@ -2396,7 +2396,7 @@
       favouriteCardLookupKey=lookupKey;favouriteCardLookupResults=[];favouriteCardLookupLoading=true;
       renderFavouritePlayerUpgradeShop();
       try{
-        const response=await fetch('/api/futgg-player-search?q='+encodeURIComponent(name)+'&allCards=1',{headers:{'Accept':'application/json'}});
+        const response=await fetch('/api/fcuteam-player-search?q='+encodeURIComponent(name)+'&allCards=1',{headers:{'Accept':'application/json'}});
         const data=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(data.error||'Card market unavailable');
         favouriteCardLookupResults=Array.isArray(data.results)?data.results:[];
@@ -2439,9 +2439,9 @@
       loading.textContent='Searching FC 27 Gold base cards…';
       results.appendChild(loading);
       try {
-        const response=await fetch('/api/futgg-player-search?q='+encodeURIComponent(query.trim()),{headers:{'Accept':'application/json'}});
+        const response=await fetch('/api/fcuteam-player-search?q='+encodeURIComponent(query.trim()),{headers:{'Accept':'application/json'}});
         const data=await response.json().catch(()=>({}));
-        if(!response.ok) throw new Error(data.error||'FUT.GG search unavailable');
+        if(!response.ok) throw new Error(data.error||'FCUTeam search unavailable');
         const players=data.results||[];
         results.replaceChildren();
         if(!players.length){
@@ -2474,7 +2474,7 @@
         });
       } catch(error) {
         results.replaceChildren();
-        const failed=document.createElement('p'); failed.className='text-[10px] text-amber-400 p-3'; failed.textContent=error.message||'Could not search FUT.GG right now.';
+        const failed=document.createElement('p'); failed.className='text-[10px] text-amber-400 p-3'; failed.textContent=error.message||'Could not search FCUTeam right now.';
         results.appendChild(failed);
       }
     }
@@ -2488,7 +2488,7 @@
       favouritePlayerSearchTimer=setTimeout(()=>searchFavouritePlayers(query),350);
     });
     document.getElementById('btn-save-favourite-player')?.addEventListener('click',async()=>{
-      if(!selectedFavouritePlayer){alert('Search and select a FUT.GG card first.');return;}
+      if(!selectedFavouritePlayer){alert('Search and select a FCUTeam card first.');return;}
       await persistProgression({
         favouritePlayer:selectedFavouritePlayer.name,
         favouritePlayerId:selectedFavouritePlayer.id,
