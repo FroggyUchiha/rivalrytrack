@@ -928,6 +928,10 @@
       <div class="flex items-center justify-between mb-4"><div><h3 class="font-display text-2xl text-white uppercase">SHOP</h3><p class="text-[10px] text-zinc-500 mt-1">Spend coins on cosmetics and upgrades</p></div><button onclick="closeModal('modal-profile-shop')" class="text-zinc-500 hover:text-white p-1">✕</button></div>
       <div class="rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
         <div class="flex items-center justify-between"><span class="text-[10px] text-zinc-500 font-mono">YOUR BALANCE</span><span class="text-xs text-[#C4FF1D] font-bold"><span id="shop-coins">0</span> COINS</span></div>
+        <section class="mt-3 rounded-xl border border-[#C4FF1D]/20 bg-[#0D1010] p-3">
+          <div class="flex items-center justify-between gap-2 mb-2"><div><p class="text-xs font-bold tracking-wide text-[#C4FF1D]">UPGRADE PLAYER</p><p class="text-[9px] text-zinc-500 mt-0.5">Buy special FUT cards for your favourite player</p></div><span class="text-[9px] font-mono text-zinc-500">PLAYER CARDS</span></div>
+          <div id="player-upgrade-shop" class="grid grid-cols-2 gap-2"><p class="col-span-2 text-[10px] text-zinc-500 py-3 text-center">Select your favourite player in Showcase to see available cards.</p></div>
+        </section>
         <div id="progress-shop" class="grid grid-cols-2 gap-2 mt-3"></div>
       </div>
     </div>
@@ -1914,12 +1918,12 @@
         player.favouritePlayer ? {
           name:player.favouritePlayer,
           image:player.favouritePlayerImage||'',
-          cardImage:player.favouritePlayerCardImage||'',
-          team:player.favouritePlayerTeam||'',
-          nation:player.favouritePlayerNation||'',
-          overall:player.favouritePlayerOverall||'',
-          position:player.favouritePlayerPosition||'',
-          rarity:player.favouritePlayerRarity||''
+          cardImage:player.equippedFavouritePlayerCard?.cardImage||player.favouritePlayerCardImage||'',
+          team:player.equippedFavouritePlayerCard?.team||player.favouritePlayerTeam||'',
+          nation:player.equippedFavouritePlayerCard?.nation||player.favouritePlayerNation||'',
+          overall:player.equippedFavouritePlayerCard?.overall||player.favouritePlayerOverall||'',
+          position:player.equippedFavouritePlayerCard?.position||player.favouritePlayerPosition||'',
+          rarity:player.equippedFavouritePlayerCard?.rarity||player.favouritePlayerRarity||''
         } : null
       );
       document.getElementById('view-player-achievements').innerHTML=visibleBadges.length
@@ -2170,15 +2174,16 @@
       if(featureBadges) featureBadges.textContent=unlocked.length;
       const favouriteDisplay=document.getElementById('favourite-player-display');
       const savedFavourite=currentPlayer.favouritePlayer||'';
+      const upgradedFavouriteCard=currentPlayer.equippedFavouritePlayerCard||null;
       const savedFavouriteCard={
         name:savedFavourite,
-        image:currentPlayer.favouritePlayerImage||'',
-        cardImage:currentPlayer.favouritePlayerCardImage||'',
-        team:currentPlayer.favouritePlayerTeam||'',
-        nation:currentPlayer.favouritePlayerNation||'',
-        overall:currentPlayer.favouritePlayerOverall||'',
-        position:currentPlayer.favouritePlayerPosition||'',
-        rarity:currentPlayer.favouritePlayerRarity||''
+        image:upgradedFavouriteCard?.image||currentPlayer.favouritePlayerImage||'',
+        cardImage:upgradedFavouriteCard?.cardImage||currentPlayer.favouritePlayerCardImage||'',
+        team:upgradedFavouriteCard?.team||currentPlayer.favouritePlayerTeam||'',
+        nation:upgradedFavouriteCard?.nation||currentPlayer.favouritePlayerNation||'',
+        overall:upgradedFavouriteCard?.overall||currentPlayer.favouritePlayerOverall||'',
+        position:upgradedFavouriteCard?.position||currentPlayer.favouritePlayerPosition||'',
+        rarity:upgradedFavouriteCard?.rarity||currentPlayer.favouritePlayerRarity||''
       };
       renderFavouritePlayerCard(favouriteDisplay,savedFavourite?savedFavouriteCard:null);
       document.getElementById('favourite-player-input').value=savedFavourite;
@@ -2224,6 +2229,7 @@
         ? '<div class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-3"><div class="flex items-center justify-between gap-2 mb-1"><div><p class="text-xs font-bold">FRAME UPGRADES</p><p class="text-[9px] text-zinc-500">One upgrade path · next tier unlocks after purchase</p></div><span class="text-[9px] font-mono text-[#C4FF1D]">'+owned.filter(id=>progressionShopItems.some(item=>item.id===id&&item.type==='Frame')).length+' / '+progressionShopItems.filter(item=>item.type==='Frame').length+'</span></div>'+renderCosmeticCard(nextFrameUpgrade,false)+'</div>'
         : '<div class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-4 text-center"><p class="text-xs font-bold text-[#C4FF1D]">ALL FRAME UPGRADES UNLOCKED</p><p class="text-[9px] text-zinc-500 mt-1">You own every profile frame tier.</p></div>';
       document.getElementById('progress-shop').innerHTML=frameUpgradeShopHtml+unlockedItems.map(item=>renderCosmeticCard(item,false)).join('');
+      renderFavouritePlayerUpgradeShop();
       const inventoryCount=document.getElementById('inventory-count');
       if(inventoryCount) inventoryCount.textContent=owned.length+' ITEMS';
     }
@@ -2316,6 +2322,90 @@
       container.appendChild(layout);
     }
 
+    let favouriteCardLookupKey = '';
+    let favouriteCardLookupResults = [];
+    let favouriteCardLookupLoading = false;
+    function playerCardCoinPrice(card) {
+      const rating=Math.max(60,Number(card.overall)||75);
+      const rarity=String(card.rarity||'').toLowerCase();
+      const special=/inform|team of the week|totw|special|promo|hero|icon|champions|moments|flashback/.test(rarity);
+      return Math.round((650+Math.max(0,rating-75)*95)*(special?2.25:1)/50)*50;
+    }
+    function renderFavouritePlayerUpgradeShop() {
+      const container=document.getElementById('player-upgrade-shop');
+      if(!container||!currentPlayer)return;
+      const playerName=currentPlayer.favouritePlayer||'';
+      if(!playerName){
+        container.innerHTML='<p class="col-span-2 text-[10px] text-zinc-500 text-center py-3">Choose your Favourite Player first from Showcase → Player & Team.</p>';
+        return;
+      }
+      if(favouriteCardLookupLoading&&favouriteCardLookupKey===playerName){
+        container.innerHTML='<p class="col-span-2 text-[10px] text-zinc-500 text-center py-3">Finding '+playerName+' cards…</p>';
+        return;
+      }
+      if(favouriteCardLookupKey!==playerName){
+        container.innerHTML='<p class="col-span-2 text-[10px] text-zinc-500 text-center py-3">Loading available cards for '+playerName+'…</p>';
+        return;
+      }
+      if(!favouriteCardLookupResults.length){
+        container.innerHTML='<p class="col-span-2 text-[10px] text-zinc-500 text-center py-3">No alternate cards found right now. Try again later.</p><button type="button" data-refresh-player-cards class="col-span-2 rounded-full border border-white/10 py-2 text-[10px] font-bold text-zinc-300">REFRESH CARDS</button>';
+        return;
+      }
+      const owned=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
+      const equipped=currentPlayer.equippedFavouritePlayerCard?.id||'';
+      const currentHtml=currentPlayer.equippedFavouritePlayerCard
+        ? '<div class="col-span-2 flex items-center gap-3 rounded-xl border border-[#C4FF1D]/25 bg-[#C4FF1D]/[0.05] p-2"><img src="'+(currentPlayer.equippedFavouritePlayerCard.cardImage||'')+'" class="w-12 h-16 object-contain" alt=""><div class="min-w-0"><p class="text-[9px] text-[#C4FF1D] font-mono">CURRENTLY EQUIPPED</p><p class="text-xs font-bold text-white">'+currentPlayer.favouritePlayer+' · '+currentPlayer.equippedFavouritePlayerCard.rarity+'</p><p class="text-[9px] text-zinc-500">'+currentPlayer.equippedFavouritePlayerCard.overall+' OVR</p></div></div>'
+        : '<p class="col-span-2 text-[9px] text-zinc-500">Current card: Base '+(currentPlayer.favouritePlayerOverall||'')+' OVR</p>';
+      const cards=favouriteCardLookupResults.map(card=>{
+        const id=String(card.id),has=owned.some(item=>String(item.id)===id),isEquipped=id===equipped,price=playerCardCoinPrice(card);
+        const img=card.cardImage||card.image||'';
+        return '<article class="rounded-xl border '+(isEquipped?'border-[#C4FF1D]/40':'border-white/[0.08]')+' bg-[#090A0D] p-2 flex flex-col">'+
+          (img?'<img src="'+img+'" alt="'+playerName+' '+card.rarity+' card" loading="lazy" class="h-32 w-full object-contain mb-1">':'<div class="h-32 flex items-center justify-center text-3xl">⚽</div>')+
+          '<p class="text-[10px] font-bold text-white truncate">'+(card.rarity||'Special Card')+'</p><p class="text-[9px] text-zinc-500">'+(card.overall||'—')+' OVR · '+(card.position||'')+'</p>'+
+          '<p class="text-[9px] text-[#C4FF1D] font-mono mt-1">'+price.toLocaleString()+' COINS</p>'+
+          '<button type="button" data-player-card-id="'+id+'" class="mt-auto pt-2"><span class="block rounded-full py-1.5 text-[9px] font-bold '+(isEquipped?'bg-white/10 text-zinc-400':has?'bg-[#C4FF1D] text-black':'bg-white/[0.08] text-white')+'">'+(isEquipped?'EQUIPPED':has?'EQUIP':'BUY CARD')+'</span></button></article>';
+      }).join('');
+      container.innerHTML=currentHtml+cards;
+    }
+    async function loadFavouritePlayerCards(force=false) {
+      const name=currentPlayer?.favouritePlayer||'';
+      if(!name){favouriteCardLookupKey='';favouriteCardLookupResults=[];return;}
+      if(!force&&favouriteCardLookupKey===name&&(favouriteCardLookupLoading||favouriteCardLookupResults.length))return;
+      favouriteCardLookupKey=name;favouriteCardLookupResults=[];favouriteCardLookupLoading=true;
+      renderFavouritePlayerUpgradeShop();
+      try{
+        const response=await fetch('/api/futgg-player-search?q='+encodeURIComponent(name)+'&allCards=1',{headers:{'Accept':'application/json'}});
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(data.error||'Card market unavailable');
+        favouriteCardLookupResults=(data.results||[]).filter(card=>String(card.name||'').trim().toLowerCase()===name.trim().toLowerCase()).sort((a,b)=>(Number(b.overall)||0)-(Number(a.overall)||0)).slice(0,24);
+      }catch(error){console.warn('Favourite player card lookup failed',error);favouriteCardLookupResults=[];}
+      finally{favouriteCardLookupLoading=false;renderFavouritePlayerUpgradeShop();}
+    }
+    async function handleFavouritePlayerCardAction(cardId) {
+      if(!currentPlayer)return;
+      const card=favouriteCardLookupResults.find(item=>String(item.id)===String(cardId));
+      if(!card)return;
+      const owned=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
+      const existing=owned.find(item=>String(item.id)===String(card.id));
+      if(existing){
+        await persistProgression({equippedFavouritePlayerCard:existing});
+        return;
+      }
+      const price=playerCardCoinPrice(card);
+      if(Number(currentPlayer.coins||0)<price){alert('Not enough coins to buy this player card.');return;}
+      const ownedCard={id:String(card.id),name:card.name,overall:card.overall,position:card.position,rarity:card.rarity,team:card.team,nation:card.nation,image:card.image||'',cardImage:card.cardImage||'',url:card.url||''};
+      await persistProgression({
+        coins:Number(currentPlayer.coins||0)-price,
+        ownedFavouritePlayerCards:[...owned,ownedCard],
+        equippedFavouritePlayerCard:ownedCard
+      });
+    }
+    document.getElementById('player-upgrade-shop')?.addEventListener('click',event=>{
+      if(event.target.closest('[data-refresh-player-cards]')){loadFavouritePlayerCards(true);return;}
+      const button=event.target.closest('[data-player-card-id]');
+      if(button)handleFavouritePlayerCardAction(button.dataset.playerCardId);
+    });
+
     async function searchFavouritePlayers(query) {
       const results=document.getElementById('favourite-player-results');
       if(!results)return;
@@ -2392,6 +2482,8 @@
       });
       const save=document.getElementById('btn-save-favourite-player');
       save.textContent='SAVED ✓';
+      favouriteCardLookupKey=''; favouriteCardLookupResults=[];
+      loadFavouritePlayerCards(true);
     });
     async function handleCosmeticAction(itemId, purchaseIfNeeded) {
       if(!currentPlayer)return;
