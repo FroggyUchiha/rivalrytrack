@@ -79,6 +79,18 @@ module.exports = async function handler(req, res) {
     if (!response.ok) return res.status(response.status === 404 ? 200 : 502).json({ results: [], error: 'FUT.GG search is temporarily unavailable.' });
 
     const payload = await response.json();
+    if (String(req.query?.debug || '') === '1') {
+      const data = payload && typeof payload === 'object' ? payload.data : undefined;
+      return res.status(200).json({
+        upstreamStatus: response.status,
+        upstreamUrl: url,
+        payloadType: Array.isArray(payload) ? 'array' : typeof payload,
+        payloadKeys: payload && typeof payload === 'object' ? Object.keys(payload) : [],
+        dataType: Array.isArray(data) ? 'array' : typeof data,
+        dataCount: Array.isArray(data) ? data.length : null,
+        sample: Array.isArray(data) ? data.slice(0, 2) : data ?? payload
+      });
+    }
     const source = Array.isArray(payload) ? payload : (payload.data || payload.results || []);
     const results = source.map((p, index) => {
       const id = pick(p.id, p.playerId, p.eaId, p.eaid, p.itemId, p.definitionId, index);
