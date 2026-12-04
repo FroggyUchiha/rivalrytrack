@@ -78,7 +78,7 @@ module.exports = async function handler(req, res) {
       const valid = p.name !== 'Unknown player' || p.id !== '0';
       // FUT.GG FC27 card detail URLs encode the game year in the item route (e.g. /27-84163723/).
       // Fail closed so unversioned and FC25/FC26 results cannot leak into the app.
-      const isFc27 = /\\/27-\\d+(?:\\/|[?#]|$)/i.test(String(p.url || ''));
+      const isFc27 = String(p.url || '').includes('/27-');
       const isBaseGold = (quality === 'gold' && (rarity === 'rare' || rarity === 'common')) ||
         rarity === 'gold rare' || rarity === 'gold common';
       if (String(req.query?.nextUpgrade || '') === '1' || String(req.query?.allCards || '') === '1') return valid && isFc27;
