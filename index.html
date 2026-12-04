@@ -2214,17 +2214,26 @@
       const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
       const unlockedItems=progressionShopItems.filter(item=>!['Frame','Title','Badge'].includes(item.type)&&(!item.requires||owned.includes(item.requires)));
       const nextFrameUpgrade=progressionShopItems.find(item=>item.type==='Frame'&&!owned.includes(item.id)&&(!item.requires||owned.includes(item.requires)));
-      const renderCosmeticCard=(item, inInventory, extraClass='')=>{
-        const has=owned.includes(item.id), equipped=(currentPlayer.equippedCosmetics||{})[item.type]===item.id;
+      const activeTheme=progressionShopItems.find(item=>item.type==='Theme'&&(currentPlayer.equippedCosmetics||{}).Theme===item.id);
+      const shopAccent=activeTheme?.themeBorder||'#C4FF1D';
+      const renderCosmeticRow=(item)=>{
+        const has=owned.includes(item.id);
+        const itemAccent=item.frameColor||item.themeBorder||item.cardBorder||item.glowBorder||item.glowColor||shopAccent;
         const preview=item.type==='Frame'
-          ? '<div class="flex justify-center py-2"><div class="w-16 h-16 rounded-full flex items-center justify-center" style="padding:5px;background:linear-gradient(145deg,'+(item.id==='frame_silver'?'#59616C, #171B22, #424A55':(item.frameColor||'#343A43')+', #111317, '+(item.frameColor||'#343A43'))+');box-shadow:0 0 0 2px #090A0D,0 0 0 4px '+(item.frameColor||'#343A43')+',0 0 12px '+(item.frameGlow||'rgba(196,255,29,.18)')+'"><div class="w-full h-full rounded-full flex items-center justify-center border border-white/20" style="background:radial-gradient(circle at 35% 25%,#59616C,#171A20 72%)"><span class="text-2xl opacity-90">👤</span></div></div></div>'
-          : '<div class="text-xl py-2">'+item.icon+'</div>';
-        return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3 '+extraClass+'">'+preview+'<p class="text-xs font-bold mt-1">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.type+'</p><p class="text-[9px] leading-4 text-zinc-500 mt-1 min-h-8">'+item.effect+'</p><div class="grid grid-cols-2 gap-1.5 mt-2"><button type="button" data-preview-cosmetic="'+item.id+'" class="rounded-full py-1.5 text-[9px] font-bold border border-white/15 text-zinc-300">PREVIEW</button><button type="button" data-shop-item="'+item.id+'" '+(has?'disabled':'')+' class="rounded-full py-1.5 text-[9px] font-bold '+(has?'bg-white/10 text-zinc-500':'bg-[#C4FF1D] text-black')+'">'+(has?'OWNED':item.price+' COINS')+'</button></div></div>';
+          ? '<div class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center" style="padding:3px;background:linear-gradient(145deg,'+(item.frameColor||shopAccent)+',#111317);box-shadow:0 0 0 1px '+itemAccent+',0 0 10px '+(item.frameGlow||'transparent')+'"><div class="w-full h-full rounded-full flex items-center justify-center bg-[#171A20] text-lg">👤</div></div>'
+          : '<div class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-xl" style="background:color-mix(in srgb,'+itemAccent+' 14%,transparent);border:1px solid color-mix(in srgb,'+itemAccent+' 48%,transparent)">'+item.icon+'</div>';
+        return '<div class="flex items-center gap-3 py-3 border-b border-white/[0.07] last:border-b-0" style="--shop-accent:'+itemAccent+'">'+preview+'<div class="min-w-0 flex-1"><p class="text-xs font-bold text-white">'+item.name+'</p><p class="text-[9px] uppercase tracking-wider mt-0.5" style="color:'+itemAccent+'">'+item.type+'</p><p class="text-[9px] leading-4 text-zinc-500 mt-1">'+item.effect+'</p></div><div class="flex shrink-0 gap-1.5"><button type="button" data-preview-cosmetic="'+item.id+'" class="rounded-full px-3 py-2 text-[9px] font-bold border border-white/15 text-zinc-300">PREVIEW</button><button type="button" data-shop-item="'+item.id+'" '+(has?'disabled':'')+' class="rounded-full px-3 py-2 text-[9px] font-bold disabled:bg-white/10 disabled:text-zinc-500" style="'+(has?'':'background:'+shopAccent+';color:#090A0D;')+'">'+(has?'OWNED':item.price+' COINS')+'</button></div></div>';
       };
-      const frameUpgradeShopHtml=nextFrameUpgrade
-        ? '<div class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-3"><div class="flex items-center justify-between gap-2 mb-1"><div><p class="text-xs font-bold">FRAME UPGRADES</p><p class="text-[9px] text-zinc-500">One upgrade path · next tier unlocks after purchase</p></div><span class="text-[9px] font-mono text-[#C4FF1D]">'+owned.filter(id=>progressionShopItems.some(item=>item.id===id&&item.type==='Frame')).length+' / '+progressionShopItems.filter(item=>item.type==='Frame').length+'</span></div>'+renderCosmeticCard(nextFrameUpgrade,false)+'</div>'
-        : '<div class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-4 text-center"><p class="text-xs font-bold text-[#C4FF1D]">ALL FRAME UPGRADES UNLOCKED</p><p class="text-[9px] text-zinc-500 mt-1">You own every profile frame tier.</p></div>';
-      document.getElementById('progress-shop').innerHTML=frameUpgradeShopHtml+unlockedItems.map(item=>renderCosmeticCard(item,false)).join('');
+      const frameCount=owned.filter(id=>progressionShopItems.some(item=>item.id===id&&item.type==='Frame')).length;
+      const frameShopHtml=nextFrameUpgrade
+        ? '<div class="mb-1"><div class="flex items-center justify-between gap-2 py-2 border-b border-white/[0.08]"><div><p class="text-[10px] font-mono uppercase tracking-widest text-zinc-300">FRAME UPGRADES</p><p class="text-[9px] text-zinc-500">Next tier unlocks after purchase</p></div><span class="text-[9px] font-mono" style="color:'+shopAccent+'">'+frameCount+' / '+progressionShopItems.filter(item=>item.type==='Frame').length+'</span></div>'+renderCosmeticRow(nextFrameUpgrade)+'</div>'
+        : '<div class="py-3 border-b border-white/[0.08] text-[10px] font-bold" style="color:'+shopAccent+'">ALL FRAME UPGRADES UNLOCKED</div>';
+      const shop=document.getElementById('progress-shop');
+      if(shop){
+        shop.style.setProperty('--shop-accent',shopAccent);
+        shop.innerHTML='<p class="text-[9px] text-zinc-500 mb-2">Preview and purchase only. Equip owned items from your Showcase.</p>'+frameShopHtml+unlockedItems.map(item=>renderCosmeticRow(item)).join('');
+        shop.style.borderColor=shopAccent;
+      }
       renderFavouritePlayerUpgradeShop();
       if(currentPlayer.favouritePlayer && favouriteCardLookupKey!==currentPlayer.favouritePlayer) loadFavouritePlayerCards();
       const inventoryCount=document.getElementById('inventory-count');
@@ -2588,12 +2597,15 @@
       if(!container||!currentPlayer)return;
       const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
       const equipped={...(currentPlayer.equippedCosmetics||{})};
+      const activeTheme=progressionShopItems.find(item=>item.type==='Theme'&&equipped.Theme===item.id);
+      const accent=activeTheme?.themeBorder||'#C4FF1D';
       const items=progressionShopItems.filter(item=>owned.includes(item.id)&&!['Title','Badge'].includes(item.type));
       if(!items.length){container.innerHTML='<p class="text-[10px] text-zinc-500 text-center py-3">No cosmetics purchased yet. Visit the Shop to preview and buy items.</p>';return;}
       container.innerHTML=items.map(item=>{
         const active=equipped[item.type]===item.id;
-        return '<div class="flex items-center gap-3 rounded-xl border '+(active?'border-[#C4FF1D]/35 bg-[#C4FF1D]/[0.05]':'border-white/[0.07] bg-[#090A0D]')+' p-3"><div class="w-9 h-9 rounded-lg bg-white/[0.05] flex items-center justify-center text-xl">'+(item.icon||'✦')+'</div><div class="min-w-0 flex-1"><p class="text-[11px] font-bold text-white">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.type+'</p></div><button type="button" data-showcase-equip-cosmetic="'+item.id+'" class="rounded-full px-3 py-2 text-[9px] font-bold '+(active?'bg-white/10 text-zinc-300':'bg-[#C4FF1D] text-black')+'">'+(active?'EQUIPPED':'EQUIP')+'</button></div>';
-      }).join('')+'<p class="text-[9px] text-zinc-600 text-center">Choose one item per cosmetic category. You can change or remove it here anytime.</p>';
+        const itemAccent=item.frameColor||item.themeBorder||item.cardBorder||item.glowBorder||accent;
+        return '<div class="flex items-center gap-3 py-3 border-b border-white/[0.07] last:border-b-0"><div class="w-9 h-9 rounded-lg flex items-center justify-center text-xl" style="background:color-mix(in srgb,'+itemAccent+' 14%,transparent);border:1px solid color-mix(in srgb,'+itemAccent+' 48%,transparent)">'+(item.icon||'✦')+'</div><div class="min-w-0 flex-1"><p class="text-[11px] font-bold text-white">'+item.name+'</p><p class="text-[9px] uppercase tracking-wider" style="color:'+itemAccent+'">'+item.type+'</p></div><button type="button" data-showcase-equip-cosmetic="'+item.id+'" class="rounded-full px-3 py-2 text-[9px] font-bold border" style="'+(active?'background:color-mix(in srgb,'+accent+' 16%,transparent);color:'+accent+';border-color:'+accent+';':'background:'+accent+';color:#090A0D;border-color:'+accent+';')+'">'+(active?'EQUIPPED':'EQUIP')+'</button></div>';
+      }).join('')+'<p class="text-[9px] text-zinc-600 text-center pt-2">Choose one item per cosmetic category. Shop purchases never equip automatically.</p>';
     }
     document.getElementById('showcase-owned-cosmetics')?.addEventListener('click',async event=>{
       const button=event.target.closest('[data-showcase-equip-cosmetic]');
