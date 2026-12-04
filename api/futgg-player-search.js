@@ -23,18 +23,25 @@ module.exports = async function handler(req, res) {
   const extractCardImage = html => {
     if (!html) return '';
     const source = String(html)
-      .split('\\u002F').join('/')
-      .split('\\/').join('/')
-      .replace(/&amp;/g, '&');
+      .replace(/\\u002[fF]/g, '/')
+      .replace(/\\\//g, '/')
+      .replace(/&amp;/g, '&')
+      .replace(/\\u0026/g, '&');
     const marker = 'futgg-player-item-card/';
     const markerAt = source.indexOf(marker);
     if (markerAt < 0) return '';
-    let urlStart = source.lastIndexOf('https://game-assets.fut.gg/', markerAt);
-    if (urlStart < 0) urlStart = source.lastIndexOf('/cdn-cgi/image/', markerAt);
-    if (urlStart < 0) return '';
+    const candidates = [
+      source.lastIndexOf('https://game-assets.fut.gg/', markerAt),
+      source.lastIndexOf('http://game-assets.fut.gg/', markerAt),
+      source.lastIndexOf('//game-assets.fut.gg/', markerAt),
+      source.lastIndexOf('/cdn-cgi/image/', markerAt)
+    ].filter(index => index >= 0);
+    if (!candidates.length) return '';
+    const urlStart = Math.max(...candidates);
     let urlEnd = markerAt + marker.length;
-    while (urlEnd < source.length && !/[\s"'<>\\]/.test(source[urlEnd])) urlEnd++;
-    return imageUrl(source.slice(urlStart, urlEnd));
+    while (urlEnd < source.length && !/[\\s"'<>\\\\]/.test(source[urlEnd])) urlEnd++;
+    const candidate = imageUrl(source.slice(urlStart, urlEnd));
+    return /^https?:\\/\\//i.test(candidate) ? candidate : '';
   };
 
   try {
@@ -50,8 +57,24 @@ module.exports = async function handler(req, res) {
     if (!response.ok) return res.status(response.status === 404 ? 200 : 502).json({ results: [], error: 'FUT.GG search is temporarily unavailable.' });
 
     const payload = await response.json();
-    const source = Array.isArray(payload) ? payload : (payload.data || payload.results || []);
-    const results = source.map((p, index) => {
+    const source = Array.isArray(payload) ? payload
+      : Array.isArray(payload.data) ? payload.data
+      : Array.isArray(payload.results) ? payload.results
+      : Array.isArray(payload.data?.results) ? payload.data.results
+      : Array.isArray(payload.data?.players) ? payload.data.players
+      : [];
+
+    // The FUT.GG v2 search endpoint is the active FC 27 catalogue. If a row
+    // includes an explicit game/year marker, enforce FC 27 rather than allowing
+    // an older FC 25/26 item to leak into the profile or upgrade inventory.
+    const isFC27Card = p => {
+      const marker = pick(p.game, p.gameVersion, p.game_version, p.futYear, p.fut_year, p.year, p.editionYear);
+      if (!marker) return true;
+      const value = String(marker).toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (/fc?25|2025|fc?26|2026/.test(value) && !/fc?27|202627/.test(value)) return false;
+      return /fc?27|202627/.test(value) || !/^(25|26|2025|2026)$/.test(value);
+    };
+    const results = source.filter(isFC27Card).map((p, index) => {
       const id = pick(p.id, p.playerId, p.eaId, p.eaid, p.itemId, p.definitionId, index);
       const image = imageUrl(p.playerImageUrl || p.playerImage || p.headshotUrl || p.headshot ||
         p.imageUrl || p.image || p.imagePath || p.itemImageUrl || p.picture || p.artwork);
@@ -117,7 +140,7 @@ module.exports = async function handler(req, res) {
     };
     await Promise.all(Array.from({length: Math.min(6, imageQueue.length)}, () => hydrateWorker()));
 
-    return res.status(200).json({ results, source: 'FUT.GG', filter: 'Gold base cards only' });
+    return res.status(200).json({ results, source: 'FUT.GG', game: 'FC 27', filter: String(req.query?.allCards || '') === '1' ? 'FC 27 card versions' : 'FC 27 Gold base cards only' });
   } catch (error) {
     console.error('FUT.GG player search failed:', error);
     return res.status(502).json({ error: 'Could not reach FUT.GG right now. Please try again.' });
