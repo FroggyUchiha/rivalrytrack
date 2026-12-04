@@ -1694,7 +1694,18 @@
       const frameEmpty = document.getElementById('profile-public-frames-empty');
       const availableFrames = progressionShopItems.filter(item => item.type === 'Frame' && owned.includes(item.id));
       const selectedFrameId = currentPlayer.publicFrameId || '';
-      if (frameContainer) frameContainer.innerHTML = '<label class="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#111317] p-2 text-[10px] cursor-pointer"><input type="radio" name="public-frame-choice" class="public-frame-choice" value=""' + (!selectedFrameId ? ' checked' : '') + '><span>No displayed frame</span></label>' + availableFrames.map(item => '<label class="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#111317] p-2 text-[10px] cursor-pointer"><input type="radio" name="public-frame-choice" class="public-frame-choice" value="' + item.id + '"' + (selectedFrameId === item.id ? ' checked' : '') + '><span>' + item.icon + ' ' + item.name + '</span></label>').join('');
+      if (frameContainer) {
+        const avatarSrc = currentPlayer.avatarDataUrl || 'https://placehold.co/96x96/181A20/C4FF1D?text=RT';
+        const frameCard = (item, isNone = false) => {
+          const active = isNone ? !selectedFrameId : selectedFrameId === item.id;
+          const ring = isNone ? 'border:2px solid #343A43;box-shadow:none;' : 'border:0;box-shadow:0 0 0 2px #111317,0 0 0 4px ' + item.frameColor + ',0 0 0 5px rgba(255,255,255,.52),0 0 0 7px #20242B,0 0 13px ' + (item.frameGlow || 'rgba(196,255,29,.18)') + ';';
+          const value = isNone ? '' : item.id;
+          const title = isNone ? 'NO FRAME' : item.name.toUpperCase();
+          return '<label class="public-frame-card snap-center shrink-0 w-[132px] rounded-xl border p-3 text-center cursor-pointer transition ' + (active ? 'border-[#C4FF1D] bg-[#C4FF1D]/[0.08]' : 'border-white/[0.08] bg-[#111317]') + '"><input type="radio" name="public-frame-choice" class="public-frame-choice sr-only" value="' + value + '"' + (active ? ' checked' : '') + '><span class="mx-auto mb-3 flex h-[76px] w-[76px] items-center justify-center rounded-full" style="' + ring + '"><img src="' + avatarSrc + '" alt="" class="h-[62px] w-[62px] rounded-full object-cover"></span><span class="block text-[9px] font-bold tracking-wide ' + (active ? 'text-[#C4FF1D]' : 'text-zinc-300') + '">' + title + '</span><span class="mt-1 block text-[8px] text-zinc-500">' + (active ? 'SELECTED' : 'TAP TO SELECT') + '</span></label>';
+        };
+        frameContainer.className = 'flex gap-3 overflow-x-auto snap-x snap-mandatory pb-3 -mx-1 px-1 [scrollbar-width:thin]';
+        frameContainer.innerHTML = frameCard(null, true) + availableFrames.map(item => frameCard(item)).join('');
+      }
       frameEmpty?.classList.toggle('hidden', availableFrames.length > 0);
       if (cosmeticContainer) cosmeticContainer.innerHTML = availableCosmetics.map(item =>
         '<label class="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#111317] p-2 text-[10px] cursor-pointer"><input type="checkbox" class="stay-checkbox public-cosmetic-choice" value="' + item.id + '"' + (visibleCosmetics.includes(item.id) ? ' checked' : '') + '><span>' + item.icon + ' ' + item.name + '</span></label>'
@@ -1930,7 +1941,7 @@
       const activeFrame=cosmetics.find(item=>item.type==='Frame');
       if(title){title.textContent=has('title_elite')?'ELITE':'';title.classList.toggle('hidden',!has('title_elite'));}
       if(badge){badge.classList.toggle('hidden',!has('badge_winner'));}
-      if(avatar) applyProfileFrame(avatar, {...player, equippedCosmetics: {...(player.equippedCosmetics || {}), Frame: player.publicFrameId || player.equippedCosmetics?.Frame}});
+      if(avatar) applyProfileFrame(avatar, {...player, equippedCosmetics: {...(player.equippedCosmetics || {}), Frame: player.publicFrameId || ''}});
       if(progression){
         progression.style.background=has('theme_pitch')?'linear-gradient(145deg,rgba(22,101,52,.28),#090A0D 72%)':'#090A0D';
         progression.style.borderColor=has('theme_pitch')?'rgba(74,222,128,.35)':'rgba(255,255,255,.06)';
