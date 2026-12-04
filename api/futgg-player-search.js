@@ -20,6 +20,23 @@ module.exports = async function handler(req, res) {
     return raw;
   };
 
+  const isFc27Card = player => {
+    const urls = [player.url, player.playerUrl, player.href, player.cardUrl, player.itemUrl]
+      .filter(Boolean).map(value => String(value).toLowerCase());
+    // FUT.GG card routes encode the game edition as /27-<card-id>/.
+    if (urls.some(value => /(?:^|\\/)27-\\d+(?:\\/|$|[?#])/.test(value))) return true;
+
+    // Accept explicit edition metadata only when it unambiguously identifies FC 27.
+    const editionValues = [
+      player.game, player.gameName, player.gameVersion, player.edition,
+      player.futVersion, player.version, player.season
+    ].filter(value => value !== undefined && value !== null).map(value => String(value).toLowerCase().trim());
+    return editionValues.some(value =>
+      /^(?:ea sports fc\\s*)?27$/.test(value) ||
+      /^(?:fc|fut)[\\s_-]*27(?:[\\s_-]|$)/.test(value)
+    );
+  };
+
   const extractCardImage = html => {
     if (!html) return '';
     const source = String(html)
@@ -76,9 +93,9 @@ module.exports = async function handler(req, res) {
       const quality = String(p.quality || '').trim().toLowerCase();
       const rarity = String(p.rarity || '').trim().toLowerCase();
       const valid = p.name !== 'Unknown player' || p.id !== '0';
-      // FUT.GG FC27 card detail URLs encode the game year in the item route (e.g. /27-84163723/).
-      // Fail closed so unversioned and FC25/FC26 results cannot leak into the app.
-      const isFc27 = String(p.url || '').includes('/27-');
+      // Fail closed: only cards positively identified as FC 27 by their card URL
+      // or explicit edition metadata are allowed into the app.
+      const isFc27 = isFc27Card(p);
       const isBaseGold = (quality === 'gold' && (rarity === 'rare' || rarity === 'common')) ||
         rarity === 'gold rare' || rarity === 'gold common';
       if (String(req.query?.nextUpgrade || '') === '1' || String(req.query?.allCards || '') === '1') return valid && isFc27;
