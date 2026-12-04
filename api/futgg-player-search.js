@@ -46,16 +46,45 @@ module.exports = async function handler(req, res) {
   };
 
   try {
-    const url = 'https://www.fut.gg/api/fut/players/v2/search/?name=' + encodeURIComponent(query);
-    const response = await fetch(url, {
-      headers: {
-        'Accept': 'application/json, text/plain, */*',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
-        'Referer': 'https://www.fut.gg/'
-      },
-      signal: AbortSignal.timeout(12000)
-    });
-    if (!response.ok) return res.status(response.status === 404 ? 200 : 502).json({ results: [], error: 'FUT.GG search is temporarily unavailable.' });
+    const encodedQuery = encodeURIComponent(query);
+    const searchUrls = [
+      'https://www.fut.gg/api/fut/players/v2/search/?name=' + encodedQuery,
+      'https://fut.gg/api/fut/players/v2/search/?name=' + encodedQuery,
+      'https://www.fut.gg/api/fut/players/v2/search?name=' + encodedQuery
+    ];
+    let response = null;
+    let lastStatus = 0;
+    for (const searchUrl of searchUrls) {
+      try {
+        const attempt = await fetch(searchUrl, {
+          headers: {
+            'Accept': 'application/json, text/plain, */*',
+            'Accept-Language': 'en-US,en;q=0.9',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+            'Origin': 'https://www.fut.gg',
+            'Referer': 'https://www.fut.gg/',
+            'Sec-Fetch-Dest': 'empty',
+            'Sec-Fetch-Mode': 'cors',
+            'Sec-Fetch-Site': 'same-origin'
+          },
+          signal: AbortSignal.timeout(12000)
+        });
+        lastStatus = attempt.status;
+        if (attempt.ok) {
+          response = attempt;
+          break;
+        }
+        if (attempt.status !== 404 && attempt.status !== 405) {
+          console.warn('FUT.GG search endpoint returned HTTP', attempt.status, searchUrl);
+        }
+      } catch (attemptError) {
+        console.warn('FUT.GG search endpoint attempt failed:', searchUrl, attemptError?.message || attemptError);
+      }
+    }
+    if (!response) {
+      const detail = lastStatus ? 'FUT.GG returned HTTP ' + lastStatus + '. The source is currently rejecting this server request.' : 'FUT.GG could not be reached from the app server.';
+      return res.status(502).json({ results: [], error: detail, upstreamStatus: lastStatus || null });
+    }
 
     const payload = await response.json();
     const source = Array.isArray(payload) ? payload
