@@ -4,7 +4,7 @@ const path = require('node:path');
 
 const root = path.join(__dirname, 'dist');
 const apiHandlers = {
-  'futgg-player-search': require('./api/futgg-player-search'),
+  'fcuteam-player-search': require('./api/fcuteam-player-search'),
   'transfermarkt-search': require('./api/transfermarkt-search'),
   'transfermarkt-club-search': require('./api/transfermarkt-club-search')
 };
