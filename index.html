@@ -957,7 +957,7 @@
         </section>
         <section data-showcase-panel="cosmetics" class="showcase-panel hidden rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
           <div class="flex items-center justify-between"><div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">COSMETICS & UPGRADES</h4><p class="text-[10px] text-zinc-500 mt-1">Choose what appears publicly, then equip items below.</p></div><span id="inventory-count" class="text-[9px] text-zinc-500">0 ITEMS</span></div>
-          <div class="mt-3 rounded-xl border border-white/[0.07] bg-[#111317] p-3"><p class="text-[10px] font-mono uppercase tracking-widest text-zinc-300">AUTO-APPLIED COSMETICS</p><p class="text-[10px] text-zinc-500 mt-1">Cosmetics and frames take effect automatically when equipped in the Shop. No extra display selection is needed.</p></div>
+          <div class="mt-3 rounded-xl border border-white/[0.07] bg-[#111317] p-3"><p class="text-[10px] font-mono uppercase tracking-widest text-zinc-300">OWNED COSMETICS</p><p class="text-[10px] text-zinc-500 mt-1">Only items equipped here will appear on your public profile. Buying in the Shop never equips an item.</p></div><div id="showcase-owned-cosmetics" class="mt-3 space-y-2"></div>
         </section>
         <section data-showcase-panel="player-team" class="showcase-panel hidden rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4 space-y-5">
           <div class="rounded-2xl border border-white/[0.07] bg-[#111317] p-3">
@@ -2164,6 +2164,7 @@
       if(featureXp) featureXp.textContent=xp.toLocaleString();
       if(featureBadges) featureBadges.textContent=unlocked.length;
       renderShowcaseOwnedPlayerCards();
+      renderShowcaseCosmetics();
       const favouriteDisplay=document.getElementById('favourite-player-display');
       const savedFavourite=currentPlayer.favouritePlayer||'';
       const ownedPlayerCards=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
@@ -2218,7 +2219,7 @@
         const preview=item.type==='Frame'
           ? '<div class="flex justify-center py-2"><div class="w-16 h-16 rounded-full flex items-center justify-center" style="padding:5px;background:linear-gradient(145deg,'+(item.id==='frame_silver'?'#59616C, #171B22, #424A55':(item.frameColor||'#343A43')+', #111317, '+(item.frameColor||'#343A43'))+');box-shadow:0 0 0 2px #090A0D,0 0 0 4px '+(item.frameColor||'#343A43')+',0 0 12px '+(item.frameGlow||'rgba(196,255,29,.18)')+'"><div class="w-full h-full rounded-full flex items-center justify-center border border-white/20" style="background:radial-gradient(circle at 35% 25%,#59616C,#171A20 72%)"><span class="text-2xl opacity-90">👤</span></div></div></div>'
           : '<div class="text-xl py-2">'+item.icon+'</div>';
-        return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3 '+extraClass+'">'+preview+'<p class="text-xs font-bold mt-1">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.type+'</p><p class="text-[9px] leading-4 text-zinc-500 mt-1 min-h-8">'+item.effect+'</p><div class="grid grid-cols-2 gap-1.5 mt-2"><button type="button" data-preview-cosmetic="'+item.id+'" class="rounded-full py-1.5 text-[9px] font-bold border border-white/15 text-zinc-300">PREVIEW</button><button type="button" '+(inInventory?'data-inventory-item':'data-shop-item')+'="'+item.id+'" class="rounded-full py-1.5 text-[9px] font-bold '+(equipped?'bg-white/10 text-zinc-400':'bg-[#C4FF1D] text-black')+'">'+(equipped?'EQUIPPED':inInventory?'EQUIP':has?'OWNED':item.price+' COINS')+'</button></div></div>';
+        return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3 '+extraClass+'">'+preview+'<p class="text-xs font-bold mt-1">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.type+'</p><p class="text-[9px] leading-4 text-zinc-500 mt-1 min-h-8">'+item.effect+'</p><div class="grid grid-cols-2 gap-1.5 mt-2"><button type="button" data-preview-cosmetic="'+item.id+'" class="rounded-full py-1.5 text-[9px] font-bold border border-white/15 text-zinc-300">PREVIEW</button><button type="button" data-shop-item="'+item.id+'" '+(has?'disabled':'')+' class="rounded-full py-1.5 text-[9px] font-bold '+(has?'bg-white/10 text-zinc-500':'bg-[#C4FF1D] text-black')+'">'+(has?'OWNED':item.price+' COINS')+'</button></div></div>';
       };
       const frameUpgradeShopHtml=nextFrameUpgrade
         ? '<div class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-3"><div class="flex items-center justify-between gap-2 mb-1"><div><p class="text-xs font-bold">FRAME UPGRADES</p><p class="text-[9px] text-zinc-500">One upgrade path · next tier unlocks after purchase</p></div><span class="text-[9px] font-mono text-[#C4FF1D]">'+owned.filter(id=>progressionShopItems.some(item=>item.id===id&&item.type==='Frame')).length+' / '+progressionShopItems.filter(item=>item.type==='Frame').length+'</span></div>'+renderCosmeticCard(nextFrameUpgrade,false)+'</div>'
@@ -2582,6 +2583,29 @@
       loadFavouritePlayerCards(true);
       renderShowcaseOwnedPlayerCards();
     });
+    function renderShowcaseCosmetics(){
+      const container=document.getElementById('showcase-owned-cosmetics');
+      if(!container||!currentPlayer)return;
+      const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
+      const equipped={...(currentPlayer.equippedCosmetics||{})};
+      const items=progressionShopItems.filter(item=>owned.includes(item.id)&&!['Title','Badge'].includes(item.type));
+      if(!items.length){container.innerHTML='<p class="text-[10px] text-zinc-500 text-center py-3">No cosmetics purchased yet. Visit the Shop to preview and buy items.</p>';return;}
+      container.innerHTML=items.map(item=>{
+        const active=equipped[item.type]===item.id;
+        return '<div class="flex items-center gap-3 rounded-xl border '+(active?'border-[#C4FF1D]/35 bg-[#C4FF1D]/[0.05]':'border-white/[0.07] bg-[#090A0D]')+' p-3"><div class="w-9 h-9 rounded-lg bg-white/[0.05] flex items-center justify-center text-xl">'+(item.icon||'✦')+'</div><div class="min-w-0 flex-1"><p class="text-[11px] font-bold text-white">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.type+'</p></div><button type="button" data-showcase-equip-cosmetic="'+item.id+'" class="rounded-full px-3 py-2 text-[9px] font-bold '+(active?'bg-white/10 text-zinc-300':'bg-[#C4FF1D] text-black')+'">'+(active?'EQUIPPED':'EQUIP')+'</button></div>';
+      }).join('')+'<p class="text-[9px] text-zinc-600 text-center">Choose one item per cosmetic category. You can change or remove it here anytime.</p>';
+    }
+    document.getElementById('showcase-owned-cosmetics')?.addEventListener('click',async event=>{
+      const button=event.target.closest('[data-showcase-equip-cosmetic]');
+      if(!button)return;
+      const item=progressionShopItems.find(entry=>entry.id===button.dataset.showcaseEquipCosmetic);
+      if(!item)return;
+      const equipped={...(currentPlayer.equippedCosmetics||{})};
+      if(equipped[item.type]===item.id) delete equipped[item.type];
+      else equipped[item.type]=item.id;
+      await persistProgression({equippedCosmetics:equipped});
+      renderShowcaseCosmetics();
+    });
     async function handleCosmeticAction(itemId, purchaseIfNeeded) {
       if(!currentPlayer)return;
       const item=progressionShopItems.find(x=>x.id===itemId);
@@ -2589,16 +2613,9 @@
       if(!item)return;
       if(!owned.includes(item.id) && !purchaseIfNeeded)return;
       if(item.requires&&!owned.includes(item.requires)){alert('Unlock the previous frame first.');return;}
-      const equipped={...(currentPlayer.equippedCosmetics||{})};
-      if(owned.includes(item.id)){
-        if(equipped[item.type]===item.id)return;
-        equipped[item.type]=item.id;
-        await persistProgression({equippedCosmetics:equipped});
-        return;
-      }
+      if(owned.includes(item.id))return;
       if(Number(currentPlayer.coins||0)<item.price){alert('Not enough coins yet. Complete challenges and achievements to earn more.');return;}
-      equipped[item.type]=item.id;
-      await persistProgression({coins:Number(currentPlayer.coins||0)-item.price,ownedCosmetics:[...owned,item.id],equippedCosmetics:equipped});
+      await persistProgression({coins:Number(currentPlayer.coins||0)-item.price,ownedCosmetics:[...owned,item.id]});
     }
     function previewCosmetic(itemId) {
       const item=progressionShopItems.find(x=>x.id===itemId); if(!item)return;
