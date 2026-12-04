@@ -956,8 +956,8 @@
           <p id="profile-public-badges-empty" class="hidden text-[10px] text-zinc-500">Unlock badges to choose what appears here.</p>
         </section>
         <section data-showcase-panel="cosmetics" class="showcase-panel hidden rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4">
-          <div class="flex items-center justify-between"><div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">COSMETICS & UPGRADES</h4><p class="text-[10px] text-zinc-500 mt-1">Choose what appears publicly, then equip items below.</p></div><span id="inventory-count" class="text-[9px] text-zinc-500">0 ITEMS</span></div>
-          <div class="mt-3 rounded-xl border border-white/[0.07] bg-[#111317] p-3"><p class="text-[10px] font-mono uppercase tracking-widest text-zinc-300">OWNED COSMETICS</p><p class="text-[10px] text-zinc-500 mt-1">Only items equipped here will appear on your public profile. Buying in the Shop never equips an item.</p></div><div id="showcase-owned-cosmetics" class="mt-3 space-y-2"></div>
+          <div class="flex items-center justify-between"><div><h4 class="text-[11px] font-mono uppercase tracking-widest text-zinc-300">COSMETICS & UPGRADES</h4><p class="text-[10px] text-zinc-500 mt-1">Choose which owned cosmetics appear on your public profile.</p></div><span id="inventory-count" class="text-[9px] text-zinc-500">0 ITEMS</span></div>
+          <div class="mt-3 rounded-xl border border-white/[0.07] bg-[#111317] p-3"><p class="text-[10px] font-mono uppercase tracking-widest text-zinc-300">OWNED COSMETICS</p><p class="text-[10px] text-zinc-500 mt-1">Equip or remove your purchased cosmetics here. The Shop is for preview and purchase only.</p></div><div id="showcase-owned-cosmetics" class="mt-3 space-y-2"></div>
         </section>
         <section data-showcase-panel="player-team" class="showcase-panel hidden rounded-2xl bg-[#090A0D] border border-white/[0.07] p-4 space-y-5">
           <div class="rounded-2xl border border-white/[0.07] bg-[#111317] p-3">
@@ -2216,24 +2216,17 @@
       const nextFrameUpgrade=progressionShopItems.find(item=>item.type==='Frame'&&!owned.includes(item.id)&&(!item.requires||owned.includes(item.requires)));
       const activeTheme=progressionShopItems.find(item=>item.type==='Theme'&&(currentPlayer.equippedCosmetics||{}).Theme===item.id);
       const shopAccent=activeTheme?.themeBorder||'#C4FF1D';
-      const renderCosmeticRow=(item)=>{
+      const renderCosmeticCard=(item, inInventory, extraClass='')=>{
         const has=owned.includes(item.id);
-        const itemAccent=item.frameColor||item.themeBorder||item.cardBorder||item.glowBorder||item.glowColor||shopAccent;
         const preview=item.type==='Frame'
-          ? '<div class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center" style="padding:3px;background:linear-gradient(145deg,'+(item.frameColor||shopAccent)+',#111317);box-shadow:0 0 0 1px '+itemAccent+',0 0 10px '+(item.frameGlow||'transparent')+'"><div class="w-full h-full rounded-full flex items-center justify-center bg-[#171A20] text-lg">👤</div></div>'
-          : '<div class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-xl" style="background:color-mix(in srgb,'+itemAccent+' 14%,transparent);border:1px solid color-mix(in srgb,'+itemAccent+' 48%,transparent)">'+item.icon+'</div>';
-        return '<div class="flex items-center gap-3 py-3 border-b border-white/[0.07] last:border-b-0" style="--shop-accent:'+itemAccent+'">'+preview+'<div class="min-w-0 flex-1"><p class="text-xs font-bold text-white">'+item.name+'</p><p class="text-[9px] uppercase tracking-wider mt-0.5" style="color:'+itemAccent+'">'+item.type+'</p><p class="text-[9px] leading-4 text-zinc-500 mt-1">'+item.effect+'</p></div><div class="flex shrink-0 gap-1.5"><button type="button" data-preview-cosmetic="'+item.id+'" class="rounded-full px-3 py-2 text-[9px] font-bold border border-white/15 text-zinc-300">PREVIEW</button><button type="button" data-shop-item="'+item.id+'" '+(has?'disabled':'')+' class="rounded-full px-3 py-2 text-[9px] font-bold disabled:bg-white/10 disabled:text-zinc-500" style="'+(has?'':'background:'+shopAccent+';color:#090A0D;')+'">'+(has?'OWNED':item.price+' COINS')+'</button></div></div>';
+          ? '<div class="flex justify-center py-2"><div class="w-16 h-16 rounded-full flex items-center justify-center" style="padding:5px;background:linear-gradient(145deg,'+(item.id==='frame_silver'?'#59616C, #171B22, #424A55':(item.frameColor||'#343A43')+', #111317, '+(item.frameColor||'#343A43'))+');box-shadow:0 0 0 2px #090A0D,0 0 0 4px '+(item.frameColor||'#343A43')+',0 0 12px '+(item.frameGlow||'rgba(196,255,29,.18)')+'"><div class="w-full h-full rounded-full flex items-center justify-center border border-white/20" style="background:radial-gradient(circle at 35% 25%,#59616C,#171A20 72%)"><span class="text-2xl opacity-90">👤</span></div></div></div>'
+          : '<div class="text-xl py-2">'+item.icon+'</div>';
+        return '<div class="rounded-xl border border-white/[0.07] bg-[#090A0D] p-3 '+extraClass+'">'+preview+'<p class="text-xs font-bold mt-1">'+item.name+'</p><p class="text-[9px] text-zinc-500">'+item.type+'</p><p class="text-[9px] leading-4 text-zinc-500 mt-1 min-h-8">'+item.effect+'</p><div class="grid grid-cols-2 gap-1.5 mt-2"><button type="button" data-preview-cosmetic="'+item.id+'" class="rounded-full py-1.5 text-[9px] font-bold border border-white/15 text-zinc-300">PREVIEW</button><button type="button" '+(inInventory?'data-inventory-item':'data-shop-item')+'="'+item.id+'" class="rounded-full py-1.5 text-[9px] font-bold '+(equipped?'bg-white/10 text-zinc-400':'bg-[#C4FF1D] text-black')+'">'+(equipped?'EQUIPPED':inInventory?'EQUIP':has?'OWNED':item.price+' COINS')+'</button></div></div>';
       };
-      const frameCount=owned.filter(id=>progressionShopItems.some(item=>item.id===id&&item.type==='Frame')).length;
-      const frameShopHtml=nextFrameUpgrade
-        ? '<div class="mb-1"><div class="flex items-center justify-between gap-2 py-2 border-b border-white/[0.08]"><div><p class="text-[10px] font-mono uppercase tracking-widest text-zinc-300">FRAME UPGRADES</p><p class="text-[9px] text-zinc-500">Next tier unlocks after purchase</p></div><span class="text-[9px] font-mono" style="color:'+shopAccent+'">'+frameCount+' / '+progressionShopItems.filter(item=>item.type==='Frame').length+'</span></div>'+renderCosmeticRow(nextFrameUpgrade)+'</div>'
-        : '<div class="py-3 border-b border-white/[0.08] text-[10px] font-bold" style="color:'+shopAccent+'">ALL FRAME UPGRADES UNLOCKED</div>';
-      const shop=document.getElementById('progress-shop');
-      if(shop){
-        shop.style.setProperty('--shop-accent',shopAccent);
-        shop.innerHTML='<p class="text-[9px] text-zinc-500 mb-2">Preview and purchase only. Equip owned items from your Showcase.</p>'+frameShopHtml+unlockedItems.map(item=>renderCosmeticRow(item)).join('');
-        shop.style.borderColor=shopAccent;
-      }
+      const frameUpgradeShopHtml=nextFrameUpgrade
+        ? '<div class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-3"><div class="flex items-center justify-between gap-2 mb-1"><div><p class="text-xs font-bold">FRAME UPGRADES</p><p class="text-[9px] text-zinc-500">One upgrade path · next tier unlocks after purchase</p></div><span class="text-[9px] font-mono text-[#C4FF1D]">'+owned.filter(id=>progressionShopItems.some(item=>item.id===id&&item.type==='Frame')).length+' / '+progressionShopItems.filter(item=>item.type==='Frame').length+'</span></div>'+renderCosmeticCard(nextFrameUpgrade,false)+'</div>'
+        : '<div class="col-span-2 rounded-xl border border-[#C4FF1D]/20 bg-[#090A0D] p-4 text-center"><p class="text-xs font-bold text-[#C4FF1D]">ALL FRAME UPGRADES UNLOCKED</p><p class="text-[9px] text-zinc-500 mt-1">You own every profile frame tier.</p></div>';
+      document.getElementById('progress-shop').innerHTML=frameUpgradeShopHtml+unlockedItems.map(item=>renderCosmeticCard(item,false)).join('');
       renderFavouritePlayerUpgradeShop();
       if(currentPlayer.favouritePlayer && favouriteCardLookupKey!==currentPlayer.favouritePlayer) loadFavouritePlayerCards();
       const inventoryCount=document.getElementById('inventory-count');
