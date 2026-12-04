@@ -24,15 +24,15 @@ module.exports = async function handler(req, res) {
     const urls = [player.url, player.playerUrl, player.href, player.cardUrl, player.itemUrl]
       .filter(Boolean).map(value => String(value).toLowerCase());
     // Older FUT.GG archive routes explicitly start with their game number.
-    if (urls.some(value => /(?:^|\\/)(?:23|24|25|26)-\\d+(?:\\/|$|[?#])/.test(value))) return true;
+    if (urls.some(value => value.split('/').some(segment => /^(?:23|24|25|26)-\d+(?:[?#].*)?$/.test(segment)))) return true;
 
     const editionValues = [
       player.game, player.gameName, player.gameVersion, player.edition,
       player.futVersion, player.version, player.season, player.gameYear
     ].filter(value => value !== undefined && value !== null).map(value => String(value).toLowerCase().trim());
     return editionValues.some(value =>
-      /^(?:(?:ea sports )?fc\\s*)?(?:23|24|25|26)$/.test(value) ||
-      /^(?:fc|fut)[\\s_-]*(?:23|24|25|26)(?:[\\s_-]|$)/.test(value)
+      /^(?:(?:ea sports )?fc\s*)?(?:23|24|25|26)$/.test(value) ||
+      /^(?:fc|fut)[\s_-]*(?:23|24|25|26)(?:[\s_-]|$)/.test(value)
     );
   };
 
