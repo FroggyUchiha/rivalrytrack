@@ -2181,7 +2181,7 @@
       const equippedMap=currentPlayer.equippedFavouritePlayerCards||{};
       const upgradedFavouriteCard=ownedPlayerCards.find(card=>String(card.id)===String(currentPlayer.showcaseFavouritePlayerCardId||'')) || equippedMap[playerKey] || (currentPlayer.equippedFavouritePlayerCard && String(currentPlayer.equippedFavouritePlayerCard.playerName||currentPlayer.equippedFavouritePlayerCard.name||'').toLowerCase()===playerKey ? currentPlayer.equippedFavouritePlayerCard : null);
       const savedFavouriteCard={
-        name:savedFavourite,
+        name:upgradedFavouriteCard?.playerName||upgradedFavouriteCard?.name||savedFavourite,
         image:upgradedFavouriteCard?.image||currentPlayer.favouritePlayerImage||'',
         cardImage:upgradedFavouriteCard?.cardImage||currentPlayer.favouritePlayerCardImage||'',
         team:upgradedFavouriteCard?.team||currentPlayer.favouritePlayerTeam||'',
