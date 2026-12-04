@@ -2212,7 +2212,7 @@
       const challengeContainer=document.getElementById('feature-prog-challenges');
       if(challengeContainer) challengeContainer.innerHTML=challengeHtml;
       const owned=Array.isArray(currentPlayer.ownedCosmetics)?currentPlayer.ownedCosmetics:[];
-      const unlockedItems=progressionShopItems.filter(item=>!['Frame','Title','Badge'].includes(item.type)&&(!item.requires||owned.includes(item.requires)));
+      const unlockedItems=progressionShopItems.filter(item=>!['Frame','Title','Badge','Card'].includes(item.type)&&(!item.requires||owned.includes(item.requires)));
       const nextFrameUpgrade=progressionShopItems.find(item=>item.type==='Frame'&&!owned.includes(item.id)&&(!item.requires||owned.includes(item.requires)));
       const activeTheme=progressionShopItems.find(item=>item.type==='Theme'&&(currentPlayer.equippedCosmetics||{}).Theme===item.id);
       const shopAccent=activeTheme?.themeBorder||'#C4FF1D';
