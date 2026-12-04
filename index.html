@@ -2370,7 +2370,13 @@
       const ownedIds=new Set(owned.map(item=>String(item.id)));
       // Keep distinct cards with the same OVR in the progression (e.g. two
       // different 91-rated versions). Purchased IDs are removed individually.
+      const normalizePlayerName=value=>String(value||'').trim().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      const exactPlayerKey=normalizePlayerName(playerName);
+      // The search endpoint can return similarly-prefixed names (e.g. other
+      // players whose names start with "Pedri"). Only keep cards belonging
+      // to the exact equipped/favourite player selected in Showcase.
       const available=favouriteCardLookupResults
+        .filter(card=>normalizePlayerName(card.name||card.playerName)===exactPlayerKey)
         .filter(card=>!ownedIds.has(String(card.id)) && isSpecialFavouriteUpgrade(card))
         .sort((a,b)=>Number(a.overall||0)-Number(b.overall||0) || String(a.rarity||'').localeCompare(String(b.rarity||'')));
       const next=available[0];
