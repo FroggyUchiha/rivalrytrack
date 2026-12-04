@@ -91,7 +91,7 @@ module.exports = async function handler(req, res) {
           }, signal:AbortSignal.timeout(10000)});
           const probePayload = probeResponse.ok ? await probeResponse.json() : null;
           const rows = Array.isArray(probePayload?.data) ? probePayload.data : [];
-          return {param,status:probeResponse.status,count:rows.length,games:[...new Set(rows.map(x=>String(x.game)))],sample:rows.slice(0,2).map(x=>({name:x.commonName,game:x.game,quality:x.quality,rarity:x.rarityName,overall:x.overall,url:x.url}))};
+          return {param,status:probeResponse.status,count:rows.length,games:[...new Set(rows.map(x=>String(x.game)))],sample:rows.map(x=>({name:x.commonName,game:x.game,quality:x.quality,rarity:x.rarityName,overall:x.overall,url:x.url,isSpecial:x.isSpecial}))};
         } catch(e) { return {param,error:e?.message||String(e)}; }
       }));
       return res.status(200).json({base:{status:response.status,count:Array.isArray(payload?.data)?payload.data.length:null,games:[...new Set((payload?.data||[]).map(x=>String(x.game)))]},probes});
