@@ -51,8 +51,13 @@ const server = http.createServer(async (req, res) => {
 
   let pathname;
   try { pathname = decodeURIComponent(url.pathname); } catch { pathname = '/'; }
-  const requested = path.resolve(root, '.' + pathname);
-  if (!requested.startsWith(root + path.sep) && requested !== path.join(root, 'index.html')) {
+  // Serve the SPA entry point at the domain root. path.resolve(root, './')
+  // resolves to root itself, which the previous containment check rejected
+  // with 403 before the index.html fallback could run.
+  const safePath = pathname === '/' ? '/index.html' : pathname;
+  const requested = path.resolve(root, '.' + safePath);
+  const relative = path.relative(root, requested);
+  if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
     res.writeHead(403); return res.end('Forbidden');
   }
   let file = requested;
