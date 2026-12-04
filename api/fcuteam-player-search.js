@@ -110,7 +110,6 @@ module.exports = async function handler(req, res) {
       cards = await Promise.all(cards.slice(0, 30).map(async card => {
         try {
           const detailHtml = card.id === cards[0]?.id ? firstDetailHtml : await fetchHtml(card.url);
-          const ogImage = detailHtml.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] || '';
           return { ...card, cardImage: '', stats: extractFaceStats(detailHtml) };
         } catch (error) {
           return { ...card, cardImage: '' };
