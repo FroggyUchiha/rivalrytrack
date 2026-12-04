@@ -2367,11 +2367,11 @@
       const afterOverall=Math.max(Number(currentPlayer.favouritePlayerOverall||0),...owned.map(item=>Number(item.overall)||0));
       const ownedIds=new Set(owned.map(item=>String(item.id)));
       const available=favouriteCardLookupResults
-        .filter(card=>Number(card.overall||0)>afterOverall && !ownedIds.has(String(card.id)) && isSpecialFavouriteUpgrade(card))
+        .filter(card=>Number(card.overall||0)>=afterOverall && Number(card.overall||0)>0 && !ownedIds.has(String(card.id)) && isSpecialFavouriteUpgrade(card))
         .sort((a,b)=>Number(a.overall||0)-Number(b.overall||0) || String(a.rarity||'').localeCompare(String(b.rarity||'')))
         .slice(0,1);
       if(!available.length){
-        container.innerHTML=currentHtml+'<p class="col-span-2 text-[10px] text-zinc-500 text-center py-3">No higher-rated special upgrade found for this player right now.</p><button type="button" data-refresh-player-cards class="col-span-2 rounded-full border border-white/10 py-2 text-[10px] font-bold text-zinc-300">RELOAD AVAILABLE CARDS</button>';
+        container.innerHTML=currentHtml+'<p class="col-span-2 text-[10px] text-zinc-500 text-center py-3">No more unowned special upgrades found for this player right now.</p><button type="button" data-refresh-player-cards class="col-span-2 rounded-full border border-white/10 py-2 text-[10px] font-bold text-zinc-300">RELOAD AVAILABLE CARDS</button>';
         return;
       }
       const cards=available.map((card,index)=>{
