@@ -3877,7 +3877,7 @@
       };
       const avatar = document.getElementById('view-player-avatar');
       const title = document.getElementById('view-player-modal-title');
-      if (avatar) avatar.src = draftPlayer.avatarDataUrl || '';
+      if (avatar) avatar.src = draftPlayer.avatarDataUrl || `https://placehold.co/200x200/181A20/C4FF1D?text=${encodeURIComponent((draftPlayer.username || 'P')[0].toUpperCase())}`;
       document.getElementById('view-player-name').textContent = draftPlayer.displayName || draftPlayer.username || 'Player';
       document.getElementById('view-player-handle').textContent = '@' + (draftPlayer.username || '');
       document.getElementById('view-player-team').textContent = draftPlayer.favoriteTeam;
