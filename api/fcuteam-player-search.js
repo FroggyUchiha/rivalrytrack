@@ -31,7 +31,14 @@ module.exports = async function handler(req, res) {
       const rating = Number((text.match(/\b(4[0-9]|[5-9][0-9])\b/) || [])[1] || 0);
       const slug = decode(match[3]).replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
       const name = decode(attr('alt')).replace(/\s+\d{2,3}\s+.*/, '').trim() || slug;
-      if (!found.has(id)) found.set(id, { id, name, overall: rating || '', position: '', rarity: '', team: '', nation: '', image, cardImage: image, url: href });
+      const position = (text.match(/\b(ST|LW|RW|CAM|CM|CDM|LM|RM|CB|LB|RB|GK)\b/) || [])[1] || '';
+      const rarities = ['Rare','Common','Base Icon','Base Hero','Team of the Week','TOTW','Thunderstruck','Star Performer','Ultimate Scream','Flashback','POTM','Road to the Knockouts','RTTK','Ones to Watch','Future Stars','FC Heritage','Hall of FUT: Unleashed','Showdown','Winter Wildcards','Centurions','Fantasy'];
+      const rarity = rarities.find(value => new RegExp(value.replace(/[.*+?^${}()|[\\]\\]/g, '\\\\const text = strip(match[4] + ' ' + block.slice(0, 650));
+      const rating = Number((text.match(/\b(4[0-9]|[5-9][0-9])\b/) || [])[1] || 0);
+      const slug = decode(match[3]).replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      const name = decode(attr('alt')).replace(/\s+\d{2,3}\s+.*/, '').trim() || slug;
+      if (!found.has(id)) found.set(id, { id, name, overall: rating || '', position: '', rarity: '', team: '', nation: '', image, cardImage: image, url: href });'), 'i').test(text)) || '';
+      if (!found.has(id)) found.set(id, { id, name, overall: rating || '', position, rarity, team: '', nation: '', image, cardImage: image, url: href });
     }
     return [...found.values()];
   };
@@ -65,7 +72,9 @@ module.exports = async function handler(req, res) {
     const normalize = value => String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const needle = normalize(query);
     const matches = cards.filter(card => normalize(card.name).includes(needle) || needle.includes(normalize(card.name)));
-    if (matches.length) cards = matches;
+    cards = matches;
+
+    if (!cards.length) return res.status(200).json({ results: [], source: 'FCUTeam', game: 'FC 27', error: 'No matching FC 27 player cards were returned by FCUTeam search.' });
 
     if (cards.length) {
       const detailHtml = await fetchHtml(cards[0].url);
