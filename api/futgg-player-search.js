@@ -78,10 +78,10 @@ module.exports = async function handler(req, res) {
       const valid = p.name !== 'Unknown player' || p.id !== '0';
       if (String(req.query?.allCards || '') === '1') return valid;
       return valid && quality === 'gold' && (rarity === 'rare' || rarity === 'common');
-    }).sort((a,b)=>Number(b.overall||0)-Number(a.overall||0)).slice(0, String(req.query?.allCards || '') === '1' ? 60 : 18);
+    }).sort((a,b)=>Number(a.overall||0)-Number(b.overall||0)).slice(0, String(req.query?.allCards || '') === '1' ? 60 : 18);
 
-    // Read the real FUT.GG card artwork from the player's own page.
-    await Promise.all(results.map(async player => {
+    // The upgrade shop should render the available cards immediately. Avoid waiting for dozens of individual FUT.GG pages; use artwork already present in the search response and the player portrait fallback.
+    if (String(req.query?.allCards || '') !== '1') await Promise.all(results.map(async player => {
       if (player.cardImage || !player.url) return;
       try {
         const pageUrl = player.url.startsWith('http') ? player.url : 'https://www.fut.gg' + (player.url.startsWith('/') ? '' : '/') + player.url;
