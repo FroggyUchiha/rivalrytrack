@@ -80,16 +80,21 @@ module.exports = async function handler(req, res) {
 
     const payload = await response.json();
     if (String(req.query?.debug || '') === '1') {
-      const data = payload && typeof payload === 'object' ? payload.data : undefined;
-      return res.status(200).json({
-        upstreamStatus: response.status,
-        upstreamUrl: url,
-        payloadType: Array.isArray(payload) ? 'array' : typeof payload,
-        payloadKeys: payload && typeof payload === 'object' ? Object.keys(payload) : [],
-        dataType: Array.isArray(data) ? 'array' : typeof data,
-        dataCount: Array.isArray(data) ? data.length : null,
-        sample: Array.isArray(data) ? data.slice(0, 2) : data ?? payload
-      });
+      const variants = ['game=27','gameVersion=27','version=27','edition=27','game_version=27','contentTypeId=27'];
+      const probes = await Promise.all(variants.map(async param => {
+        try {
+          const probeUrl = url + '&' + param;
+          const probeResponse = await fetch(probeUrl, {headers:{
+            'Accept':'application/json, text/plain, */*',
+            'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
+            'Referer':'https://www.fut.gg/'
+          }, signal:AbortSignal.timeout(10000)});
+          const probePayload = probeResponse.ok ? await probeResponse.json() : null;
+          const rows = Array.isArray(probePayload?.data) ? probePayload.data : [];
+          return {param,status:probeResponse.status,count:rows.length,games:[...new Set(rows.map(x=>String(x.game)))],sample:rows.slice(0,2).map(x=>({name:x.commonName,game:x.game,quality:x.quality,rarity:x.rarityName,overall:x.overall,url:x.url}))};
+        } catch(e) { return {param,error:e?.message||String(e)}; }
+      }));
+      return res.status(200).json({base:{status:response.status,count:Array.isArray(payload?.data)?payload.data.length:null,games:[...new Set((payload?.data||[]).map(x=>String(x.game)))]},probes});
     }
     const source = Array.isArray(payload) ? payload : (payload.data || payload.results || []);
     const results = source.map((p, index) => {
