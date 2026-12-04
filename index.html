@@ -2370,9 +2370,9 @@
     async function loadFavouritePlayerCards(force=false) {
       const name=currentPlayer?.favouritePlayer||'';
       if(!name){favouriteCardLookupKey='';favouriteCardLookupResults=[];return;}
-      const equipped=currentPlayer.equippedFavouritePlayerCard||null;
-      const afterOverall=Number(equipped?.overall||currentPlayer.favouritePlayerOverall||0);
       const owned=Array.isArray(currentPlayer.ownedFavouritePlayerCards)?currentPlayer.ownedFavouritePlayerCards:[];
+      // Progress through upgrades by highest card purchased, not by whichever card is equipped.
+      const afterOverall=Math.max(Number(currentPlayer.favouritePlayerOverall||0),...owned.map(item=>Number(item.overall)||0));
       const lookupKey=name+'|'+afterOverall+'|'+owned.map(item=>item.id).sort().join(',');
       if(!force&&favouriteCardLookupKey===lookupKey&&(favouriteCardLookupLoading||favouriteCardLookupResults.length))return;
       favouriteCardLookupKey=lookupKey;favouriteCardLookupResults=[];favouriteCardLookupLoading=true;
@@ -2400,8 +2400,7 @@
       const ownedCard={id:String(card.id),name:card.name,overall:card.overall,position:card.position,rarity:card.rarity,team:card.team,nation:card.nation,image:card.image||'',cardImage:card.cardImage||'',url:card.url||''};
       await persistProgression({
         coins:Number(currentPlayer.coins||0)-price,
-        ownedFavouritePlayerCards:[...owned,ownedCard],
-        equippedFavouritePlayerCard:ownedCard
+        ownedFavouritePlayerCards:[...owned,ownedCard]
       });
       favouriteCardLookupKey='';favouriteCardLookupResults=[];
       loadFavouritePlayerCards(true);
