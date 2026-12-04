@@ -39,9 +39,9 @@ module.exports = async function handler(req, res) {
     if (!candidates.length) return '';
     const urlStart = Math.max(...candidates);
     let urlEnd = markerAt + marker.length;
-    while (urlEnd < source.length && !(/\\s/.test(source[urlEnd]) || [\"'\", '\"', '<', '>', '\\\\'].includes(source[urlEnd]))) urlEnd++;
+    while (urlEnd < source.length && ![' ', '\n', '\r', '\t', '"', "'", '<', '>', '\\'].includes(source[urlEnd])) urlEnd++;
     const candidate = imageUrl(source.slice(urlStart, urlEnd));
-    return /^https?:\\/\\//i.test(candidate) ? candidate : '';
+    return candidate.startsWith('https://') || candidate.startsWith('http://') ? candidate : '';
   };
 
   try {
