@@ -2371,10 +2371,11 @@
         container.innerHTML=panelStart+currentHtml+'<p class="text-[10px] text-zinc-500 text-center py-2">Loading next upgrade for '+playerName+'…</p></div>';
         return;
       }
-      const afterOverall=Math.max(Number(currentPlayer.favouritePlayerOverall||0),Number(equippedCard?.overall||0));
       const ownedIds=new Set(owned.map(item=>String(item.id)));
+      // Keep distinct cards with the same OVR in the progression (e.g. two
+      // different 91-rated versions). Purchased IDs are removed individually.
       const available=favouriteCardLookupResults
-        .filter(card=>Number(card.overall||0)>afterOverall && !ownedIds.has(String(card.id)) && isSpecialFavouriteUpgrade(card))
+        .filter(card=>!ownedIds.has(String(card.id)) && isSpecialFavouriteUpgrade(card))
         .sort((a,b)=>Number(a.overall||0)-Number(b.overall||0) || String(a.rarity||'').localeCompare(String(b.rarity||'')));
       const next=available[0];
       if(!next){
