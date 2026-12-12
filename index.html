@@ -2367,7 +2367,7 @@
       return !isBaseGold;
     }
     function getFavouritePlayerEntityId(playerUrl) {
-      const match=String(playerUrl||'').match(/\\/players\\/(\\d+)-/i);
+      const match=String(playerUrl||'').match(/\/players\/(\d+)-/i);
       return match ? match[1] : '';
     }
     function renderFavouritePlayerUpgradeShop() {
