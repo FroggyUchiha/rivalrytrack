@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'rivalry-tracker-shell-v5';
+const CACHE_VERSION = 'rivalry-tracker-shell-v6';
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/rivalry-logo.jpg', '/assets/app-shell.css'];
 const FIREBASE_ENTRYPOINTS = [
   'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js',
