@@ -2362,9 +2362,9 @@
     function isSpecialFavouriteUpgrade(card) {
       const rarity=String(card.rarity||'').trim().toLowerCase();
       const quality=String(card.quality||'').trim().toLowerCase();
-      const isBaseGold=(quality==='gold'&&(rarity==='rare'||rarity==='common'))||
-        rarity==='gold rare'||rarity==='gold common';
-      return !isBaseGold;
+      const isBaseCard=['bronze','silver','gold'].includes(quality) &&
+        ['rare','common','gold rare','gold common'].includes(rarity);
+      return !isBaseCard;
     }
     function getFavouritePlayerEntityId(playerUrl) {
       const match=String(playerUrl||'').match(/\/players\/(\d+)-/i);
@@ -2405,10 +2405,12 @@
       // Use the FUT.GG player entity ID from the selected Gold card URL.
       // Names alone are ambiguous: multiple FC 27 players can share "João Pedro".
       const selectedPlayerEntityId=getFavouritePlayerEntityId(currentPlayer.favouritePlayerUrl);
+      const selectedBaseCardId=String(currentPlayer.favouritePlayerId||'').replace(/^futgg-/,'');
       const available=favouriteCardLookupResults
         .filter(card=>selectedPlayerEntityId
           ? String(card.playerId||getFavouritePlayerEntityId(card.url))===selectedPlayerEntityId
           : normalizePlayerName(card.name||card.playerName)===exactPlayerKey)
+        .filter(card=>String(card.id)!==selectedBaseCardId)
         .filter(card=>!ownedIds.has(String(card.id)) && isSpecialFavouriteUpgrade(card))
         .sort((a,b)=>Number(a.overall||0)-Number(b.overall||0) || String(a.rarity||'').localeCompare(String(b.rarity||'')));
       const next=available[0];
