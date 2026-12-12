@@ -133,7 +133,7 @@ module.exports = async function handler(req, res) {
         price: pick(p.price),
         isObjective: !!p.isObjective,
         url: pick(p.url, p.playerUrl, p.href),
-        playerId: (String(pick(p.url, p.playerUrl, p.href)).match(/\\/players\\/(\\d+)-/i)||[])[1] || '',
+        playerId: (String(pick(p.url, p.playerUrl, p.href)).match(/\/players\/(\d+)-/i)||[])[1] || '',
         game: pick(p.game, p.gameName, p.gameVersion, p.edition, p.futVersion, p.version, p.season, p.gameYear),
         qualityRaw: pick(p.quality, p.qualityName, p.cardQuality),
         rarityRaw: pick(p.rarityName, p.rarity, p.cardTypeName, p.versionName, p.cardType)
