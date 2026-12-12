@@ -7,6 +7,7 @@ module.exports = async function handler(req, res) {
   }
 
   const query = String(req.query?.q || '').trim().slice(0, 80);
+  const requestedPlayerId = String(req.query?.playerId || '').trim().slice(0, 24);
   if (query.length < 2) return res.status(200).json({ results: [] });
 
   const pick = (...values) => values.find(v => v !== undefined && v !== null && String(v).trim() !== '') ?? '';
@@ -132,6 +133,7 @@ module.exports = async function handler(req, res) {
         price: pick(p.price),
         isObjective: !!p.isObjective,
         url: pick(p.url, p.playerUrl, p.href),
+        playerId: (String(pick(p.url, p.playerUrl, p.href)).match(/\\/players\\/(\\d+)-/i)||[])[1] || '',
         game: pick(p.game, p.gameName, p.gameVersion, p.edition, p.futVersion, p.version, p.season, p.gameYear),
         qualityRaw: pick(p.quality, p.qualityName, p.cardQuality),
         rarityRaw: pick(p.rarityName, p.rarity, p.cardTypeName, p.versionName, p.cardType)
@@ -145,8 +147,9 @@ module.exports = async function handler(req, res) {
       // particular card URL shape because search records often omit card URLs.
       const currentGame = !isExplicitlyNotFc27(p);
       const isBaseGold = isBaseGoldCard(p);
-      if (String(req.query?.nextUpgrade || '') === '1' || String(req.query?.allCards || '') === '1') return valid && currentGame;
-      return valid && currentGame && isBaseGold;
+      const matchesSelectedPlayer = !requestedPlayerId || String(p.playerId||'') === requestedPlayerId;
+      if (String(req.query?.nextUpgrade || '') === '1' || String(req.query?.allCards || '') === '1') return valid && currentGame && matchesSelectedPlayer;
+      return valid && currentGame && matchesSelectedPlayer && isBaseGold;
     }).sort((a,b)=>Number(a.overall||0)-Number(b.overall||0));
     if (String(req.query?.nextUpgrade || '') === '1') {
       const after = Number(req.query?.afterOverall || 0);
