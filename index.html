@@ -2366,6 +2366,10 @@
         rarity==='gold rare'||rarity==='gold common';
       return !isBaseGold;
     }
+    function getFavouritePlayerEntityId(playerUrl) {
+      const match=String(playerUrl||'').match(/\\/players\\/(\\d+)-/i);
+      return match ? match[1] : '';
+    }
     function renderFavouritePlayerUpgradeShop() {
       const container=document.getElementById('player-upgrade-shop');
       if(!container||!currentPlayer)return;
@@ -2398,11 +2402,13 @@
       // different 91-rated versions). Purchased IDs are removed individually.
       const normalizePlayerName=value=>String(value||'').trim().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
       const exactPlayerKey=normalizePlayerName(playerName);
-      // The search endpoint can return similarly-prefixed names (e.g. other
-      // players whose names start with "Pedri"). Only keep cards belonging
-      // to the exact equipped/favourite player selected in Showcase.
+      // Use the FUT.GG player entity ID from the selected Gold card URL.
+      // Names alone are ambiguous: multiple FC 27 players can share "João Pedro".
+      const selectedPlayerEntityId=getFavouritePlayerEntityId(currentPlayer.favouritePlayerUrl);
       const available=favouriteCardLookupResults
-        .filter(card=>normalizePlayerName(card.name||card.playerName)===exactPlayerKey)
+        .filter(card=>selectedPlayerEntityId
+          ? String(card.playerId||getFavouritePlayerEntityId(card.url))===selectedPlayerEntityId
+          : normalizePlayerName(card.name||card.playerName)===exactPlayerKey)
         .filter(card=>!ownedIds.has(String(card.id)) && isSpecialFavouriteUpgrade(card))
         .sort((a,b)=>Number(a.overall||0)-Number(b.overall||0) || String(a.rarity||'').localeCompare(String(b.rarity||'')));
       const next=available[0];
@@ -2427,7 +2433,9 @@
       favouriteCardLookupKey=lookupKey;favouriteCardLookupResults=[];favouriteCardLookupLoading=true;
       renderFavouritePlayerUpgradeShop();
       try{
-        const response=await fetch('/api/futgg-player-search?q='+encodeURIComponent(name)+'&allCards=1',{headers:{'Accept':'application/json'}});
+        const selectedPlayerId=getFavouritePlayerEntityId(currentPlayer?.favouritePlayerUrl);
+        const playerFilter=selectedPlayerId?'&playerId='+encodeURIComponent(selectedPlayerId):'';
+        const response=await fetch('/api/futgg-player-search?q='+encodeURIComponent(name)+'&allCards=1'+playerFilter,{headers:{'Accept':'application/json'}});
         const data=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(data.error||'Card market unavailable');
         favouriteCardLookupResults=Array.isArray(data.results)?data.results:[];
