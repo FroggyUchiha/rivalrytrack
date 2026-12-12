@@ -78,7 +78,37 @@ module.exports = async function handler(req, res) {
       },
       signal: AbortSignal.timeout(12000)
     });
-    if (!response.ok) return res.status(response.status === 404 ? 200 : 502).json({ results: [], error: 'FUT.GG search is temporarily unavailable.' });
+    if (!response.ok) {
+      const upstreamStatus = Number(response.status || 0);
+      const diagnostic = {
+        provider: 'FUT.GG',
+        upstreamStatus,
+        upstreamStatusText: String(response.statusText || ''),
+        upstreamServer: String(response.headers.get('server') || ''),
+        upstreamContentType: String(response.headers.get('content-type') || ''),
+        upstreamRequestId: String(response.headers.get('cf-ray') || response.headers.get('x-request-id') || ''),
+        retryAfter: String(response.headers.get('retry-after') || '')
+      };
+      console.warn('[FUT.GG] upstream request rejected', JSON.stringify(diagnostic));
+      res.setHeader('Cache-Control', 'no-store');
+      if (upstreamStatus === 404) return res.status(200).json({ results: [], source: 'FUT.GG', diagnostic });
+      const code = upstreamStatus === 403 || upstreamStatus === 401
+        ? 'FUTGG_ACCESS_BLOCKED'
+        : upstreamStatus === 429
+          ? 'FUTGG_RATE_LIMITED'
+          : 'FUTGG_UPSTREAM_HTTP_ERROR';
+      return res.status(502).json({
+        results: [],
+        source: 'FUT.GG',
+        error: upstreamStatus === 403 || upstreamStatus === 401
+          ? 'FUT.GG is rejecting requests from the server.'
+          : upstreamStatus === 429
+            ? 'FUT.GG is rate-limiting requests. Try again shortly.'
+            : 'FUT.GG search is temporarily unavailable.',
+        code,
+        diagnostic
+      });
+    }
 
     const payload = await response.json();
     const source = Array.isArray(payload) ? payload : (payload.data || payload.results || []);
@@ -155,7 +185,21 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({ results, source: 'FUT.GG', game: 'FC 27', filter: String(req.query?.allCards || '') === '1' ? 'All FC 27 card versions' : 'FC 27 Gold base cards only' });
   } catch (error) {
-    console.error('FUT.GG player search failed:', error);
-    return res.status(502).json({ error: 'Could not reach FUT.GG right now. Please try again.' });
+    const diagnostic = {
+      provider: 'FUT.GG',
+      errorName: String(error?.name || 'Error'),
+      errorCode: String(error?.code || ''),
+      errorMessage: String(error?.message || 'Unknown upstream error').slice(0, 240)
+    };
+    console.error('[FUT.GG] player search failed', JSON.stringify(diagnostic));
+    res.setHeader('Cache-Control', 'no-store');
+    const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+    return res.status(502).json({
+      error: timedOut
+        ? 'FUT.GG did not respond before the request timed out.'
+        : 'Could not reach FUT.GG right now. Please try again.',
+      code: timedOut ? 'FUTGG_TIMEOUT' : 'FUTGG_NETWORK_ERROR',
+      diagnostic
+    });
   }
 };
