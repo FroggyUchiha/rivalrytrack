@@ -270,7 +270,7 @@ html.light-theme #view-auth>div{background:linear-gradient(145deg,#fffdf8,#eee7d
 #btn-dash-edit-profile:before{top:18px!important;left:22px!important}
 #btn-dash-edit-profile>div:first-child{padding-top:24px!important;align-items:center!important;gap:13px!important;max-width:100%}
 #btn-dash-edit-profile #dash-player-avatar{width:70px!important;height:70px!important;border-radius:20px!important;flex:0 0 70px!important}
-#dash-player-name{text-transform:uppercase!important;letter-spacing:.015em!important;font-size:clamp(14px,2vw,18px)!important;line-height:1.15!important;max-width:100%;white-space:normal!important;overflow-wrap:anywhere}
+#dash-player-name{text-transform:none!important;letter-spacing:.015em!important;font-size:clamp(14px,2vw,18px)!important;line-height:1.15!important;max-width:100%;white-space:normal!important;overflow-wrap:anywhere}
 #dash-player-handle{font-size:11px!important}
 #btn-dash-edit-profile #dash-player-team-badge{position:absolute;right:17px;top:16px;display:flex;align-items:center;gap:6px;max-width:44%;padding:5px 9px;border:1px solid rgba(196,255,29,.2);border-radius:999px;background:rgba(196,255,29,.055);color:var(--rt-lime);font-size:10px;font-weight:700;line-height:1.1;z-index:2}
 #dash-player-team-badge img{display:block;width:22px;height:22px;object-fit:contain;flex:0 0 22px}
