@@ -989,7 +989,10 @@
           </div>
         </section>
       </div>
-      <button type="button" id="btn-save-showcase" class="w-full mt-4 py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-full sticky bottom-0 shadow-lg">SAVE SHOWCASE</button>
+      <div class="showcase-footer grid grid-cols-2 gap-2 mt-4 sticky bottom-0">
+        <button type="button" id="btn-preview-profile" class="w-full py-3 border border-[#C4FF1D]/35 bg-[#C4FF1D]/[0.08] hover:bg-[#C4FF1D]/[0.14] text-[#C4FF1D] font-bold text-xs rounded-xl">PREVIEW PROFILE</button>
+        <button type="button" id="btn-save-showcase" class="w-full py-3 bg-[#C4FF1D] hover:bg-[#d2ff4d] text-black font-bold text-xs rounded-xl shadow-lg">SAVE SHOWCASE</button>
+      </div>
     </div>
   </div>
 
@@ -3880,6 +3883,29 @@
     });
     let showcaseSavedTimer = null;
     let showcaseSavePending = false;
+    document.getElementById('btn-preview-profile')?.addEventListener('click', () => {
+      if (!currentPlayer) return;
+      const avatar = document.getElementById('view-player-avatar');
+      const name = document.getElementById('view-player-name');
+      const handle = document.getElementById('view-player-handle');
+      const team = document.getElementById('view-player-team');
+      const teamLogo = document.getElementById('view-player-team-logo');
+      if (avatar) avatar.src = currentPlayer.avatarDataUrl || '';
+      if (name) name.textContent = currentPlayer.displayName || currentPlayer.username || 'Player';
+      if (handle) handle.textContent = '@' + (currentPlayer.username || '');
+      const selectedTeam = document.getElementById('showcase-favorite-team')?.value || currentPlayer.favoriteTeam || '';
+      const selectedLogo = document.getElementById('showcase-team-logo')?.dataset.selectedLogo || currentPlayer.favoriteTeamLogo || '';
+      if (team) team.textContent = selectedTeam || 'FC 27';
+      if (teamLogo) { teamLogo.src = selectedLogo; teamLogo.classList.toggle('hidden', !selectedLogo); }
+      renderPublicPlayerProgression({...currentPlayer, favoriteTeam:selectedTeam, favoriteTeamLogo:selectedLogo});
+      const count = id => document.getElementById(id)?.textContent || '0';
+      document.getElementById('view-player-wins').textContent = count('overall-wins');
+      document.getElementById('view-player-draws').textContent = count('overall-draws');
+      document.getElementById('view-player-losses').textContent = count('overall-losses');
+      closeModal('modal-profile-inventory');
+      openModal('modal-view-player');
+    });
+
     document.getElementById('btn-save-showcase')?.addEventListener('click', async () => {
       if (!currentPlayer || !currentAccount || showcaseSavePending) return;
       const button = document.getElementById('btn-save-showcase');
