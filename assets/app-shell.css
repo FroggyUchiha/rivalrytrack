@@ -314,3 +314,15 @@ html.light-theme .showcase-frame-preview{background:radial-gradient(circle at 50
  .showcase-frame-carousel .showcase-frame-card{flex-basis:78%;max-width:260px}
  .showcase-frame-preview{height:126px}
 }
+
+/* Put the club badge exactly where the edit glyph used to sit. */
+#btn-dash-edit-profile #dash-player-team-badge{top:auto!important;right:16px!important;bottom:15px!important;max-width:48%!important;padding:4px 8px!important}
+#btn-dash-edit-profile #dash-player-team-badge img{width:19px!important;height:19px!important;flex-basis:19px!important}
+#btn-dash-edit-profile #dash-player-team-badge span{font-size:10px!important}
+#btn-dash-edit-profile .dash-player-edit-mark{display:none!important}
+/* One continuous circle motif, not several disconnected rings. */
+.hero-glow-home:after{width:190px!important;height:190px!important;right:14px!important;top:50%!important;transform:translateY(-50%)!important;border:1px solid rgba(196,255,29,.16)!important;border-radius:50%!important;box-shadow:none!important;background:transparent!important;opacity:1!important}
+@media(max-width:760px){
+ #btn-dash-edit-profile #dash-player-team-badge{right:12px!important;bottom:11px!important;top:auto!important;max-width:50%!important}
+ .hero-glow-home:after{width:160px!important;height:160px!important;right:8px!important;top:50%!important}
+}
