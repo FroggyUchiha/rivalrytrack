@@ -298,8 +298,8 @@
         <div class="w-12 h-12 rounded-2xl bg-transparent flex items-center justify-center group-hover:scale-105 transition">
           <img src="/rivalry-logo.jpg?v=3" alt="Rivalry Tracker" width="40" height="40" loading="eager" decoding="async" class="w-10 h-10 shrink-0 object-cover rounded-xl border-0 outline-none ring-0 shadow-none">
         </div>
-        <span class="font-display text-2xl leading-none tracking-wide uppercase">
-          <span class="text-white">RIVALRY</span><span class="text-[#C4FF1D]"> TRACKER</span>
+        <span class="font-display text-2xl tracking-wide uppercase" aria-label="Rivalry Tracker">
+          <span class="text-white">RIVALRY</span><span class="text-[#C4FF1D]">TRACKER</span>
         </span>
       </button>
 
@@ -884,7 +884,7 @@
   <div id="modal-profile-menu" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#111317] border border-white/[0.08] rounded-3xl max-w-sm w-full p-5 shadow-2xl relative overflow-hidden">
       <div class="flex items-center justify-between mb-4">
-        <div><h3 class="font-display text-2xl text-white uppercase">MY PROFILE</h3><p class="text-[11px] text-zinc-500 mt-1">Choose what you want to open</p></div>
+        <div class="profile-menu-heading"><p class="profile-menu-eyebrow">RIVALRY TRACKER / ACCOUNT</p><h3 class="font-display text-2xl text-white uppercase">MY PROFILE</h3><p class="text-[11px] text-zinc-500 mt-1">Your account, collection and progress.</p></div>
         <button onclick="closeModal('modal-profile-menu')" class="text-zinc-500 hover:text-white p-1" aria-label="Close profile menu">✕</button>
       </div>
       <button id="btn-profile-open-account" class="w-full flex items-center gap-3 p-4 rounded-2xl bg-[#090A0D] border border-white/[0.08] hover:border-[#C4FF1D]/40 transition text-left">
