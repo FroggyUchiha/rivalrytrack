@@ -482,14 +482,12 @@
             <h2 id="dash-player-name" class="text-sm font-bold text-white truncate">Player Name</h2>
             <div class="flex items-center gap-2 text-xs mt-0.5 flex-wrap">
               <span id="dash-player-handle" class="text-zinc-500 font-medium">@username</span>
-              <span class="text-[#C4FF1D] font-semibold inline-flex items-center gap-1">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-                <span class="inline-flex items-center gap-1.5"><img id="dash-player-team-logo" src="" alt="" class="hidden w-5 h-5 object-contain"><span id="dash-player-team">Barcelona</span></span>
-              </span>
+              <span id="dash-player-team-inline" class="hidden"></span>
             </div>
           </div>
         </div>
-        <span class="text-zinc-500 group-hover:text-white p-1.5 transition">
+        <div id="dash-player-team-badge" class="dash-player-team-badge"><img id="dash-player-team-logo" src="" alt="" class="hidden"><span id="dash-player-team">Barcelona</span></div>
+        <span class="dash-player-edit-mark text-zinc-500 group-hover:text-white p-1.5 transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
         </span>
       </div>
@@ -2177,7 +2175,7 @@
         groups.get(type).push(item);
       });
       return [...groups.entries()].sort((a,b) => a[0].localeCompare(b[0])).map(([type, group]) =>
-        '<section class="col-span-2 min-w-0"><button type="button" data-cosmetic-group-toggle aria-expanded="true" class="w-full flex items-center gap-2 mb-2 mt-1 rounded-lg px-2 py-2 text-left hover:bg-white/[0.035] transition"><span class="text-[9px] font-mono font-bold tracking-widest text-[#C4FF1D]">'+type.toUpperCase()+'</span><span class="h-px flex-1 bg-white/[0.08]"></span><span class="text-[8px] text-zinc-600">'+group.length+'</span><svg data-group-chevron class="h-3 w-3 shrink-0 text-zinc-500 transition-transform duration-200" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div data-cosmetic-group-content class="'+layoutClass+'">'+group.map(renderItem).join('')+'</div></section>'
+        '<section class="col-span-2 min-w-0"><button type="button" data-cosmetic-group-toggle aria-expanded="true" class="w-full flex items-center gap-2 mb-2 mt-1 rounded-lg px-2 py-2 text-left hover:bg-white/[0.035] transition"><span class="text-[9px] font-mono font-bold tracking-widest text-[#C4FF1D]">'+type.toUpperCase()+'</span><span class="h-px flex-1 bg-white/[0.08]"></span><span class="text-[8px] text-zinc-600">'+group.length+'</span><svg data-group-chevron class="h-3 w-3 shrink-0 text-zinc-500 transition-transform duration-200" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div data-cosmetic-group-content class="'+(layoutClass==='showcase-cosmetic-layout'&&type.toLowerCase()==='frame'?'showcase-frame-carousel':layoutClass)+'">'+group.map(renderItem).join('')+'</div></section>'
       ).join('');
     }
 
@@ -2672,8 +2670,10 @@
       container.innerHTML=renderCosmeticCollection(items,groupMode,'default',item=>{
         const active=equipped[item.type]===item.id;
         const itemAccent=item.frameColor||item.themeBorder||item.cardBorder||item.glowBorder||accent;
-        return '<div class="flex items-center gap-3 py-3 border-b border-white/[0.07] last:border-b-0"><div class="w-9 h-9 rounded-lg flex items-center justify-center text-xl" style="background:color-mix(in srgb,'+itemAccent+' 14%,transparent);border:1px solid color-mix(in srgb,'+itemAccent+' 48%,transparent)">'+(item.icon||'✦')+'</div><div class="min-w-0 flex-1"><p class="text-[11px] font-bold text-white">'+item.name+'</p><p class="text-[9px] uppercase tracking-wider" style="color:'+itemAccent+'">'+item.type+'</p></div><button type="button" data-showcase-equip-cosmetic="'+item.id+'" class="rounded-full px-3 py-2 text-[9px] font-bold border" style="'+(active?'background:color-mix(in srgb,'+accent+' 16%,transparent);color:'+accent+';border-color:'+accent+';':'background:'+accent+';color:#090A0D;border-color:'+accent+';')+'">'+(active?'EQUIPPED':'EQUIP')+'</button></div>';
-      },'space-y-2')+'<p class="text-[9px] text-zinc-600 text-center pt-2">Choose one item per cosmetic category. Shop purchases never equip automatically.</p>';
+        return item.type==='Frame'
+          ? '<article class="showcase-frame-card" style="--frame-accent:'+itemAccent+'"><div class="showcase-frame-preview"><span class="showcase-frame-art">'+(item.icon||'✦')+'</span><span class="showcase-frame-tier">'+(active?'EQUIPPED':'OWNED FRAME')+'</span></div><div class="showcase-frame-info"><div><p class="text-[12px] font-bold text-white">'+item.name+'</p><p class="text-[9px] uppercase tracking-wider mt-1" style="color:'+itemAccent+'">'+item.type+'</p></div><button type="button" data-showcase-equip-cosmetic="'+item.id+'" class="rounded-full px-3 py-2 text-[9px] font-bold border shrink-0" style="'+(active?'background:color-mix(in srgb,'+accent+' 16%,transparent);color:'+accent+';border-color:'+accent+';':'background:'+accent+';color:#090A0D;border-color:'+accent+';')+'">'+(active?'EQUIPPED':'EQUIP')+'</button></div></article>'
+          : '<div class="flex items-center gap-3 py-3 border-b border-white/[0.07] last:border-b-0"><div class="w-9 h-9 rounded-lg flex items-center justify-center text-xl" style="background:color-mix(in srgb,'+itemAccent+' 14%,transparent);border:1px solid color-mix(in srgb,'+itemAccent+' 48%,transparent)">'+(item.icon||'✦')+'</div><div class="min-w-0 flex-1"><p class="text-[11px] font-bold text-white">'+item.name+'</p><p class="text-[9px] uppercase tracking-wider" style="color:'+itemAccent+'">'+item.type+'</p></div><button type="button" data-showcase-equip-cosmetic="'+item.id+'" class="rounded-full px-3 py-2 text-[9px] font-bold border" style="'+(active?'background:color-mix(in srgb,'+accent+' 16%,transparent);color:'+accent+';border-color:'+accent+';':'background:'+accent+';color:#090A0D;border-color:'+accent+';')+'">'+(active?'EQUIPPED':'EQUIP')+'</button></div>';
+      },'showcase-cosmetic-layout')+'<p class="text-[9px] text-zinc-600 text-center pt-2">Swipe sideways to browse frames. Choose one item per cosmetic category.</p>';
     }
     document.addEventListener('click',event=>{
       const toggle=event.target.closest('[data-cosmetic-group-toggle]');
@@ -3935,6 +3935,10 @@
         showcaseSavePending = false;
         if (button) button.disabled = false;
       }
+    });
+    document.getElementById('feature-card-win-streak')?.addEventListener('click', () => {
+      renderFeatureWinStreak();
+      openModal('modal-feature-winstreak');
     });
     document.getElementById('feature-card-progression')?.addEventListener('click', () => {
       renderProgression(); openModal('modal-feature-progression');
