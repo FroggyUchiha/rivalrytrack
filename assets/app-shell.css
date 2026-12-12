@@ -264,3 +264,53 @@ html.light-theme #view-auth>div{background:linear-gradient(145deg,#fffdf8,#eee7d
  #modal-profile-inventory [data-showcase-tab]{font-size:7px!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Dashboard profile: club identity separated from the player name. */
+#btn-dash-edit-profile{position:relative!important;justify-content:flex-start!important;padding:28px 22px 22px!important;min-height:172px!important}
+#btn-dash-edit-profile:before{top:18px!important;left:22px!important}
+#btn-dash-edit-profile>div:first-child{padding-top:24px!important;align-items:center!important;gap:13px!important;max-width:100%}
+#btn-dash-edit-profile #dash-player-avatar{width:70px!important;height:70px!important;border-radius:20px!important;flex:0 0 70px!important}
+#dash-player-name{text-transform:uppercase!important;letter-spacing:.015em!important;font-size:clamp(14px,2vw,18px)!important;line-height:1.15!important;max-width:100%;white-space:normal!important;overflow-wrap:anywhere}
+#dash-player-handle{font-size:11px!important}
+#btn-dash-edit-profile #dash-player-team-badge{position:absolute;right:17px;top:16px;display:flex;align-items:center;gap:6px;max-width:44%;padding:5px 9px;border:1px solid rgba(196,255,29,.2);border-radius:999px;background:rgba(196,255,29,.055);color:var(--rt-lime);font-size:10px;font-weight:700;line-height:1.1;z-index:2}
+#dash-player-team-badge img{display:block;width:22px;height:22px;object-fit:contain;flex:0 0 22px}
+#dash-player-team-badge span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#btn-dash-edit-profile .dash-player-edit-mark{position:absolute;right:16px;bottom:15px;width:29px;height:29px;display:grid;place-items:center;border:1px solid var(--rt-line);border-radius:50%;background:rgba(255,255,255,.035)}
+/* Continuous concentric circles behind scoreboard content. */
+.hero-glow-home:after{width:218px!important;height:218px!important;right:-22px!important;top:50%!important;transform:translateY(-50%);border:1px solid rgba(196,255,29,.13)!important;border-radius:50%!important;box-shadow:0 0 0 18px rgba(196,255,29,.025),0 0 0 37px rgba(196,255,29,.018)!important;opacity:.9}
+.hero-glow-home>div{position:relative;z-index:1}
+.hero-glow-home>div:nth-child(2){align-items:center!important}
+.hero-glow-home>div:nth-child(2)>span{align-self:stretch!important;height:auto!important;min-height:50px;margin:0 2px 8px!important;background:rgba(255,255,255,.16)!important}
+/* Win streak modal interaction polish. */
+#feature-card-win-streak{cursor:pointer;touch-action:manipulation}
+#modal-feature-winstreak>div{width:min(100%,520px)!important;border-radius:24px!important;background:linear-gradient(145deg,#1b292f,#0d151a)!important;border-color:rgba(196,255,29,.2)!important}
+#modal-feature-winstreak .grid>div{border-radius:17px!important;background:rgba(3,8,11,.42)!important;padding:20px!important}
+#modal-feature-winstreak .grid p.font-display{font-size:clamp(52px,12vw,76px)!important;line-height:.95!important}
+/* Frame collection: horizontal game-card carousel, touch swipe enabled. */
+.showcase-frame-carousel{display:flex!important;gap:12px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:5px 3px 15px!important;scroll-snap-type:x mandatory!important;scroll-padding-inline:10px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:none}
+.showcase-frame-carousel::-webkit-scrollbar{display:none}
+.showcase-frame-carousel .showcase-frame-card{flex:0 0 min(76%,260px);min-width:0;scroll-snap-align:center;position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--frame-accent) 35%,transparent);border-radius:19px;background:linear-gradient(145deg,#1a272d,#0b1217);box-shadow:0 14px 32px rgba(0,0,0,.22)}
+.showcase-frame-preview{height:142px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--frame-accent) 18%,transparent),transparent 55%),linear-gradient(145deg,rgba(255,255,255,.035),transparent)}
+.showcase-frame-preview:before,.showcase-frame-preview:after{content:"";position:absolute;width:88px;height:88px;border:2px solid color-mix(in srgb,var(--frame-accent) 65%,transparent);border-radius:24px;transform:rotate(-9deg);box-shadow:0 0 0 5px color-mix(in srgb,var(--frame-accent) 10%,transparent),0 0 26px color-mix(in srgb,var(--frame-accent) 20%,transparent)}
+.showcase-frame-preview:after{width:74px;height:74px;transform:rotate(8deg);opacity:.5}
+.showcase-frame-art{position:relative;z-index:1;font-size:45px;filter:drop-shadow(0 4px 14px color-mix(in srgb,var(--frame-accent) 35%,transparent))}
+.showcase-frame-tier{position:absolute;left:12px;top:12px;font:700 8px ui-monospace,monospace;letter-spacing:.17em;color:var(--frame-accent)}
+.showcase-frame-info{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:13px}
+.showcase-frame-info p{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.light-theme .showcase-frame-carousel .showcase-frame-card{background:linear-gradient(145deg,#fffdf8,#eee7dc);box-shadow:0 12px 28px rgba(74,51,30,.1)}
+html.light-theme .showcase-frame-preview{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--frame-accent) 13%,transparent),transparent 55%),linear-gradient(145deg,#fffdf8,#f0e8dc)}
+@media(max-width:760px){
+ #btn-dash-edit-profile{min-height:158px!important;padding:25px 15px 17px!important;border-radius:18px!important}
+ #btn-dash-edit-profile:before{top:14px!important;left:16px!important;font-size:8px!important}
+ #btn-dash-edit-profile>div:first-child{padding-top:23px!important;gap:11px!important;max-width:100%}
+ #btn-dash-edit-profile #dash-player-avatar{width:63px!important;height:63px!important;flex-basis:63px!important;border-radius:18px!important}
+ #dash-player-name{font-size:15px!important;max-width:calc(100vw - 170px)}
+ #dash-player-handle{font-size:10px!important}
+ #btn-dash-edit-profile #dash-player-team-badge{top:12px;right:12px;max-width:48%;padding:4px 7px;font-size:9px}
+ #dash-player-team-badge img{width:19px;height:19px;flex-basis:19px}
+ #btn-dash-edit-profile .dash-player-edit-mark{right:12px;bottom:11px}
+ .hero-glow-home:after{width:176px!important;height:176px!important;right:-42px!important}
+ .hero-glow-home>div:nth-child(2)>span{min-height:44px!important}
+ .showcase-frame-carousel .showcase-frame-card{flex-basis:78%;max-width:260px}
+ .showcase-frame-preview{height:126px}
+}
