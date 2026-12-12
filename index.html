@@ -2547,9 +2547,15 @@
         const data=await response.json().catch(()=>({}));
         if(!response.ok) {
           const apiError = data?.error;
-          const errorText = typeof apiError === 'string' ? apiError :
-            (apiError?.message || apiError?.detail || apiError?.error ||
-              (apiError && typeof apiError === 'object' ? JSON.stringify(apiError) : 'FUT.GG search unavailable'));
+          const diagnostic = data?.diagnostic || {};
+          const upstreamStatus = Number(diagnostic.upstreamStatus || 0);
+          const errorText = upstreamStatus === 403 || upstreamStatus === 401
+            ? 'FUT.GG rejected the server request (HTTP ' + upstreamStatus + '). The source is blocking access; this is not a player-name issue.'
+            : upstreamStatus === 429
+              ? 'FUT.GG is rate-limiting the search (HTTP 429). Try again later.'
+              : (typeof apiError === 'string' ? apiError :
+                (apiError?.message || apiError?.detail || apiError?.error ||
+                  (apiError && typeof apiError === 'object' ? JSON.stringify(apiError) : 'FUT.GG search unavailable')));
           throw new Error(errorText);
         }
         const players=data.results||[];
